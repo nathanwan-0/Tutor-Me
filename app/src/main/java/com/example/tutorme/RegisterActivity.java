@@ -41,61 +41,57 @@ public class RegisterActivity extends AppCompatActivity {
         editTextRegisterConfirmPwd = findViewById(R.id.editText_register_confirm_password);
 
         Button buttonRegister = findViewById(R.id.button_register);
-        buttonRegister.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
+        buttonRegister.setOnClickListener(view -> {
 
-                String textFullName = editTextRegisterFullName.getText().toString();
-                String textEmail = editTextRegisterEmail.getText().toString();
-                String textBirth = editTextRegisterBirth.getText().toString();
-                String textPwd = editTextRegisterPwd.getText().toString();
-                String textConfirmPwd = editTextRegisterConfirmPwd.getText().toString();
+            String textFullName = editTextRegisterFullName.getText().toString();
+            String textEmail = editTextRegisterEmail.getText().toString();
+            String textBirth = editTextRegisterBirth.getText().toString();
+            String textPwd = editTextRegisterPwd.getText().toString();
+            String textConfirmPwd = editTextRegisterConfirmPwd.getText().toString();
 
-                if (TextUtils.isEmpty(textFullName)) {
-                    Toast.makeText(RegisterActivity.this, "Please enter your full name", Toast.LENGTH_LONG).show();
-                    editTextRegisterFullName.setError("Full Name is required");
-                    editTextRegisterFullName.requestFocus();
-                } else if (TextUtils.isEmpty(textEmail)) {
-                    Toast.makeText(RegisterActivity.this, "Please enter your email", Toast.LENGTH_LONG).show();
-                    editTextRegisterEmail.setError("Email is required");
-                    editTextRegisterEmail.requestFocus();
-                } else if (!Patterns.EMAIL_ADDRESS.matcher(textEmail).matches()) {
-                    Toast.makeText(RegisterActivity.this, "Please re-enter your email", Toast.LENGTH_LONG).show();
-                    editTextRegisterEmail.setError("valid Email is required");
-                    editTextRegisterEmail.requestFocus();
-                } else if (TextUtils.isEmpty(textBirth)) {
-                    Toast.makeText(RegisterActivity.this, "Please enter your date of birth", Toast.LENGTH_LONG).show();
-                    editTextRegisterBirth.setError("date of birth is required");
-                    editTextRegisterBirth.requestFocus();
-                } else if (TextUtils.isEmpty(textPwd)) {
-                    Toast.makeText(RegisterActivity.this, "Please enter your password", Toast.LENGTH_LONG).show();
-                    editTextRegisterPwd.setError("Password is required");
-                    editTextRegisterPwd.requestFocus();
-                } else if (textPwd.length() < 6) {
-                    Toast.makeText(RegisterActivity.this, "Password should be at least 6 digits", Toast.LENGTH_LONG).show();
-                    editTextRegisterPwd.setError("Password is too weak");
-                    editTextRegisterPwd.requestFocus();
-                } else if (TextUtils.isEmpty(textConfirmPwd)) {
-                    Toast.makeText(RegisterActivity.this, "Please confirm your password", Toast.LENGTH_LONG).show();
-                    editTextRegisterConfirmPwd.setError("Password Confirmation is required");
-                    editTextRegisterConfirmPwd.requestFocus();
-                } else if (!textPwd.equals(textConfirmPwd)) {
-                    Toast.makeText(RegisterActivity.this, "Please enter the same password", Toast.LENGTH_LONG).show();
-                    editTextRegisterConfirmPwd.setError("Password Confirmation is required");
-                    editTextRegisterConfirmPwd.requestFocus();
-                    // clearing entered pass
-                    editTextRegisterPwd.clearComposingText();
-                    editTextRegisterConfirmPwd.clearComposingText();
-                } else {
-                    progressBar.setVisibility(View.VISIBLE);
-                    registerUser(textFullName, textEmail, textBirth, textPwd);
-                }
+            if (TextUtils.isEmpty(textFullName)) {
+                Toast.makeText(RegisterActivity.this, "Please enter your full name", Toast.LENGTH_LONG).show();
+                editTextRegisterFullName.setError("Full Name is required");
+                editTextRegisterFullName.requestFocus();
+            } else if (TextUtils.isEmpty(textEmail)) {
+                Toast.makeText(RegisterActivity.this, "Please enter your email", Toast.LENGTH_LONG).show();
+                editTextRegisterEmail.setError("Email is required");
+                editTextRegisterEmail.requestFocus();
+            } else if (!Patterns.EMAIL_ADDRESS.matcher(textEmail).matches()) {
+                Toast.makeText(RegisterActivity.this, "Please re-enter your email", Toast.LENGTH_LONG).show();
+                editTextRegisterEmail.setError("valid Email is required");
+                editTextRegisterEmail.requestFocus();
+            } else if (TextUtils.isEmpty(textBirth)) {
+                Toast.makeText(RegisterActivity.this, "Please enter your date of birth", Toast.LENGTH_LONG).show();
+                editTextRegisterBirth.setError("date of birth is required");
+                editTextRegisterBirth.requestFocus();
+            } else if (TextUtils.isEmpty(textPwd)) {
+                Toast.makeText(RegisterActivity.this, "Please enter your password", Toast.LENGTH_LONG).show();
+                editTextRegisterPwd.setError("Password is required");
+                editTextRegisterPwd.requestFocus();
+            } else if (textPwd.length() < 6) {
+                Toast.makeText(RegisterActivity.this, "Password should be at least 6 digits", Toast.LENGTH_LONG).show();
+                editTextRegisterPwd.setError("Password is too weak");
+                editTextRegisterPwd.requestFocus();
+            } else if (TextUtils.isEmpty(textConfirmPwd)) {
+                Toast.makeText(RegisterActivity.this, "Please confirm your password", Toast.LENGTH_LONG).show();
+                editTextRegisterConfirmPwd.setError("Password Confirmation is required");
+                editTextRegisterConfirmPwd.requestFocus();
+            } else if (!textPwd.equals(textConfirmPwd)) {
+                Toast.makeText(RegisterActivity.this, "Please enter the same password", Toast.LENGTH_LONG).show();
+                editTextRegisterConfirmPwd.setError("Password Confirmation is required");
+                editTextRegisterConfirmPwd.requestFocus();
+                // clearing entered pass
+                editTextRegisterPwd.clearComposingText();
+                editTextRegisterConfirmPwd.clearComposingText();
+            } else {
+                progressBar.setVisibility(View.VISIBLE);
 
             }
+
         });
 
     }
     //Register Credentials
-    private void registerUser(String textFullName, String textEmail, String textBirth, String textPwd) {
-    }
+
 }
