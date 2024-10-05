@@ -14,4 +14,5 @@
     <string name="enter_your_email">Enter your email</string>
     <string name="date_of_birth_dd_mm_yyyy">Date of Birth (dd/mm/yyyy)</string>
     <string name="enter_your_date_of_birth_dd_mm_yyyy">Enter your date of birth (dd/mm/yyyy)</string>
+    <string name="username">Username</string>
 </resources>
