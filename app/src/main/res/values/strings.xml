@@ -1,11 +1,3 @@
 <resources>
     <string name="app_name">Tutor Me</string>
-    <string name="title_activity_home_page">home_page</string>
-    <string name="title_home">Home</string>
-    <string name="title_dashboard">Dashboard</string>
-    <string name="title_notifications">Notifications</string>
-    <string name="Username">Username</string>
-    <string name="Password">Password</string>
-    <string name="Sign_in_page">Sign in</string>
-    <string name="title_activity_homepage">homepage</string>
 </resources>
