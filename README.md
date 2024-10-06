@@ -1,13 +1,6 @@
-# F24_D1
-# Tom Commit
+# Group Name: F24_D1
+# Mohamad
+# Tom 
 # Brandon
 # Caleb: Junior Java Developer
-# Mohamad Commit
-# Nathan
-
-mtest2
-
-
-on sites changes
-22
-test commit
+# Nathan 

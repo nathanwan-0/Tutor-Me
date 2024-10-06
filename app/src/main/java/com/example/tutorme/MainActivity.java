@@ -1,12 +1,18 @@
 package com.example.tutorme;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
 
+//import android.view.View;
+import android.widget.Button;
+
+
 import androidx.appcompat.app.AppCompatActivity;
+
 
 public class MainActivity extends AppCompatActivity {
 
@@ -19,6 +25,7 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+
 
         // initializing all our variables.
         emailEdt = findViewById(R.id.idEdtEmail);
@@ -59,6 +66,14 @@ public class MainActivity extends AppCompatActivity {
                 fnameEdt.setText("");
                 lnameEdt.setText("");
             }
+
+
+        Button b_register = findViewById(R.id.button_Register);
+        b_register.setOnClickListener(view -> {
+            Intent intent = new Intent(MainActivity.this, RegisterActivity.class);
+            startActivity(intent);
+
         });
+
     }
 }
