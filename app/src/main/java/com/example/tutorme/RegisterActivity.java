@@ -17,8 +17,9 @@ import androidx.core.view.WindowInsetsCompat;
 
 public class RegisterActivity extends AppCompatActivity {
 
-    private EditText editTextRegisterFullName, editTextRegisterEmail, editTextRegisterBirth, editTextRegisterPwd, editTextRegisterConfirmPwd;
+    private EditText fnameEdt, lnameEdt, emailEdt, editTextRegisterBirth, passEdt, editTextRegisterConfirmPwd;
     private ProgressBar progressBar;
+    private DBHandler dbHandler;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -34,62 +35,95 @@ public class RegisterActivity extends AppCompatActivity {
 
         Toast.makeText(RegisterActivity.this, "You can Register now", Toast.LENGTH_LONG).show();
 
-        editTextRegisterFullName = findViewById(R.id.editText_register_full_name);
-        editTextRegisterEmail = findViewById(R.id.editText_register_email);
-        editTextRegisterBirth = findViewById(R.id.editText_register_birth);
-        editTextRegisterPwd = findViewById(R.id.editText_register_password);
-        editTextRegisterConfirmPwd = findViewById(R.id.editText_register_confirm_password);
+        // initializing all our variables.
+        emailEdt = findViewById(R.id.idEdtEmail);
+        passEdt = findViewById(R.id.idEdtPassword);
+        fnameEdt = findViewById(R.id.idEdtFirstName);
+        lnameEdt = findViewById(R.id.idEdtLastName);
 
-        Button buttonRegister = findViewById(R.id.button_register);
-        buttonRegister.setOnClickListener(view -> {
+        Button addUserBtn = findViewById(R.id.idBtnAddUser);
 
-            String textFullName = editTextRegisterFullName.getText().toString();
-            String textEmail = editTextRegisterEmail.getText().toString();
+        // creating a new dbhandler class
+        // and passing our context to it.
+        dbHandler = new DBHandler(RegisterActivity.this);
+
+        addUserBtn.setOnClickListener(view -> {
+
+            // below line is to get data from all edit text fields.
+            String userEmail = emailEdt.getText().toString();
+            String userPass = passEdt.getText().toString();
+            String userFName = fnameEdt.getText().toString();
+            String userLName = lnameEdt.getText().toString();
+
+
             String textBirth = editTextRegisterBirth.getText().toString();
-            String textPwd = editTextRegisterPwd.getText().toString();
+
             String textConfirmPwd = editTextRegisterConfirmPwd.getText().toString();
 
-            if (TextUtils.isEmpty(textFullName)) {
-                Toast.makeText(RegisterActivity.this, "Please enter your full name", Toast.LENGTH_LONG).show();
-                editTextRegisterFullName.setError("Full Name is required");
-                editTextRegisterFullName.requestFocus();
-            } else if (TextUtils.isEmpty(textEmail)) {
+            //#TODO
+//            if (TextUtils.isEmpty(textFullName)) {
+//
+//                Toast.makeText(RegisterActivity.this, "Please enter your full name", Toast.LENGTH_LONG).show();
+//                editTextRegisterFullName.setError("Full Name is required");
+//                editTextRegisterFullName.requestFocus();
+//            } else
+
+            if (TextUtils.isEmpty(userEmail)) {
                 Toast.makeText(RegisterActivity.this, "Please enter your email", Toast.LENGTH_LONG).show();
-                editTextRegisterEmail.setError("Email is required");
-                editTextRegisterEmail.requestFocus();
-            } else if (!Patterns.EMAIL_ADDRESS.matcher(textEmail).matches()) {
+                emailEdt.setError("Email is required");
+                emailEdt.requestFocus();
+            } else if (!Patterns.EMAIL_ADDRESS.matcher(userEmail).matches()) {
                 Toast.makeText(RegisterActivity.this, "Please re-enter your email", Toast.LENGTH_LONG).show();
-                editTextRegisterEmail.setError("valid Email is required");
-                editTextRegisterEmail.requestFocus();
+                emailEdt.setError("valid Email is required");
+                emailEdt.requestFocus();
             } else if (TextUtils.isEmpty(textBirth)) {
                 Toast.makeText(RegisterActivity.this, "Please enter your date of birth", Toast.LENGTH_LONG).show();
                 editTextRegisterBirth.setError("date of birth is required");
                 editTextRegisterBirth.requestFocus();
-            } else if (TextUtils.isEmpty(textPwd)) {
+            } else if (TextUtils.isEmpty(userPass)) {
                 Toast.makeText(RegisterActivity.this, "Please enter your password", Toast.LENGTH_LONG).show();
-                editTextRegisterPwd.setError("Password is required");
-                editTextRegisterPwd.requestFocus();
-            } else if (textPwd.length() < 6) {
+                passEdt.setError("Password is required");
+                passEdt.requestFocus();
+            } else if (userPass.length() < 6) {
                 Toast.makeText(RegisterActivity.this, "Password should be at least 6 digits", Toast.LENGTH_LONG).show();
-                editTextRegisterPwd.setError("Password is too weak");
-                editTextRegisterPwd.requestFocus();
+                passEdt.setError("Password is too weak");
+                passEdt.requestFocus();
             } else if (TextUtils.isEmpty(textConfirmPwd)) {
                 Toast.makeText(RegisterActivity.this, "Please confirm your password", Toast.LENGTH_LONG).show();
                 editTextRegisterConfirmPwd.setError("Password Confirmation is required");
                 editTextRegisterConfirmPwd.requestFocus();
-            } else if (!textPwd.equals(textConfirmPwd)) {
+            } else if (!userPass.equals(textConfirmPwd)) {
                 Toast.makeText(RegisterActivity.this, "Please enter the same password", Toast.LENGTH_LONG).show();
                 editTextRegisterConfirmPwd.setError("Password Confirmation is required");
                 editTextRegisterConfirmPwd.requestFocus();
                 // clearing entered pass
-                editTextRegisterPwd.clearComposingText();
+                passEdt.clearComposingText();
                 editTextRegisterConfirmPwd.clearComposingText();
             } else {
                 progressBar.setVisibility(View.VISIBLE);
 
             }
 
+
+            // validating if the text fields are empty or not.
+            if (userEmail.isEmpty() && userPass.isEmpty() && userFName.isEmpty() && userLName.isEmpty()) {
+                Toast.makeText(RegisterActivity.this, "Please enter all the data..", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            // on below line we are calling a method to add new
+            // course to sqlite data and pass all our values to it.
+            dbHandler.addNewUser(userEmail, userFName, userLName, userPass);
+
+            // after adding the data we are displaying a toast message.
+            Toast.makeText(RegisterActivity.this, "User has been added.", Toast.LENGTH_SHORT).show();
+            emailEdt.setText("");
+            passEdt.setText("");
+            fnameEdt.setText("");
+            lnameEdt.setText("");
+
         });
+
 
     }
     //Register Credentials
