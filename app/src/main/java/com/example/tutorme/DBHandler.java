@@ -97,12 +97,15 @@ public class DBHandler extends SQLiteOpenHelper {
     }
 
     public boolean checkUser(String email, String password){
-        SQLiteDatabase db=this.getWritableDatabase();
-        String whereclause = "USER_NAME=? and USER_PASSWORD=?"; // ?'s will be replaced according to whereargs on a 1 by 1 basis
+        // checks the provided email and pass against the database
+        // if there is a match, true
+        SQLiteDatabase db=this.getReadableDatabase();
+        String whereclause = "email=? and pass=?"; // ?'s will be replaced according to whereargs on a 1 by 1 basis
         String[] whereargs = new String[]{email, password};
+        // iterates line-by-line through database, looking for a match in provided email and pass
         Cursor cursor = db.query(
-                "USER",
-                new String[]{"USER_NAME","USER_PASSWORD"},
+                "users",
+                new String[]{"email","pass"},
                 whereclause,
                 whereargs,
                 null,null,null

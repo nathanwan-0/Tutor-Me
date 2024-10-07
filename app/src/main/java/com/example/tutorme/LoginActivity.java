@@ -1,5 +1,6 @@
 package com.example.tutorme;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
 
@@ -47,7 +48,7 @@ public class LoginActivity extends AppCompatActivity {
             String userEmail = emailEnter.getText().toString();
             String userPass = passEnter.getText().toString();
 
-
+            // Prints an error message if the client has left email or pass fields empty
             if (TextUtils.isEmpty(userEmail)) {
                 Toast.makeText(LoginActivity.this, "Please enter your email", Toast.LENGTH_LONG).show();
                 emailEnter.setError("Email is required");
@@ -57,21 +58,19 @@ public class LoginActivity extends AppCompatActivity {
                 passEnter.setError("Password is required");
                 passEnter.requestFocus();
             }
-
-            // validating if the text fields are empty or not.
-            if (userEmail.isEmpty() && userPass.isEmpty()) {
-                Toast.makeText(LoginActivity.this, "Please enter all the data..", Toast.LENGTH_SHORT).show();
-                return;
+            else {
+                // on below line we are calling a method to check
+                // user email and pass in our database
+                if (dbHandler.checkUser(userEmail, userPass)) {
+                    // after checking the data we are displaying a toast message.
+                    Toast.makeText(LoginActivity.this, "Login Successful", Toast.LENGTH_SHORT).show();
+                    emailEnter.setText("");
+                    passEnter.setText("");
+//                    Intent intent = new Intent(LoginActivity.this, Home_page.class);
+//                    startActivity(intent);
+                }
+                else {Toast.makeText(LoginActivity.this, "Login Failed", Toast.LENGTH_SHORT).show();}
             }
-
-            // on below line we are calling a method to check
-            // user email and pass in our database
-            if (dbHandler.checkUser(userEmail, userPass)) {
-                // after checking the data we are displaying a toast message.
-                Toast.makeText(LoginActivity.this, "Login Successful", Toast.LENGTH_SHORT).show();
-                emailEnter.setText("");
-                passEnter.setText("");
-            } else {Toast.makeText(LoginActivity.this, "Login Failed", Toast.LENGTH_SHORT).show();}
 
         });
     }
