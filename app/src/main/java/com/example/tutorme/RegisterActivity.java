@@ -112,7 +112,7 @@ public class RegisterActivity extends AppCompatActivity {
             }
 
             // on below line we are calling a method to add new
-            // course to sqlite data and pass all our values to it.
+            // user to sqlite data and pass all our values to it.
             dbHandler.addNewUser(userEmail, userFName, userLName, userPass);
 
             // after adding the data we are displaying a toast message.
