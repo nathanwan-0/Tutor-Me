@@ -2,6 +2,7 @@ package com.example.tutorme;
 
 import android.content.ContentValues;
 import android.content.Context;
+import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 
@@ -93,6 +94,25 @@ public class DBHandler extends SQLiteOpenHelper {
         // at last we are closing our
         // database after adding database.
         db.close();
+    }
+
+    public boolean checkUser(String email, String password){
+        // checks the provided email and pass against the database
+        // if there is a match, true
+        SQLiteDatabase db=this.getReadableDatabase();
+        String whereclause = "email=? and pass=?"; // ?'s will be replaced according to whereargs on a 1 by 1 basis
+        String[] whereargs = new String[]{email, password};
+        // iterates line-by-line through database, looking for a match in provided email and pass
+        Cursor cursor = db.query(
+                "users",
+                new String[]{"email","pass"},
+                whereclause,
+                whereargs,
+                null,null,null
+        );
+        int count = cursor.getCount();
+        cursor.close();
+        return count > 0;
     }
 
     @Override
