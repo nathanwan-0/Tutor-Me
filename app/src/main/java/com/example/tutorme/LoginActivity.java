@@ -75,6 +75,8 @@ public class LoginActivity extends AppCompatActivity {
                     Toast.makeText(LoginActivity.this, "Login Successful", Toast.LENGTH_SHORT).show();
                     emailEnter.setText("");
                     passEnter.setText("");
+                    Intent intent = new Intent(LoginActivity.this, Home_page.class);
+                    startActivity(intent);
 //                    Intent intent = new Intent(LoginActivity.this, Home_page.class);
 //                    startActivity(intent);
                 }

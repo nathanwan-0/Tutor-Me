@@ -19,6 +19,7 @@ public class RegisterActivity extends AppCompatActivity {
     private EditText fnameEdt, lnameEdt, emailEdt, editTextRegisterBirth, passEdt, editTextRegisterConfirmPwd;
     private DBHandler dbHandler;
 
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -99,7 +100,7 @@ public class RegisterActivity extends AppCompatActivity {
                 fnameEdt.setText("");
                 lnameEdt.setText("");
 
-                Intent intent = new Intent(RegisterActivity.this, LoginActivity.class);
+                Intent intent = new Intent(RegisterActivity.this, Home_page.class);
                 startActivity(intent);
 
                 // Sends confirmation email
