@@ -21,4 +21,9 @@
     <string name="title_notifications">Notifications</string>
     <string name="enter_your_first_name">enter your first name</string>
     <string name="enter_your_last_name">Enter your last name</string>
+    <string name="student">Student</string>
+    <string name="loading">loading</string>
+    <string name="mobile">phone</string>
+    <string name="user_display_picture">user display picture</string>
+    <string name="name">name</string>
 </resources>

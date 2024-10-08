@@ -1,9 +1,11 @@
 package com.example.tutorme;
 
-import android.content.Intent;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.widget.ImageView;
+import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
@@ -12,39 +14,17 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import java.util.Objects;
+
 public class Home_page extends AppCompatActivity {
 
-    @Override
-    public boolean onCreateOptionsMenu(Menu menu) {
-        getMenuInflater().inflate(R.menu.menu_item, menu);
-        return true;
-    }
-
-    //#TODO add hamburger menu functionality
-/*
-    @Override
-    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
-
-        switch (item.getItemId()){
-
-            case R.id.home:
-                intent = new Intent(Home_page.this, Home_page.class);
-                return true;
-
-            case R.id.settings:
-                intent = new Intent(Home_page.this, ProfileActivity.class);
-                return true;
+    // Getting textview variables to switch the data for each user
+    private TextView textViewRole, textViewName, textViewEmail, textViewPhone;
+    private String Name, Email, Role, Phone;
+    private ImageView imageview;
 
 
 
-
-
-            default:
-
-        }
-        return super.onOptionsItemSelected(item);
-    }
-*/
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -55,5 +35,28 @@ public class Home_page extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+
+        //Linking the textviews to there corresponding ID
+        textViewRole = findViewById(R.id.textView_Role);
+        textViewName = findViewById(R.id.textView_show_full_name);
+        textViewEmail = findViewById(R.id.textView_show_email);
+        textViewPhone = findViewById(R.id.textView_show_mobile);
+
+        //#TODO check if the user exists
+
+    }
+
+    private void showUserProfile() {
+        //checking the database and extracting goes here
+/*
+
+
+        DBHandler.getvalues
+
+        textViewRole.setText();
+        textViewName.setText();
+        textViewEmail.setText();
+        textViewPhone.setText();
+*/
     }
 }
