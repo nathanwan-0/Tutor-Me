@@ -4,10 +4,8 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.Patterns;
-import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.ProgressBar;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -103,6 +101,13 @@ public class RegisterActivity extends AppCompatActivity {
 
                 Intent intent = new Intent(RegisterActivity.this, LoginActivity.class);
                 startActivity(intent);
+
+                // Sends confirmation email
+                // Refer to MailSender.java for logistics
+                MailSender mailSender = new MailSender("tutorme59@gmail.com", "ktfu frkx sdcw ldlk");
+                mailSender.sendMail(userEmail, "Registration Confirmation",
+                        "Welcome to Tutor Me, " + userFName + " " + userLName + ".\n\n" +
+                                "Thank you for registering!");
             }
 
         });
