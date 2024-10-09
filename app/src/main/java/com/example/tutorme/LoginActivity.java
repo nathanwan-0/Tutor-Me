@@ -1,6 +1,7 @@
 package com.example.tutorme;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.text.TextUtils;
 
@@ -27,6 +28,8 @@ public class LoginActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
         Button registerButton = findViewById(R.id.button_Register);
 
+        dbHandler = new DBHandler(LoginActivity.this);
+
         registerButton.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 Intent intent = new Intent(LoginActivity.this, RegisterActivity.class);
@@ -40,6 +43,18 @@ public class LoginActivity extends AppCompatActivity {
 
         });
 
+        SharedPreferences prefs = getSharedPreferences("app_prefs", MODE_PRIVATE);
+        boolean isFirstLaunch = prefs.getBoolean("isFirstLaunch", true);
+
+        if (isFirstLaunch) {
+            // Add admin user to the database
+            dbHandler.addNewUser(this,"funkb22@mymacewan.ca", "123456", "TestFName", "TestLName", 2);
+            // Update SharedPreferences to indicate that the app has been launched
+            SharedPreferences.Editor editor = prefs.edit();
+            editor.putBoolean("isFirstLaunch", false);
+            editor.apply();
+        }
+
         // initializing all our variables.
         emailEnter = findViewById(R.id.editText_login_username);
         passEnter = findViewById(R.id.editText_login_password);
@@ -48,8 +63,6 @@ public class LoginActivity extends AppCompatActivity {
 
         // creating a new DBHandler class
         // and passing our context to it.
-        dbHandler = new DBHandler(LoginActivity.this);
-
 
         loginButton.setOnClickListener(view -> {
 
@@ -76,9 +89,9 @@ public class LoginActivity extends AppCompatActivity {
                     emailEnter.setText("");
                     passEnter.setText("");
                     Intent intent = new Intent(LoginActivity.this, Home_page.class);
+                    // Send the email to the home_page activity
+                    intent.putExtra("userEmail", userEmail);
                     startActivity(intent);
-//                    Intent intent = new Intent(LoginActivity.this, Home_page.class);
-//                    startActivity(intent);
                 }
                 else {Toast.makeText(LoginActivity.this, "Login Failed", Toast.LENGTH_SHORT).show();}
             }

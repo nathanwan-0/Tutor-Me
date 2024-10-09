@@ -92,23 +92,28 @@ public class RegisterActivity extends AppCompatActivity {
             } else {
                 // on below line we are calling a method to add new
                 // user to sqlite data and pass all our values to it.
-                dbHandler.addNewUser(userEmail, userPass, userFName, userLName);
+                boolean existing = dbHandler.addNewUser(this, userEmail, userPass, userFName, userLName, 0);
                 // after adding the data we are displaying a toast message.
-                Toast.makeText(RegisterActivity.this, "User has been added.", Toast.LENGTH_SHORT).show();
                 emailEdt.setText("");
                 passEdt.setText("");
                 fnameEdt.setText("");
                 lnameEdt.setText("");
 
-                Intent intent = new Intent(RegisterActivity.this, Home_page.class);
-                startActivity(intent);
+                if (existing) {
+                    Toast.makeText(RegisterActivity.this, "Account created successfully.", Toast.LENGTH_SHORT).show();
+                    Intent intent = new Intent(RegisterActivity.this, LoginActivity.class);
+                    startActivity(intent);
 
-                // Sends confirmation email
-                // Refer to MailSender.java for logistics
-                MailSender mailSender = new MailSender("tutorme59@gmail.com", "ktfu frkx sdcw ldlk");
-                mailSender.sendMail(userEmail, "Registration Confirmation",
-                        "Welcome to Tutor Me, " + userFName + " " + userLName + ".\n\n" +
-                                "Thank you for registering!");
+                    // Sends confirmation email
+                    // Refer to MailSender.java for logistics
+                    MailSender mailSender = new MailSender("tutorme59@gmail.com", "ktfu frkx sdcw ldlk");
+                    mailSender.sendMail(userEmail, "Registration Confirmation",
+                            "Welcome to Tutor Me, " + userFName + " " + userLName + ".\n\n" +
+                                    "Thank you for registering!");
+                }
+                else {
+                    Toast.makeText(this, "Email already exists!", Toast.LENGTH_SHORT).show();
+                }
             }
 
         });

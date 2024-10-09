@@ -1,14 +1,11 @@
 package com.example.tutorme;
 
+import android.annotation.SuppressLint;
 import android.os.Bundle;
-import android.view.Menu;
-import android.view.MenuItem;
 import android.widget.ImageView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
-import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -20,8 +17,9 @@ public class Home_page extends AppCompatActivity {
 
     // Getting textview variables to switch the data for each user
     private TextView textViewRole, textViewName, textViewEmail, textViewPhone;
-    private String Name, Email, Role, Phone;
+    private String Phone, Email;
     private ImageView imageview;
+    private DBHandler dbHandler;
 
 
 
@@ -35,28 +33,50 @@ public class Home_page extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+        // Get the e-mail from the login activity
+        Bundle bundle = getIntent().getExtras();
+        Email = bundle.getString("userEmail");
 
         //Linking the textviews to there corresponding ID
         textViewRole = findViewById(R.id.textView_Role);
         textViewName = findViewById(R.id.textView_show_full_name);
         textViewEmail = findViewById(R.id.textView_show_email);
         textViewPhone = findViewById(R.id.textView_show_mobile);
+        dbHandler = new DBHandler(Home_page.this); // Initialize dbHandler
 
-        //#TODO check if the user exists
-
+        this.showUserProfile();
     }
 
     private void showUserProfile() {
-        //checking the database and extracting goes here
-/*
+        String[] userInfo = dbHandler.getProfInfo(Email);
+        String name = userInfo[0] + " " + userInfo[1];
+        String role = userInfo[2];
+        if (role == null) {
+            role = "No Name Found";
+        }
+        if (name.equals(" ")) {
+            name = "No Name Found";
+        }
 
 
-        DBHandler.getvalues
+        switch (role) {
+            case "0":
+                role = "Student";
+                break;
+            case "1":
+                role = "Tutor";
+                break;
+            case "2":
+                role = "Admin";
+                break;
+            default:
+                role = "No Role Assigned";
+                break;
+        }
 
-        textViewRole.setText();
-        textViewName.setText();
-        textViewEmail.setText();
-        textViewPhone.setText();
-*/
+        textViewRole.setText(role);
+        textViewName.setText(name);
+        textViewEmail.setText(Email);
+        textViewPhone.setText("No number on record");
     }
 }

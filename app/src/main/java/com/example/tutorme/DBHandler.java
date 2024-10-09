@@ -1,10 +1,13 @@
 package com.example.tutorme;
 
+import android.annotation.SuppressLint;
 import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
+import android.database.sqlite.SQLiteConstraintException;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
+import android.widget.Toast;
 
 public class DBHandler extends SQLiteOpenHelper {
 
@@ -39,6 +42,9 @@ public class DBHandler extends SQLiteOpenHelper {
     // below variable is for our verified column.
     private static final String VERIFIED_COL = "verified";
 
+    private String FName, LName;
+    private Integer Role;
+
     // creating a constructor for our database handler.
     public DBHandler(Context context) {
         super(context, DB_NAME, null, DB_VERSION);
@@ -47,13 +53,12 @@ public class DBHandler extends SQLiteOpenHelper {
     // below method is for creating a database by running a sqlite query
     @Override
     public void onCreate(SQLiteDatabase db) {
-        // on below line we are creating
-        // an sqlite query and we are
+        // creating sqlite query
         // setting our column names
-        // along with their data types.
+        // along with their data types
         String query = "CREATE TABLE " + TABLE_NAME + " ("
                 + ID_COL + " INTEGER PRIMARY KEY AUTOINCREMENT, "
-                + EMAIL_COL + " TEXT,"
+                + EMAIL_COL + " TEXT UNIQUE,"
                 + PASS_COL + " TEXT,"
                 + F_NAME_COL + " TEXT,"
                 + L_NAME_COL + " TEXT,"
@@ -61,13 +66,12 @@ public class DBHandler extends SQLiteOpenHelper {
                 + VERIFIED_COL + " BOOLEAN)";
 
 
-        // at last we are calling a exec sql
-        // method to execute above sql query
+        // calling a exec sql method to execute above sql query
         db.execSQL(query);
     }
 
     // this method is use to add new user to our sqlite database.
-    public void addNewUser(String userEmail, String userPass, String userFName, String userLName) {
+    public boolean addNewUser(Context context, String userEmail, String userPass, String userFName, String userLName, Integer role) {
 
         // on below line we are creating a variable for
         // our sqlite database and calling writable method
@@ -84,16 +88,18 @@ public class DBHandler extends SQLiteOpenHelper {
         values.put(PASS_COL, userPass);
         values.put(F_NAME_COL, userFName);
         values.put(L_NAME_COL, userLName);
-        values.put(ROLE_COL, 1);
+        values.put(ROLE_COL, role);
         values.put(VERIFIED_COL, false);
 
-        // after adding all values we are passing
-        // content values to our table.
-        db.insert(TABLE_NAME, null, values);
-
-        // at last we are closing our
-        // database after adding database.
-        db.close();
+        try {
+            db.insertOrThrow(TABLE_NAME, null, values);
+        } catch (SQLiteConstraintException e) {
+            // Handle the case where the email already exists
+            return false;
+        } finally {
+            db.close();
+        }
+        return true;
     }
 
     public boolean checkUser(String email, String password){
@@ -102,7 +108,6 @@ public class DBHandler extends SQLiteOpenHelper {
         SQLiteDatabase db=this.getReadableDatabase();
         String whereclause = "email=? and pass=?"; // ?'s will be replaced according to whereargs on a 1 by 1 basis
         String[] whereargs = new String[]{email, password};
-        // iterates line-by-line through database, looking for a match in provided email and pass
         Cursor cursor = db.query(
                 "users",
                 new String[]{"email","pass"},
@@ -113,6 +118,28 @@ public class DBHandler extends SQLiteOpenHelper {
         int count = cursor.getCount();
         cursor.close();
         return count > 0;
+    }
+
+    /*** This method retrieves user information for display
+     *
+     * @param email - user email used to search database
+     * @return userInfo - array containing user Profile information
+     */
+    public  String[] getProfInfo(String email) {
+        String[] userInfo = new String[3];
+        SQLiteDatabase db= this.getReadableDatabase();
+        String query = "SELECT * FROM users WHERE email = ?";
+        Cursor cursor = db.rawQuery(query, new String[]{email});
+
+        if (cursor.moveToFirst()) {
+            do {
+            userInfo[0] = cursor.getString(3);
+            userInfo[1] = cursor.getString(4);
+            userInfo[2] = cursor.getString(5);
+            } while (cursor.moveToNext());
+        }
+        cursor.close();
+        return userInfo;
     }
 
     @Override
