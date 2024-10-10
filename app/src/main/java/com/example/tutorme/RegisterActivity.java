@@ -4,8 +4,12 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.Patterns;
+import android.view.View;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.Spinner;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -14,10 +18,24 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import java.util.Locale;
+
 public class RegisterActivity extends AppCompatActivity {
 
     private EditText fnameEdt, lnameEdt, emailEdt, editTextRegisterBirth, passEdt, editTextRegisterConfirmPwd;
     private DBHandler dbHandler;
+    private Spinner spinnerDay, spinnerMonth, spinnerYear;
+    private final AdapterView.OnItemSelectedListener dateSelectedListener = new AdapterView.OnItemSelectedListener() {
+        @Override
+        public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+            updateBirthDate();
+        }
+
+        @Override
+        public void onNothingSelected(AdapterView<?> parent) {
+            // No action needed
+        }
+    };
 
 
     @Override
@@ -40,16 +58,26 @@ public class RegisterActivity extends AppCompatActivity {
         fnameEdt = findViewById(R.id.idEdtFirstName);
         lnameEdt = findViewById(R.id.idEdtLastName);
         editTextRegisterBirth = findViewById(R.id.editText_register_birth);
+        editTextRegisterBirth.setEnabled(false);
         editTextRegisterConfirmPwd = findViewById(R.id.editText_register_password);
 
         Button addUserBtn = findViewById(R.id.idBtnAddUser);
+
+        // Initialize spinners
+        spinnerDay = findViewById(R.id.spinner_day);
+        spinnerMonth = findViewById(R.id.spinner_month);
+        spinnerYear = findViewById(R.id.spinner_year);
+
+        setupSpinners();
+
+        String birthDate = getSelectedDate();
+        editTextRegisterBirth.setText(birthDate);
 
         // creating a new dbhandler class
         // and passing our context to it.
         dbHandler = new DBHandler(RegisterActivity.this);
 
         addUserBtn.setOnClickListener(view -> {
-
             // below line is to get data from all edit text fields.
             String userEmail = emailEdt.getText().toString();
             String userPass = passEdt.getText().toString();
@@ -119,5 +147,56 @@ public class RegisterActivity extends AppCompatActivity {
         });
     }
     //Register Credentials
+        private void setupSpinners() {
+            ArrayAdapter<String> dayAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, generateDays());
+            dayAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+            spinnerDay.setAdapter(dayAdapter);
+            spinnerDay.setOnItemSelectedListener(dateSelectedListener);
 
-}
+            ArrayAdapter<String> monthAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, generateMonths());
+            monthAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+            spinnerMonth.setAdapter(monthAdapter);
+            spinnerMonth.setOnItemSelectedListener(dateSelectedListener);
+
+            ArrayAdapter<String> yearAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, generateYears());
+            yearAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+            spinnerYear.setAdapter(yearAdapter);
+            spinnerYear.setOnItemSelectedListener(dateSelectedListener);
+        }
+
+        private String[] generateDays() {
+            String[] days = new String[31];
+            for (int i = 0; i < 31; i++) {
+                days[i] = String.format(Locale.US, "%02d", i + 1); // format to two digits
+            }
+            return days;
+        }
+
+        private String[] generateMonths() {
+            String[] months = new String[12];
+            for (int i = 0; i < 12; i++) {
+                months[i] = String.format(Locale.US, "%02d", i + 1); // format to two digits
+            }
+            return months;
+        }
+
+        private String[] generateYears() {
+            int currentYear = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR);
+            String[] years = new String[100];
+            for (int i = 0; i < 100; i++) {
+                years[i] = String.valueOf(currentYear - i);
+            }
+            return years;
+        }
+        private void updateBirthDate() {
+            String birthDate = getSelectedDate();
+            editTextRegisterBirth.setText(birthDate);
+        }
+
+        private String getSelectedDate() {
+            String day = spinnerDay.getSelectedItem().toString();
+            String month = spinnerMonth.getSelectedItem().toString();
+            String year = spinnerYear.getSelectedItem().toString();
+            return day + "/" + month + "/" + year;
+        }
+    }
