@@ -1,9 +1,12 @@
 package com.example.tutorme;
 
+import static java.lang.Integer.parseInt;
+
 import android.annotation.SuppressLint;
 import android.os.Bundle;
 import android.widget.ImageView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -11,7 +14,11 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import java.util.Objects;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.io.IOException;
+
 
 public class Home_page extends AppCompatActivity {
 
@@ -20,7 +27,7 @@ public class Home_page extends AppCompatActivity {
     private String Phone, Email;
     private ImageView imageview;
     private DBHandler dbHandler;
-
+    private RemoteDBHandler remoteDBHandler = new RemoteDBHandler();
 
 
     @Override
@@ -44,7 +51,8 @@ public class Home_page extends AppCompatActivity {
         textViewPhone = findViewById(R.id.textView_show_mobile);
         dbHandler = new DBHandler(Home_page.this); // Initialize dbHandler
 
-        this.showUserProfile();
+//        this.showUserProfile();
+        this.fetchUserProfile();
     }
 
     private void showUserProfile() {
@@ -79,4 +87,56 @@ public class Home_page extends AppCompatActivity {
         textViewEmail.setText(Email);
         textViewPhone.setText("No number on record");
     }
+
+    private void fetchUserProfile() {
+        remoteDBHandler.getUserProfile(Email, new RemoteDBHandler.DataCallback() {
+            @Override
+            public void onSuccess(String data) {
+                try {
+                    JSONObject jsonResponse = new JSONObject(data);
+                    String firstName = jsonResponse.getString("fname");
+                    String lastName = jsonResponse.getString("lname");
+                    String role = jsonResponse.getString("role");
+                    Integer intRole = Integer.parseInt(role);
+                    String fullRole;
+                    switch (intRole) {
+                        case 0:
+                            fullRole = "Student";
+                            break;
+                        case 1:
+                            fullRole = "Tutor";
+                            break;
+                        case 2:
+                            fullRole = "Admin";
+                            break;
+                        default:
+                            fullRole = "No Role Assigned";
+                            break;
+                    }
+
+                    String fullName = firstName + " " + lastName;
+                    runOnUiThread(() -> {
+                        textViewRole.setText(fullRole);
+                        textViewName.setText(fullName);
+                        textViewEmail.setText(Email);
+                        textViewPhone.setText("No number on record");
+                    });
+                } catch (JSONException e) {
+                    e.printStackTrace();
+                    runOnUiThread(() -> Toast.makeText(Home_page.this, "Error parsing user data", Toast.LENGTH_SHORT).show());
+                }
+            }
+
+            @Override
+            public void onError(String error) {
+                runOnUiThread(() -> Toast.makeText(Home_page.this, error, Toast.LENGTH_SHORT).show());
+            }
+
+            @Override
+            public void onFailure(IOException e) {
+                runOnUiThread(() -> Toast.makeText(Home_page.this, e.getMessage(), Toast.LENGTH_SHORT).show());
+            }
+        });
+    }
+
 }

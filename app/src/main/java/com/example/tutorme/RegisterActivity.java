@@ -18,12 +18,14 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import java.io.IOException;
 import java.util.Locale;
 
 public class RegisterActivity extends AppCompatActivity {
 
     private EditText fnameEdt, lnameEdt, emailEdt, editTextRegisterBirth, passEdt, editTextRegisterConfirmPwd;
     private DBHandler dbHandler;
+    private RemoteDBHandler remotedbHandler = new RemoteDBHandler();
     private Spinner spinnerDay, spinnerMonth, spinnerYear;
     private final AdapterView.OnItemSelectedListener dateSelectedListener = new AdapterView.OnItemSelectedListener() {
         @Override
@@ -78,72 +80,8 @@ public class RegisterActivity extends AppCompatActivity {
         dbHandler = new DBHandler(RegisterActivity.this);
 
         addUserBtn.setOnClickListener(view -> {
-            // below line is to get data from all edit text fields.
-            String userEmail = emailEdt.getText().toString();
-            String userPass = passEdt.getText().toString();
-            String userFName = fnameEdt.getText().toString();
-            String userLName = lnameEdt.getText().toString();
-            String textBirth = editTextRegisterBirth.getText().toString();
-            String textConfirmPwd = editTextRegisterConfirmPwd.getText().toString();
-
-            if (TextUtils.isEmpty(userEmail)) {
-                Toast.makeText(RegisterActivity.this, "Please enter your email", Toast.LENGTH_LONG).show();
-                emailEdt.setError("Email is required");
-                emailEdt.requestFocus();
-            } else if (!Patterns.EMAIL_ADDRESS.matcher(userEmail).matches()) {
-                Toast.makeText(RegisterActivity.this, "Please re-enter your email", Toast.LENGTH_LONG).show();
-                emailEdt.setError("valid Email is required");
-                emailEdt.requestFocus();
-            } else if (TextUtils.isEmpty(textBirth)) {
-                Toast.makeText(RegisterActivity.this, "Please enter your date of birth", Toast.LENGTH_LONG).show();
-                editTextRegisterBirth.setError("date of birth is required");
-                editTextRegisterBirth.requestFocus();
-            } else if (TextUtils.isEmpty(userPass)) {
-                Toast.makeText(RegisterActivity.this, "Please enter your password", Toast.LENGTH_LONG).show();
-                passEdt.setError("Password is required");
-                passEdt.requestFocus();
-            } else if (userPass.length() < 6) {
-                Toast.makeText(RegisterActivity.this, "Password should be at least 6 digits", Toast.LENGTH_LONG).show();
-                passEdt.setError("Password is too weak");
-                passEdt.requestFocus();
-            } else if (TextUtils.isEmpty(textConfirmPwd)) {
-                Toast.makeText(RegisterActivity.this, "Please confirm your password", Toast.LENGTH_LONG).show();
-                editTextRegisterConfirmPwd.setError("Password Confirmation is required");
-                editTextRegisterConfirmPwd.requestFocus();
-            } else if (!userPass.equals(textConfirmPwd)) {
-                Toast.makeText(RegisterActivity.this, "Please enter the same password", Toast.LENGTH_LONG).show();
-                editTextRegisterConfirmPwd.setError("Password Confirmation is required");
-                editTextRegisterConfirmPwd.requestFocus();
-                // clearing entered pass
-                passEdt.clearComposingText();
-                editTextRegisterConfirmPwd.clearComposingText();
-            } else {
-                // on below line we are calling a method to add new
-                // user to sqlite data and pass all our values to it.
-                boolean existing = dbHandler.addNewUser(this, userEmail, userPass, userFName, userLName, 0);
-                // after adding the data we are displaying a toast message.
-                emailEdt.setText("");
-                passEdt.setText("");
-                fnameEdt.setText("");
-                lnameEdt.setText("");
-
-                if (existing) {
-                    Toast.makeText(RegisterActivity.this, "Account created successfully.", Toast.LENGTH_SHORT).show();
-                    Intent intent = new Intent(RegisterActivity.this, LoginActivity.class);
-                    startActivity(intent);
-
-                    // Sends confirmation email
-                    // Refer to MailSender.java for logistics
-                    MailSender mailSender = new MailSender("tutorme59@gmail.com", "ktfu frkx sdcw ldlk");
-                    mailSender.sendMail(userEmail, "Registration Confirmation",
-                            "Welcome to Tutor Me, " + userFName + " " + userLName + ".\n\n" +
-                                    "Thank you for registering!");
-                }
-                else {
-                    Toast.makeText(this, "Email already exists!", Toast.LENGTH_SHORT).show();
-                }
-            }
-
+//            localAdd();
+            remoteAdd();
         });
     }
     //Register Credentials
@@ -199,4 +137,136 @@ public class RegisterActivity extends AppCompatActivity {
             String year = spinnerYear.getSelectedItem().toString();
             return day + "/" + month + "/" + year;
         }
+
+    private void localAdd() {
+        // below line is to get data from all edit text fields.
+        String userEmail = emailEdt.getText().toString();
+        String userPass = passEdt.getText().toString();
+        String userFName = fnameEdt.getText().toString();
+        String userLName = lnameEdt.getText().toString();
+        String textBirth = editTextRegisterBirth.getText().toString();
+        String textConfirmPwd = editTextRegisterConfirmPwd.getText().toString();
+
+        if (TextUtils.isEmpty(userEmail)) {
+            Toast.makeText(RegisterActivity.this, "Please enter your email", Toast.LENGTH_LONG).show();
+            emailEdt.setError("Email is required");
+            emailEdt.requestFocus();
+        } else if (!Patterns.EMAIL_ADDRESS.matcher(userEmail).matches()) {
+            Toast.makeText(RegisterActivity.this, "Please re-enter your email", Toast.LENGTH_LONG).show();
+            emailEdt.setError("valid Email is required");
+            emailEdt.requestFocus();
+        } else if (TextUtils.isEmpty(textBirth)) {
+            Toast.makeText(RegisterActivity.this, "Please enter your date of birth", Toast.LENGTH_LONG).show();
+            editTextRegisterBirth.setError("date of birth is required");
+            editTextRegisterBirth.requestFocus();
+        } else if (TextUtils.isEmpty(userPass)) {
+            Toast.makeText(RegisterActivity.this, "Please enter your password", Toast.LENGTH_LONG).show();
+            passEdt.setError("Password is required");
+            passEdt.requestFocus();
+        } else if (userPass.length() < 6) {
+            Toast.makeText(RegisterActivity.this, "Password should be at least 6 digits", Toast.LENGTH_LONG).show();
+            passEdt.setError("Password is too weak");
+            passEdt.requestFocus();
+        } else if (TextUtils.isEmpty(textConfirmPwd)) {
+            Toast.makeText(RegisterActivity.this, "Please confirm your password", Toast.LENGTH_LONG).show();
+            editTextRegisterConfirmPwd.setError("Password Confirmation is required");
+            editTextRegisterConfirmPwd.requestFocus();
+        } else if (!userPass.equals(textConfirmPwd)) {
+            Toast.makeText(RegisterActivity.this, "Please enter the same password", Toast.LENGTH_LONG).show();
+            editTextRegisterConfirmPwd.setError("Password Confirmation is required");
+            editTextRegisterConfirmPwd.requestFocus();
+            // clearing entered pass
+            passEdt.clearComposingText();
+            editTextRegisterConfirmPwd.clearComposingText();
+        } else {
+            // on below line we are calling a method to add new
+            // user to sqlite data and pass all our values to it.
+            boolean existing = dbHandler.addNewUser(this, userEmail, userPass, userFName, userLName, 0);
+            // after adding the data we are displaying a toast message.
+            emailEdt.setText("");
+            passEdt.setText("");
+            fnameEdt.setText("");
+            lnameEdt.setText("");
+
+            if (existing) {
+                Toast.makeText(RegisterActivity.this, "Account created successfully.", Toast.LENGTH_SHORT).show();
+                Intent intent = new Intent(RegisterActivity.this, LoginActivity.class);
+                startActivity(intent);
+
+                // Sends confirmation email
+                // Refer to MailSender.java for logistics
+                MailSender mailSender = new MailSender("tutorme59@gmail.com", "ktfu frkx sdcw ldlk");
+                mailSender.sendMail(userEmail, "Registration Confirmation",
+                        "Welcome to Tutor Me, " + userFName + " " + userLName + ".\n\n" +
+                                "Thank you for registering!");
+            }
+            else {
+                Toast.makeText(this, "Email already exists!", Toast.LENGTH_SHORT).show();
+            }
+        }
     }
+
+    private void remoteAdd() {
+        String userEmail = emailEdt.getText().toString();
+        String userPass = passEdt.getText().toString();
+        String userFName = fnameEdt.getText().toString();
+        String userLName = lnameEdt.getText().toString();
+        String textBirth = editTextRegisterBirth.getText().toString();
+        String textConfirmPwd = editTextRegisterConfirmPwd.getText().toString();
+
+        if (TextUtils.isEmpty(userEmail)) {
+            Toast.makeText(RegisterActivity.this, "Please enter your email", Toast.LENGTH_LONG).show();
+            emailEdt.setError("Email is required");
+            emailEdt.requestFocus();
+        } else if (!Patterns.EMAIL_ADDRESS.matcher(userEmail).matches()) {
+            Toast.makeText(RegisterActivity.this, "Please re-enter your email", Toast.LENGTH_LONG).show();
+            emailEdt.setError("valid Email is required");
+            emailEdt.requestFocus();
+        } else if (TextUtils.isEmpty(textBirth)) {
+            Toast.makeText(RegisterActivity.this, "Please enter your date of birth", Toast.LENGTH_LONG).show();
+            editTextRegisterBirth.setError("date of birth is required");
+            editTextRegisterBirth.requestFocus();
+        } else if (TextUtils.isEmpty(userPass)) {
+            Toast.makeText(RegisterActivity.this, "Please enter your password", Toast.LENGTH_LONG).show();
+            passEdt.setError("Password is required");
+            passEdt.requestFocus();
+        } else if (userPass.length() < 6) {
+            Toast.makeText(RegisterActivity.this, "Password should be at least 6 digits", Toast.LENGTH_LONG).show();
+            passEdt.setError("Password is too weak");
+            passEdt.requestFocus();
+        } else if (TextUtils.isEmpty(textConfirmPwd)) {
+            Toast.makeText(RegisterActivity.this, "Please confirm your password", Toast.LENGTH_LONG).show();
+            editTextRegisterConfirmPwd.setError("Password Confirmation is required");
+            editTextRegisterConfirmPwd.requestFocus();
+        } else if (!userPass.equals(textConfirmPwd)) {
+            Toast.makeText(RegisterActivity.this, "Please enter the same password", Toast.LENGTH_LONG).show();
+            editTextRegisterConfirmPwd.setError("Password Confirmation is required");
+            editTextRegisterConfirmPwd.requestFocus();
+            passEdt.clearComposingText();
+            editTextRegisterConfirmPwd.clearComposingText();
+        } else {
+            // Call the remote registration method
+            RemoteDBHandler dbHandler = new RemoteDBHandler();
+            dbHandler.registerUser(userEmail, userPass, userFName, userLName, new RemoteDBHandler.DataCallback() {
+                @Override
+                public void onSuccess(String data) {
+                    runOnUiThread(() -> {
+                        Toast.makeText(RegisterActivity.this, "Account created successfully!", Toast.LENGTH_SHORT).show();
+                        Intent intent = new Intent(RegisterActivity.this, LoginActivity.class);
+                        startActivity(intent);
+                    });
+                }
+
+                @Override
+                public void onError(String error) {
+                    runOnUiThread(() -> Toast.makeText(RegisterActivity.this, error, Toast.LENGTH_SHORT).show());
+                }
+
+                @Override
+                public void onFailure(IOException e) {
+                    runOnUiThread(() -> Toast.makeText(RegisterActivity.this, e.getMessage(), Toast.LENGTH_SHORT).show());
+                }
+            });
+        }
+    }
+}

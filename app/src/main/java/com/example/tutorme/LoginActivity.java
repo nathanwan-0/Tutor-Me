@@ -16,10 +16,25 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import okhttp3.Call;
+import okhttp3.Callback;
+import okhttp3.MediaType;
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.RequestBody;
+import okhttp3.Response;
+import org.json.JSONException;
+import org.json.JSONObject;
+import java.io.IOException;
+
+
 public class LoginActivity extends AppCompatActivity {
 
     private EditText emailEnter, passEnter;
     private DBHandler dbHandler;
+    private RemoteDBHandler remotedbHandler = new RemoteDBHandler();
+
+    private static final MediaType JSON = MediaType.get("application/json; charset=utf-8");
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -36,6 +51,7 @@ public class LoginActivity extends AppCompatActivity {
                 startActivity(intent);
             }
         });
+
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.login), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
@@ -47,12 +63,7 @@ public class LoginActivity extends AppCompatActivity {
         boolean isFirstLaunch = prefs.getBoolean("isFirstLaunch", true);
 
         if (isFirstLaunch) {
-            // Add admin user to the database
-            dbHandler.addNewUser(this,"funkb22@mymacewan.ca", "123456", "TestFName", "TestLName", 2);
-            // Update SharedPreferences to indicate that the app has been launched
-            SharedPreferences.Editor editor = prefs.edit();
-            editor.putBoolean("isFirstLaunch", false);
-            editor.apply();
+            firstLaunch(prefs);
         }
 
         // initializing all our variables.
@@ -61,41 +72,90 @@ public class LoginActivity extends AppCompatActivity {
 
         Button loginButton = findViewById(R.id.button_login);
 
-        // creating a new DBHandler class
-        // and passing our context to it.
-
         loginButton.setOnClickListener(view -> {
 
             // below line is to get data from all edit text fields.
             String userEmail = emailEnter.getText().toString();
             String userPass = passEnter.getText().toString();
 
-            // Prints an error message if the client has left email or pass fields empty
-            if (TextUtils.isEmpty(userEmail)) {
-                Toast.makeText(LoginActivity.this, "Please enter your email", Toast.LENGTH_LONG).show();
-                emailEnter.setError("Email is required");
-                emailEnter.requestFocus();
-            } else if (TextUtils.isEmpty(userPass)) {
-                Toast.makeText(LoginActivity.this, "Please enter your password", Toast.LENGTH_LONG).show();
-                passEnter.setError("Password is required");
-                passEnter.requestFocus();
-            }
-            else {
-                // on below line we are calling a method to check
-                // user email and pass in our database
-                if (dbHandler.checkUser(userEmail, userPass)) {
-                    // after checking the data we are displaying a toast message.
-                    Toast.makeText(LoginActivity.this, "Login Successful", Toast.LENGTH_SHORT).show();
-                    emailEnter.setText("");
-                    passEnter.setText("");
-                    Intent intent = new Intent(LoginActivity.this, Home_page.class);
-                    // Send the email to the home_page activity
-                    intent.putExtra("userEmail", userEmail);
-                    startActivity(intent);
-                }
-                else {Toast.makeText(LoginActivity.this, "Login Failed", Toast.LENGTH_SHORT).show();}
+//            localLogin(userEmail, userPass);
+            performLogin(userEmail, userPass);
+
+        });
+    }
+
+    private void firstLaunch(SharedPreferences prefs) {
+        // Add admin user to the database
+        dbHandler.addNewUser(this,"funkb22@mymacewan.ca", "123456", "TestFName", "TestLName", 2);
+        // Update SharedPreferences to indicate that the app has been launched
+        SharedPreferences.Editor editor = prefs.edit();
+        editor.putBoolean("isFirstLaunch", false);
+        editor.apply();
+    }
+
+    public void localLogin(String email, String pass) {
+        // Prints an error message if the client has left email or pass fields empty
+        if (TextUtils.isEmpty(email)) {
+            Toast.makeText(LoginActivity.this, "Please enter your email", Toast.LENGTH_LONG).show();
+            emailEnter.setError("Email is required");
+            emailEnter.requestFocus();
+        } else if (TextUtils.isEmpty(pass)) {
+            Toast.makeText(LoginActivity.this, "Please enter your password", Toast.LENGTH_LONG).show();
+            passEnter.setError("Password is required");
+            passEnter.requestFocus();
+        }
+
+        else {
+            // check user email and pass in our database
+            if (dbHandler.checkUser(email, pass)) {
+                // display login message and reset text fields
+                Toast.makeText(LoginActivity.this, "Login Successful", Toast.LENGTH_SHORT).show();
+                emailEnter.setText("");
+                passEnter.setText("");
+
+                // Send the user and userEmail to the home_page activity
+                Intent intent = new Intent(LoginActivity.this, Home_page.class);
+                intent.putExtra("userEmail", email);
+                startActivity(intent);
             }
 
+            else {Toast.makeText(LoginActivity.this, "Login Failed", Toast.LENGTH_SHORT).show();}
+        }
+    }
+
+    // Call this method when the login button is clicked
+    private void performLogin(String userEmail, String userPass) {
+        remotedbHandler.remoteLogin(userEmail, userPass, new RemoteDBHandler.DataCallback() {
+            @Override
+            public void onSuccess(String data) {
+                try {
+                    JSONObject jsonResponse = new JSONObject(data);
+                    boolean success = jsonResponse.getBoolean("success");
+
+                    runOnUiThread(() -> {
+                        if (success) {
+                            Toast.makeText(LoginActivity.this, "Login Successful", Toast.LENGTH_SHORT).show();
+                            Intent intent = new Intent(LoginActivity.this, Home_page.class);
+                            intent.putExtra("userEmail", userEmail);
+                            startActivity(intent);
+                        } else {
+                            Toast.makeText(LoginActivity.this, "Invalid Email or Password", Toast.LENGTH_SHORT).show();
+                        }
+                    });
+                } catch (JSONException e) {
+                    e.printStackTrace();
+                }
+            }
+
+            @Override
+            public void onError(String error) {
+                runOnUiThread(() -> Toast.makeText(LoginActivity.this, error, Toast.LENGTH_SHORT).show());
+            }
+
+            @Override
+            public void onFailure(IOException e) {
+                runOnUiThread(() -> Toast.makeText(LoginActivity.this, e.getMessage(), Toast.LENGTH_SHORT).show());
+            }
         });
     }
 }
