@@ -1,13 +1,11 @@
-package com.example.tutorme;
+package com.example.tutorme.database;
 
-import android.annotation.SuppressLint;
 import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteConstraintException;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
-import android.widget.Toast;
 
 public class DBHandler extends SQLiteOpenHelper {
 
@@ -42,8 +40,7 @@ public class DBHandler extends SQLiteOpenHelper {
     // below variable is for our verified column.
     private static final String VERIFIED_COL = "verified";
 
-    private String FName, LName;
-    private Integer Role;
+
 
     // creating a constructor for our database handler.
     public DBHandler(Context context) {
@@ -71,7 +68,7 @@ public class DBHandler extends SQLiteOpenHelper {
     }
 
     // this method is use to add new user to our sqlite database.
-    public boolean addNewUser(Context context, String userEmail, String userPass, String userFName, String userLName, Integer role) {
+    public boolean addNewUser(String userEmail, String userPass, String userFName, String userLName, Integer role) {
 
         // on below line we are creating a variable for
         // our sqlite database and calling writable method
