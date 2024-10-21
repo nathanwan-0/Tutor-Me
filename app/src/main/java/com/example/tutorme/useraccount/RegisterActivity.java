@@ -1,4 +1,4 @@
-package com.example.tutorme;
+package com.example.tutorme.useraccount;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -18,11 +18,15 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.example.tutorme.R;
+import com.example.tutorme.database.DBHandler;
+import com.example.tutorme.network.MailSender;
+
 import java.util.Locale;
 
 public class RegisterActivity extends AppCompatActivity {
 
-    private EditText fnameEdt, lnameEdt, emailEdt, editTextRegisterBirth, passEdt, editTextRegisterConfirmPwd;
+    private EditText firstNameEdit, lastNameEdit, emailEdt, editTextRegisterBirth, passEdt, editTextRegisterConfirmPwd;
     private DBHandler dbHandler;
     private Spinner spinnerDay, spinnerMonth, spinnerYear;
     private final AdapterView.OnItemSelectedListener dateSelectedListener = new AdapterView.OnItemSelectedListener() {
@@ -55,8 +59,8 @@ public class RegisterActivity extends AppCompatActivity {
         // initializing all our variables.
         emailEdt = findViewById(R.id.idEdtEmail);
         passEdt = findViewById(R.id.idEdtPassword);
-        fnameEdt = findViewById(R.id.idEdtFirstName);
-        lnameEdt = findViewById(R.id.idEdtLastName);
+        firstNameEdit = findViewById(R.id.idEdtFirstName);
+        lastNameEdit = findViewById(R.id.idEdtLastName);
         editTextRegisterBirth = findViewById(R.id.editText_register_birth);
         editTextRegisterBirth.setEnabled(false);
         editTextRegisterConfirmPwd = findViewById(R.id.editText_register_password);
@@ -73,7 +77,7 @@ public class RegisterActivity extends AppCompatActivity {
         String birthDate = getSelectedDate();
         editTextRegisterBirth.setText(birthDate);
 
-        // creating a new dbhandler class
+        // creating a new DbHandler class
         // and passing our context to it.
         dbHandler = new DBHandler(RegisterActivity.this);
 
@@ -81,8 +85,8 @@ public class RegisterActivity extends AppCompatActivity {
             // below line is to get data from all edit text fields.
             String userEmail = emailEdt.getText().toString();
             String userPass = passEdt.getText().toString();
-            String userFName = fnameEdt.getText().toString();
-            String userLName = lnameEdt.getText().toString();
+            String userFName = firstNameEdit.getText().toString();
+            String userLName = lastNameEdit.getText().toString();
             String textBirth = editTextRegisterBirth.getText().toString();
             String textConfirmPwd = editTextRegisterConfirmPwd.getText().toString();
 
@@ -120,12 +124,12 @@ public class RegisterActivity extends AppCompatActivity {
             } else {
                 // on below line we are calling a method to add new
                 // user to sqlite data and pass all our values to it.
-                boolean existing = dbHandler.addNewUser(this, userEmail, userPass, userFName, userLName, 0);
+                boolean existing = dbHandler.addNewUser(userEmail, userPass, userFName, userLName, 0);
                 // after adding the data we are displaying a toast message.
                 emailEdt.setText("");
                 passEdt.setText("");
-                fnameEdt.setText("");
-                lnameEdt.setText("");
+                firstNameEdit.setText("");
+                lastNameEdit.setText("");
 
                 if (existing) {
                     Toast.makeText(RegisterActivity.this, "Account created successfully.", Toast.LENGTH_SHORT).show();

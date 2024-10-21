@@ -1,6 +1,5 @@
-package com.example.tutorme;
+package com.example.tutorme.appactivities;
 
-import android.annotation.SuppressLint;
 import android.os.Bundle;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -11,9 +10,10 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import java.util.Objects;
+import com.example.tutorme.R;
+import com.example.tutorme.database.DBHandler;
 
-public class Home_page extends AppCompatActivity {
+public class UserProfile extends AppCompatActivity {
 
     // Getting textview variables to switch the data for each user
     private TextView textViewRole, textViewName, textViewEmail, textViewPhone;
@@ -27,7 +27,7 @@ public class Home_page extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
-        setContentView(R.layout.activity_home_page);
+        setContentView(R.layout.activity_user_profile);
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
@@ -42,7 +42,7 @@ public class Home_page extends AppCompatActivity {
         textViewName = findViewById(R.id.textView_show_full_name);
         textViewEmail = findViewById(R.id.textView_show_email);
         textViewPhone = findViewById(R.id.textView_show_mobile);
-        dbHandler = new DBHandler(Home_page.this); // Initialize dbHandler
+        dbHandler = new DBHandler(UserProfile.this); // Initialize dbHandler
 
         this.showUserProfile();
     }
