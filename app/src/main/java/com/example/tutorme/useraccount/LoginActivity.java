@@ -1,5 +1,6 @@
 package com.example.tutorme.useraccount;
 
+import android.animation.ObjectAnimator;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
@@ -10,6 +11,7 @@ import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -26,6 +28,7 @@ public class LoginActivity extends AppCompatActivity {
 
     private EditText emailEnter, passEnter;
     private DBHandler dbHandler;
+    private ConstraintLayout loginLayout;
 
     /**
      * Called when the activity is first created.
@@ -38,6 +41,7 @@ public class LoginActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_login);
+        loginLayout = findViewById(R.id.login);
 
         // Initialize database handler and user interface elements.
         initializeUI();
@@ -71,6 +75,17 @@ public class LoginActivity extends AppCompatActivity {
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.login), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+            boolean keyboardVisible = insets.isVisible(WindowInsetsCompat.Type.ime());
+            ObjectAnimator animator;// duration in milliseconds
+            if (keyboardVisible) {
+                // Animate moving the layout up when the keyboard is shown
+                animator = ObjectAnimator.ofFloat(loginLayout, "translationY", -400);
+            } else {
+                // Animate resetting position when the keyboard is hidden
+                animator = ObjectAnimator.ofFloat(loginLayout, "translationY", 0);
+            }
+            animator.setDuration(300); // duration in milliseconds
+            animator.start();
             return insets;
         });
     }
