@@ -30,7 +30,7 @@ public class Home_page extends AppCompatActivity {
     public static String Phone, Email;
     private ImageView imageview;
     private DBHandler dbHandler;
-    private RemoteDBHandler remoteDBHandler = new RemoteDBHandler();
+    private final RemoteDBHandler remoteDBHandler = new RemoteDBHandler();
     private Button profilebutton, schedulebutton, appointmentbutton;
 
 
