@@ -3,7 +3,10 @@ package com.example.tutorme;
 import static java.lang.Integer.parseInt;
 
 import android.annotation.SuppressLint;
+import android.content.Intent;
 import android.os.Bundle;
+import android.provider.Settings;
+import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -24,10 +27,11 @@ public class Home_page extends AppCompatActivity {
 
     // Getting textview variables to switch the data for each user
     private TextView textViewRole, textViewName, textViewEmail, textViewPhone;
-    private String Phone, Email;
+    public static String Phone, Email;
     private ImageView imageview;
     private DBHandler dbHandler;
     private RemoteDBHandler remoteDBHandler = new RemoteDBHandler();
+    private Button profilebutton, schedulebutton, appointmentbutton;
 
 
     @Override
@@ -39,11 +43,16 @@ public class Home_page extends AppCompatActivity {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
-        });
-        // Get the e-mail from the login activity
-        Bundle bundle = getIntent().getExtras();
-        Email = bundle.getString("userEmail");
 
+        });
+
+        // Get the e-mail from the login activity
+        if (Email == null){
+            Bundle bundle = getIntent().getExtras();
+            //I think this is crashing when rtying to use button
+            Email = bundle.getString("userEmail");
+        }
+//
         //Linking the textviews to there corresponding ID
         textViewRole = findViewById(R.id.textView_Role);
         textViewName = findViewById(R.id.textView_show_full_name);
@@ -51,8 +60,23 @@ public class Home_page extends AppCompatActivity {
         textViewPhone = findViewById(R.id.textView_show_mobile);
         dbHandler = new DBHandler(Home_page.this); // Initialize dbHandler
 
-//        this.showUserProfile();
+        this.showUserProfile();
         this.fetchUserProfile();
+
+        schedulebutton = findViewById(R.id.schedulebutton);
+        appointmentbutton = findViewById(R.id.appointmentbutton);
+
+       schedulebutton.setOnClickListener(view ->{
+            Intent intent = new Intent(Home_page.this, ScheduleActivity.class);
+            startActivity(intent);
+        });
+
+        appointmentbutton.setOnClickListener(view -> {
+            Intent intent = new Intent(Home_page.this, AppointmentActivity.class);
+            startActivity(intent);
+        });
+
+
     }
 
     private void showUserProfile() {

@@ -80,8 +80,8 @@ public class RegisterActivity extends AppCompatActivity {
         dbHandler = new DBHandler(RegisterActivity.this);
 
         addUserBtn.setOnClickListener(view -> {
-//            localAdd();
-            remoteAdd();
+           localAdd();
+           // remoteAdd();
         });
     }
     //Register Credentials

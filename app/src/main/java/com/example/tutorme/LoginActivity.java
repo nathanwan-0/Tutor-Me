@@ -78,8 +78,8 @@ public class LoginActivity extends AppCompatActivity {
             String userEmail = emailEnter.getText().toString();
             String userPass = passEnter.getText().toString();
 
-//            localLogin(userEmail, userPass);
-            performLogin(userEmail, userPass);
+           localLogin(userEmail, userPass);
+           // performLogin(userEmail, userPass);
 
         });
     }
