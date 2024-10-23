@@ -1,4 +1,4 @@
-package com.example.tutorme.database;
+package com.example.tutorme;
 
 import android.content.ContentValues;
 import android.content.Context;
@@ -7,6 +7,9 @@ import android.database.sqlite.SQLiteConstraintException;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class DBHandler extends SQLiteOpenHelper {
 
     // creating a constant variables for our database.
@@ -14,61 +17,52 @@ public class DBHandler extends SQLiteOpenHelper {
     private static final String DB_NAME = "tutormedb";
 
     // below int is our database version
-    private static final int DB_VERSION = 1;
-
-    // below variable is for our table name.
-    private static final String TABLE_NAME = "users";
-
-    // below variable is for our id column.
-    private static final String ID_COL = "userid";
-
-    // below variable for our email column.
-    private static final String EMAIL_COL = "email";
-
-    // below variable for our password column.
-    private static final String PASS_COL = "pass";
-
-    // below variable is for our first name column
-    private static final String F_NAME_COL = "fname";
-
-    // below variable id for our last name column.
-    private static final String L_NAME_COL = "lname";
-
-    // below variable is for our role column.
-    private static final String ROLE_COL = "role";
-
-    // below variable is for our verified column.
-    private static final String VERIFIED_COL = "verified";
-
-
+    private static final int DB_VERSION = 2;
 
     // creating a constructor for our database handler.
     public DBHandler(Context context) {
         super(context, DB_NAME, null, DB_VERSION);
     }
 
-    // below method is for creating a database by running a sqlite query
+    // below method is for creating our databases by running a sqlite query
     @Override
     public void onCreate(SQLiteDatabase db) {
         // creating sqlite query
         // setting our column names
         // along with their data types
-        String query = "CREATE TABLE " + TABLE_NAME + " ("
-                + ID_COL + " INTEGER PRIMARY KEY AUTOINCREMENT, "
-                + EMAIL_COL + " TEXT UNIQUE,"
-                + PASS_COL + " TEXT,"
-                + F_NAME_COL + " TEXT,"
-                + L_NAME_COL + " TEXT,"
-                + ROLE_COL + " INTEGER,"
-                + VERIFIED_COL + " BOOLEAN)";
+        String query = "CREATE TABLE " + "users" + " ("
+                + "userid" + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + "email" + " TEXT UNIQUE,"
+                + "pass" + " TEXT,"
+                + "fname" + " TEXT,"
+                + "lname" + " TEXT,"
+                + "role" + " INTEGER,"
+                + "verified" + " BOOLEAN)";
 
 
         // calling a exec sql method to execute above sql query
         db.execSQL(query);
+
+        query = "CREATE TABLE " + "schedule" + " ("
+                + "sessionid" + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + "userid" + " INTEGER,"
+                + "date" + " DATETIME,"
+                + "startTime" + " TIME,"
+                + "endTime" + " TIME,"
+                + "isAvail" + " BOOLEAN,"
+                + "FOREIGN KEY(userid) REFERENCES users(userid));";
+
+        // calling a exec sql method to execute above sql query
+        db.execSQL(query);
+
+        query = "CREATE TABLE " + "tutorApplications" + " ("
+                + "userid" + " INTEGER PRIMARY KEY,"
+                + "FOREIGN KEY(userid) REFERENCES users(userid));";
+
+        db.execSQL(query);
     }
 
-    // this method is use to add new user to our sqlite database.
-    public boolean addNewUser(String userEmail, String userPass, String userFName, String userLName, Integer role) {
+    public boolean addNewUser(Context context, String userEmail, String userPass, String userFName, String userLName, Integer role) {
 
         // on below line we are creating a variable for
         // our sqlite database and calling writable method
@@ -81,15 +75,52 @@ public class DBHandler extends SQLiteOpenHelper {
 
         // on below line we are passing all values
         // along with its key and value pair.
-        values.put(EMAIL_COL, userEmail);
-        values.put(PASS_COL, userPass);
-        values.put(F_NAME_COL, userFName);
-        values.put(L_NAME_COL, userLName);
-        values.put(ROLE_COL, role);
-        values.put(VERIFIED_COL, false);
+        values.put("email", userEmail);
+        values.put("pass", userPass);
+        values.put("fname", userFName);
+        values.put("lname", userLName);
+        values.put("role", role);
+        values.put("verified", false);
 
         try {
-            db.insertOrThrow(TABLE_NAME, null, values);
+            db.insertOrThrow("users", null, values);
+        } catch (SQLiteConstraintException e) {
+            // Handle the case where the email already exists
+            return false;
+        } finally {
+            db.close();
+        }
+        return true;
+    }
+
+    public boolean addNewApplication(Context context, int userid) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues values = new ContentValues();
+
+        values.put("userid", userid);
+        try {
+            db.insertOrThrow("tutorApplications", null, values);
+        } catch (SQLiteConstraintException e) {
+            // Handle the case where the email already exists
+            return false;
+        } finally {
+            db.close();
+        }
+        return true;
+    }
+
+    public boolean addScheduleSession(Context context, int userid, String date, String startTime, String endTime, boolean isAvail ) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues values = new ContentValues();
+
+        values.put("userid", userid);
+        values.put("date", date);
+        values.put("startTime", startTime);
+        values.put("endTime", endTime);
+        values.put("isAvail", 1); // Store boolean as 1 (true) or 0 (false)
+
+        try {
+            db.insertOrThrow("schedule", null, values);
         } catch (SQLiteConstraintException e) {
             // Handle the case where the email already exists
             return false;
@@ -130,19 +161,45 @@ public class DBHandler extends SQLiteOpenHelper {
 
         if (cursor.moveToFirst()) {
             do {
-            userInfo[0] = cursor.getString(3);
-            userInfo[1] = cursor.getString(4);
-            userInfo[2] = cursor.getString(5);
+                userInfo[0] = cursor.getString(3);
+                userInfo[1] = cursor.getString(4);
+                userInfo[2] = cursor.getString(5);
             } while (cursor.moveToNext());
         }
         cursor.close();
         return userInfo;
     }
 
+    public List<Integer> getApplications() {
+        List<Integer> applications = new ArrayList<>();
+        SQLiteDatabase db = this.getReadableDatabase();
+
+        Cursor cursor = null;
+        try {
+            String query = "SELECT userid FROM " + "users";
+            cursor = db.rawQuery(query, null);
+
+            if (cursor.moveToFirst()) {
+                do {
+                    applications.add(cursor.getInt(0));
+                } while (cursor.moveToNext());
+            }
+        } finally {
+            if (cursor != null) {
+                cursor.close();
+            }
+            db.close();
+        }
+
+        return applications;
+    }
+
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
         // this method is called to check if the table exists already.
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_NAME);
+        db.execSQL("DROP TABLE IF EXISTS " + "users");
+        db.execSQL("DROP TABLE IF EXISTS " + "tutorApplications");
+        db.execSQL("DROP TABLE IF EXISTS " + "schedule");
         onCreate(db);
     }
 }
