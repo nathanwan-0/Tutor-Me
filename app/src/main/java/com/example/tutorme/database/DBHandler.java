@@ -1,4 +1,4 @@
-package com.example.tutorme;
+package com.example.tutorme.database;
 
 import android.content.ContentValues;
 import android.content.Context;
@@ -203,4 +203,3 @@ public class DBHandler extends SQLiteOpenHelper {
         onCreate(db);
     }
 }
-
