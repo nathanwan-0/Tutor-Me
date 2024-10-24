@@ -1,8 +1,4 @@
-package com.example.tutorme;
-
-import android.content.ContentProviderOperation;
-import android.content.Intent;
-import android.widget.Toast;
+package com.example.tutorme.database;
 
 import org.json.JSONException;
 import org.json.JSONObject;
