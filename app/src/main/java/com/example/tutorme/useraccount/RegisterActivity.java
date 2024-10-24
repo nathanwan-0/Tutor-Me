@@ -1,4 +1,4 @@
-package com.example.tutorme;
+package com.example.tutorme.useraccount;
 
 import android.app.DatePickerDialog;
 import android.content.Intent;
@@ -15,6 +15,10 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+
+import com.example.tutorme.R;
+import com.example.tutorme.database.DBHandler;
+import com.example.tutorme.network.MailSender;
 
 
 public class RegisterActivity extends AppCompatActivity {
@@ -97,7 +101,7 @@ public class RegisterActivity extends AppCompatActivity {
             } else {
                 // on below line we are calling a method to add new
                 // user to sqlite data and pass all our values to it.
-                boolean existing = dbHandler.addNewUser(this, userEmail, userPass, userFName, userLName, 0);
+                boolean existing = dbHandler.addNewUser(userEmail, userPass, userFName, userLName, 0);
                 // after adding the data we are displaying a toast message.
                 emailEdt.setText("");
                 passEdt.setText("");
