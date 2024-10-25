@@ -4,8 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    tools:context=".ScheduleActivity">
+    android:layout_height="match_parent">
 
     <Button
         android:id="@+id/profilebutton"
@@ -51,7 +50,7 @@
         app:layout_constraintVertical_bias="0.084" />
 
     <CalendarView
-        android:id="@+id/calendarView"
+        android:id="@+id/scheduleCalendar"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         app:layout_constraintBottom_toTopOf="@+id/schedulebutton"
@@ -70,6 +69,68 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.497"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/calendarView"
+        app:layout_constraintTop_toBottomOf="@+id/scheduleCalendar"
         app:layout_constraintVertical_bias="0.227" />
+
+    <Spinner
+        android:id="@+id/startTimeSpinner"
+        android:layout_width="122dp"
+        android:layout_height="46dp"
+        android:layout_marginStart="42dp"
+        android:layout_marginTop="572dp"
+        android:layout_marginEnd="251dp"
+        android:layout_marginBottom="136dp"
+        android:layout_weight="1"
+        android:background="#46971a"
+        android:popupBackground="#46971a"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/startTimePrompt"
+        android:layout_width="113dp"
+        android:layout_height="22dp"
+        android:layout_marginStart="40dp"
+        android:layout_marginTop="539dp"
+        android:layout_marginEnd="258dp"
+        android:text="Select Start Time"
+        android:textColor="@android:color/darker_gray"
+        app:layout_constraintBottom_toTopOf="@+id/startTimeSpinner"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <Spinner
+        android:id="@+id/endTimeSpinner"
+        android:layout_width="125dp"
+        android:layout_height="45dp"
+        android:layout_marginStart="181dp"
+        android:layout_marginTop="572dp"
+        android:layout_marginEnd="112dp"
+        android:layout_marginBottom="135dp"
+        android:layout_weight="1"
+        android:background="#46971a"
+        android:popupBackground="#46971a"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/endTimePrompt"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="178dp"
+        android:layout_marginTop="541dp"
+        android:layout_marginEnd="132dp"
+        android:layout_marginBottom="1dp"
+        android:text="Select End Time"
+        android:textColor="@android:color/darker_gray"
+        app:layout_constraintBottom_toTopOf="@+id/endTimeSpinner"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
 </androidx.constraintlayout.widget.ConstraintLayout>

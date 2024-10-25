@@ -16,8 +16,7 @@
         android:usesCleartextTraffic="true"
         tools:targetApi="31">
         <activity
-            android:name=".appactivities.UserProfile"
-            android:exported="true" />
+            android:name=".useraccount.FragmentActivity" />
         <activity
             android:name=".useraccount.RegisterActivity"
             android:exported="true"
