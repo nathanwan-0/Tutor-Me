@@ -1,4 +1,4 @@
-package com.example.tutorme;
+package com.example.tutorme.appactivities;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -16,14 +16,24 @@ import androidx.core.view.WindowInsetsCompat;
 import android.widget.CalendarView;
 import android.widget.Spinner;
 import android.widget.TextView;
-import android.widget.Toast;
+
+import com.example.tutorme.R;
+import com.example.tutorme.database.DBHandler;
+
+import java.sql.Date;
 
 
 public class ScheduleActivity extends AppCompatActivity {
 
-    private Button profilebutton, schedulebutton, appointmentbutton;
+
+    private Button profilebutton, appointmentbutton, confirmbutton;
+    public static String userId;
+    private String date;
+    public String startTime, endTime;
     CalendarView calendar;
-    TextView date_view;
+    TextView date_view, user_view;
+    private DBHandler dbHandler;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -35,20 +45,32 @@ public class ScheduleActivity extends AppCompatActivity {
             return insets;
         });
 
+        if (userId == null){
+            Bundle bundle = getIntent().getExtras();
+            userId = bundle.getString("userId");
+        }
+
+        DBHandler dbHandler = new DBHandler(ScheduleActivity.this);
+
         calendar = (CalendarView) findViewById(R.id.scheduleCalendar);
         date_view = (TextView) findViewById(R.id.textView3);
+        user_view = (TextView) findViewById(R.id.userid);
         profilebutton = findViewById(R.id.profilebutton);
         appointmentbutton = findViewById(R.id.appointmentbutton);
+        confirmbutton = findViewById(R.id.confirm_button);
 
+        user_view.setText(userId);
         profilebutton.setOnClickListener(view ->{
-            Intent intent = new Intent(ScheduleActivity.this, Home_page.class);
+            Intent intent = new Intent(ScheduleActivity.this, UserProfile.class);
             startActivity(intent);
         });
 
         appointmentbutton.setOnClickListener(view -> {
             Intent intent = new Intent(ScheduleActivity.this, AppointmentActivity.class);
+            intent.putExtra("userId", userId);
             startActivity(intent);
         });
+
 
         // Add Listener in calendar
         calendar.setOnDateChangeListener(
@@ -70,12 +92,9 @@ public class ScheduleActivity extends AppCompatActivity {
                                 // format in String type Variable
                                 // Add 1 in month because month
                                 // index is start with 0
-                                String Date
-                                        = dayOfMonth + "-"
-                                        + (month + 1) + "-" + year;
-
-                                // set this date in TextView for Display
-                                date_view.setText(Date);
+                                date
+                                        = year  + "-"
+                                        + (month + 1) + "-" + dayOfMonth;
                             }
                         });
         //get the spinners from the xml.
@@ -90,15 +109,13 @@ public class ScheduleActivity extends AppCompatActivity {
         //set the spinners adapter to the previously created one.
         startDropdown.setAdapter(adapter);
         endDropdown.setAdapter(adapter);
-        String startSelection = startDropdown.getSelectedItem().toString();
-        String endSelection = endDropdown.getSelectedItem().toString();
-        date_view.setText(startSelection);
+
         startDropdown.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> adapterView, View view, int i, long l) {
 
                 try {
-                    date_view.setText(adapterView.getItemAtPosition(i).toString());
+                    startTime = adapterView.getItemAtPosition(i).toString();
                 }catch (Exception e)
                 {
                     e.printStackTrace();
@@ -109,6 +126,30 @@ public class ScheduleActivity extends AppCompatActivity {
             public void onNothingSelected(AdapterView<?> adapterView) {
 
             }
+        });
+
+        endDropdown.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> adapterView, View view, int i, long l) {
+
+                try {
+                    endTime = adapterView.getItemAtPosition(i).toString();
+                }catch (Exception e)
+                {
+                    e.printStackTrace();
+                }
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> adapterView) {
+
+            }
+
+
+        });
+        confirmbutton.setOnClickListener(view -> {
+            dbHandler.addScheduleSession(userId, date, startTime, endTime);
+
         });
 
     }

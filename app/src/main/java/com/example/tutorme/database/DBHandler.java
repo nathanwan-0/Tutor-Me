@@ -1,4 +1,4 @@
-package com.example.tutorme;
+package com.example.tutorme.database;
 
 import android.content.ContentValues;
 import android.content.Context;
@@ -8,7 +8,9 @@ import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class DBHandler extends SQLiteOpenHelper {
 
@@ -17,7 +19,7 @@ public class DBHandler extends SQLiteOpenHelper {
     private static final String DB_NAME = "tutormedb";
 
     // below int is our database version
-    private static final int DB_VERSION = 2;
+    private static final int DB_VERSION = 4;
 
     // creating a constructor for our database handler.
     public DBHandler(Context context) {
@@ -43,14 +45,29 @@ public class DBHandler extends SQLiteOpenHelper {
         // calling a exec sql method to execute above sql query
         db.execSQL(query);
 
-        query = "CREATE TABLE " + "schedule" + " ("
+        query = "CREATE TABLE " + "tutorSchedules" + " ("
                 + "sessionid" + " INTEGER PRIMARY KEY AUTOINCREMENT, "
-                + "userid" + " INTEGER,"
+                + "tutorid" + " INTEGER,"
                 + "date" + " DATETIME,"
                 + "startTime" + " TIME,"
                 + "endTime" + " TIME,"
+                + "gradeLevel" + " TEXT,"
+                + "subject" + " TEXT,"
                 + "isAvail" + " BOOLEAN,"
-                + "FOREIGN KEY(userid) REFERENCES users(userid));";
+                + "FOREIGN KEY(tutorid) REFERENCES users(userid));";
+
+        // calling a exec sql method to execute above sql query
+        db.execSQL(query);
+
+        query = "CREATE TABLE " + "studentSchedules" + " ("
+                + "sessionid" + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + "studentid" + " INTEGER,"
+                + "date" + " DATETIME,"
+                + "startTime" + " TIME,"
+                + "endTime" + " TIME,"
+                + "gradeLevel" + " TEXT,"
+                + "subject" + " TEXT,"
+                + "FOREIGN KEY(studentid) REFERENCES users(userid));";
 
         // calling a exec sql method to execute above sql query
         db.execSQL(query);
@@ -60,6 +77,43 @@ public class DBHandler extends SQLiteOpenHelper {
                 + "FOREIGN KEY(userid) REFERENCES users(userid));";
 
         db.execSQL(query);
+    }
+
+    public boolean checkMatch(String studentid, String date, String startTime, String endTime, String gradeLevel, String subject) {
+        SQLiteDatabase db=this.getReadableDatabase();
+        Cursor cursor = null;
+        int tutorId = -1; // default -1 in case no matching session found
+
+        try {
+            // find a matching session
+            String query = "SELECT tutorid, sessionid FROM tutorSchedules WHERE date = ? AND startTime = ? " +
+                    "AND endTime = ? AND gradeLevel = ? AND subject = ? AND isAvail = 1 LIMIT 1";
+
+            cursor = db.rawQuery(query, new String[]{date, startTime, endTime, gradeLevel, subject});
+
+            if (cursor != null && cursor.moveToFirst()) {
+                // get tutorId and sessionId for the match
+                tutorId = cursor.getInt(1);
+                int sessionId = cursor.getInt(0);
+                // session is now not available for future
+                String updateQuery = "UPDATE sessions SET isAvail = 0 WHERE sessionId = ?";
+                db.execSQL(updateQuery, new Object[]{sessionId});
+
+                // for future: call method to update Appointments with the match using studentid, tutorid & info on session
+
+                return true;
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+
+        } finally {
+            if (cursor != null) {
+                cursor.close();
+            }
+            db.close();
+        }
+
+        return false;  // No match found
     }
 
     public boolean addNewUser(Context context, String userEmail, String userPass, String userFName, String userLName, Integer role) {
@@ -109,25 +163,23 @@ public class DBHandler extends SQLiteOpenHelper {
         return true;
     }
 
-    public boolean addScheduleSession(Context context, int userid, String date, String startTime, String endTime, boolean isAvail ) {
+    public void addScheduleSession(String userid, String date, String startTime, String endTime) {
         SQLiteDatabase db = this.getWritableDatabase();
         ContentValues values = new ContentValues();
 
-        values.put("userid", userid);
+        values.put("tutorid", Integer.parseInt(userid));
         values.put("date", date);
         values.put("startTime", startTime);
         values.put("endTime", endTime);
-        values.put("isAvail", 1); // Store boolean as 1 (true) or 0 (false)
+        values.put("isAvail", 1); // default as available for scheduled slot
 
         try {
-            db.insertOrThrow("schedule", null, values);
+            db.insertOrThrow("tutorSchedules", null, values);
         } catch (SQLiteConstraintException e) {
             // Handle the case where the email already exists
-            return false;
         } finally {
             db.close();
         }
-        return true;
     }
 
     public boolean checkUser(String email, String password){
@@ -154,20 +206,49 @@ public class DBHandler extends SQLiteOpenHelper {
      * @return userInfo - array containing user Profile information
      */
     public  String[] getProfInfo(String email) {
-        String[] userInfo = new String[3];
+        String[] userInfo = new String[4];
         SQLiteDatabase db= this.getReadableDatabase();
         String query = "SELECT * FROM users WHERE email = ?";
         Cursor cursor = db.rawQuery(query, new String[]{email});
 
         if (cursor.moveToFirst()) {
             do {
-                userInfo[0] = cursor.getString(3);
-                userInfo[1] = cursor.getString(4);
-                userInfo[2] = cursor.getString(5);
+                userInfo[0] = cursor.getString(0);
+                userInfo[1] = cursor.getString(3);
+                userInfo[2] = cursor.getString(4);
+                userInfo[3] = cursor.getString(5);
             } while (cursor.moveToNext());
         }
         cursor.close();
         return userInfo;
+    }
+
+    public List<Map<String, Object>> getSchedSession(String userid, String date) {
+        List<Map<String, Object>> sessions = new ArrayList<>();
+        SQLiteDatabase db = this.getReadableDatabase();
+
+        String query = "SELECT sessionid, userid, date, starttime, endtime, isavailable FROM " +
+        "schedule WHERE date = ? AND userid = ?";
+
+        Cursor cursor = db.rawQuery(query, new String[]{date, userid});
+
+        if (cursor != null) {
+            while (cursor.moveToNext()) {
+                Map<String, Object> session = new HashMap<>();
+                session.put("sessionId", cursor.getString(0));
+                session.put("userId", cursor.getString(1));
+                session.put("date", cursor.getString(2));
+                session.put("startTime", cursor.getString(3));
+                session.put("endTime", cursor.getString(4));
+                session.put("isAvailable", cursor.getInt(5) > 0);
+                sessions.add(session);
+
+            }
+            cursor.close();
+        }
+
+        db.close();
+        return sessions;
     }
 
     public List<Integer> getApplications() {

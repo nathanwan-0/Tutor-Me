@@ -101,7 +101,7 @@ public class LoginActivity extends AppCompatActivity {
         boolean isFirstLaunch = prefs.getBoolean("isFirstLaunch", true);
 
         if (isFirstLaunch) {
-            dbHandler.addNewUser("funkb22@mymacewan.ca", "123456", "TestFName", "TestLName", 2);
+            dbHandler.addNewUser(this,"funkb22@mymacewan.ca", "123456", "TestFName", "TestLName", 2);
 
             SharedPreferences.Editor editor = prefs.edit();
             editor.putBoolean("isFirstLaunch", false);

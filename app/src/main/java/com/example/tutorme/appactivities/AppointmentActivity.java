@@ -1,4 +1,4 @@
-package com.example.tutorme;
+package com.example.tutorme.appactivities;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -10,9 +10,12 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.example.tutorme.R;
+
 public class AppointmentActivity extends AppCompatActivity {
 
     private Button profilebutton, schedulebutton, appointmentbutton;
+    public static String userId;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -25,16 +28,22 @@ public class AppointmentActivity extends AppCompatActivity {
             return insets;
         });
 
+        if (userId == null){
+            Bundle bundle = getIntent().getExtras();
+            userId = bundle.getString("userId");
+        }
+
         schedulebutton = findViewById(R.id.schedulebutton);
         profilebutton = findViewById(R.id.profilebutton);
 
         schedulebutton.setOnClickListener(view ->{
             Intent intent = new Intent(AppointmentActivity.this, ScheduleActivity.class);
+            intent.putExtra("userId", userId);
             startActivity(intent);
         });
 
         profilebutton.setOnClickListener(view -> {
-            Intent intent = new Intent(AppointmentActivity.this, Home_page.class);
+            Intent intent = new Intent(AppointmentActivity.this, UserProfile.class);
             startActivity(intent);
         });
 
