@@ -17,7 +17,6 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.example.tutorme.R;
-import com.example.tutorme.appactivities.UserProfile;
 import com.example.tutorme.database.DBHandler;
 
 /**
@@ -29,6 +28,7 @@ public class LoginActivity extends AppCompatActivity {
     private EditText emailEnter, passEnter;
     private DBHandler dbHandler;
     private ConstraintLayout loginLayout;
+    private UserViewModel userViewModel;
 
     /**
      * Called when the activity is first created.
@@ -42,7 +42,7 @@ public class LoginActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_login);
         loginLayout = findViewById(R.id.login);
-
+        
         // Initialize database handler and user interface elements.
         initializeUI();
 
@@ -56,7 +56,6 @@ public class LoginActivity extends AppCompatActivity {
         setButtonListeners();
     }
 
-
     /**
      * Initializes the user interface components and the database handler.
      */
@@ -65,7 +64,6 @@ public class LoginActivity extends AppCompatActivity {
         emailEnter = findViewById(R.id.editText_login_username);
         passEnter = findViewById(R.id.editText_login_password);
     }
-
 
     /**
      * Configures the window insets to adjust for edge-to-edge display.
@@ -76,20 +74,14 @@ public class LoginActivity extends AppCompatActivity {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             boolean keyboardVisible = insets.isVisible(WindowInsetsCompat.Type.ime());
-            ObjectAnimator animator;// duration in milliseconds
-            if (keyboardVisible) {
-                // Animate moving the layout up when the keyboard is shown
-                animator = ObjectAnimator.ofFloat(loginLayout, "translationY", -400);
-            } else {
-                // Animate resetting position when the keyboard is hidden
-                animator = ObjectAnimator.ofFloat(loginLayout, "translationY", 0);
-            }
-            animator.setDuration(300); // duration in milliseconds
+            ObjectAnimator animator = keyboardVisible
+                    ? ObjectAnimator.ofFloat(loginLayout, "translationY", -400)
+                    : ObjectAnimator.ofFloat(loginLayout, "translationY", 0);
+            animator.setDuration(300);
             animator.start();
             return insets;
         });
     }
-
 
     /**
      * Checks if it's the first launch of the app.
@@ -101,14 +93,10 @@ public class LoginActivity extends AppCompatActivity {
         boolean isFirstLaunch = prefs.getBoolean("isFirstLaunch", true);
 
         if (isFirstLaunch) {
-            dbHandler.addNewUser(this,"funkb22@mymacewan.ca", "123456", "TestFName", "TestLName", 2);
-
-            SharedPreferences.Editor editor = prefs.edit();
-            editor.putBoolean("isFirstLaunch", false);
-            editor.apply();
+            dbHandler.addNewUser(this, "funkb22@mymacewan.ca", "123456", "TestFName", "TestLName", 2);
+            prefs.edit().putBoolean("isFirstLaunch", false).apply();
         }
     }
-
 
     /**
      * Sets click listeners for the login and register buttons.
@@ -128,7 +116,6 @@ public class LoginActivity extends AppCompatActivity {
         loginButton.setOnClickListener(view -> handleLogin());
     }
 
-
     /**
      * Handles the login process.
      * Validates the email and password input fields, and attempts to authenticate the user using the database handler.
@@ -145,7 +132,7 @@ public class LoginActivity extends AppCompatActivity {
             if (dbHandler.checkUser(userEmail, userPass)) {
                 createToast("Login Successful");
                 clearInputs();
-                navigateToUserProfile(userEmail);
+                navigateToUserProfile(userEmail); // Pass email to next activity
             } else {
                 createToast("Login Failed");
             }
@@ -167,8 +154,7 @@ public class LoginActivity extends AppCompatActivity {
      * @param output The message to display in the toast.
      */
     private void createToast(String output) {
-        Toast toast = Toast.makeText(LoginActivity.this, output, Toast.LENGTH_SHORT);
-        toast.show();
+        Toast.makeText(LoginActivity.this, output, Toast.LENGTH_SHORT).show();
     }
 
     /**
@@ -185,8 +171,8 @@ public class LoginActivity extends AppCompatActivity {
      * @param userEmail The email of the logged-in user.
      */
     private void navigateToUserProfile(String userEmail) {
-        Intent intent = new Intent(LoginActivity.this, UserProfile.class);
-        intent.putExtra("userEmail", userEmail);
+        Intent intent = new Intent(LoginActivity.this, FragmentActivity.class);
+        intent.putExtra("userEmail", userEmail); // Pass email to FragmentActivity
         startActivity(intent);
     }
 }
