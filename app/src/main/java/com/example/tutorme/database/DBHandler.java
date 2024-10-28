@@ -68,6 +68,19 @@ public class DBHandler extends SQLiteOpenHelper {
                 + "gradeLevel" + " TEXT,"
                 + "subject" + " TEXT,"
                 + "FOREIGN KEY(studentid) REFERENCES users(userid));";
+        db.execSQL(query);
+
+        query = "CREATE TABLE " + "appointments" + " ("
+                + "appointmentid" + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + "studentid" + " INTEGER,"
+                + "tutorid" + " INTEGER,"
+                + "date" + " DATETIME,"
+                + "startTime" + " TIME,"
+                + "endTime" + " TIME,"
+                + "gradeLevel" + " TEXT,"
+                + "subject" + " TEXT,"
+                + "FOREIGN KEY(tutorid) REFERENCES users(userid), "
+                + "FOREIGN KEY(studentid) REFERENCES users(userid));";
 
         // calling a exec sql method to execute above sql query
         db.execSQL(query);
@@ -82,7 +95,6 @@ public class DBHandler extends SQLiteOpenHelper {
     public boolean checkMatch(String studentid, String date, String startTime, String endTime, String gradeLevel, String subject) {
         SQLiteDatabase db=this.getReadableDatabase();
         Cursor cursor = null;
-        int tutorId = -1; // default -1 in case no matching session found
 
         try {
             // find a matching session
@@ -92,17 +104,20 @@ public class DBHandler extends SQLiteOpenHelper {
             cursor = db.rawQuery(query, new String[]{date, startTime, endTime, gradeLevel, subject});
 
             if (cursor != null && cursor.moveToFirst()) {
-                // get tutorId and sessionId for the match
-                tutorId = cursor.getInt(1);
-                int sessionId = cursor.getInt(0);
+                // get tutorid and sessionid for the match
+                int tutorid = cursor.getInt(1); // get the tutor id from the tutorSchedules table
+                int sessionId = cursor.getInt(0); // get the session id from the tutorSchedules table
+                int intStudentId = Integer.parseInt(studentid);
+
                 // session is now not available for future
                 String updateQuery = "UPDATE sessions SET isAvail = 0 WHERE sessionId = ?";
                 db.execSQL(updateQuery, new Object[]{sessionId});
 
-                // for future: call method to update Appointments with the match using studentid, tutorid & info on session
+                this.addAppointment(intStudentId, tutorid, date, startTime, endTime, gradeLevel, subject);
 
                 return true;
             }
+
         } catch (Exception e) {
             e.printStackTrace();
 
@@ -147,7 +162,30 @@ public class DBHandler extends SQLiteOpenHelper {
         return true;
     }
 
-    public boolean addNewApplication(Context context, int userid) {
+    public void addAppointment(int studentid, int tutorid, String date, String startTime, String endTime,
+                               String gradeLevel, String subject) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues values = new ContentValues();
+
+
+        values.put("studentid", studentid);
+        values.put("tutorid", tutorid);
+        values.put("date", date);
+        values.put("startTime", startTime);
+        values.put("endTime", endTime);
+        values.put("gradeLevel", gradeLevel);
+        values.put("subject", subject);
+
+        try {
+            db.insertOrThrow("appointments", null, values);
+        } catch (SQLiteConstraintException e) {
+            // Handle the case where the email already exists
+        } finally {
+            db.close();
+        }
+    }
+
+    public boolean addNewApplication(int userid) {
         SQLiteDatabase db = this.getWritableDatabase();
         ContentValues values = new ContentValues();
 
@@ -213,10 +251,10 @@ public class DBHandler extends SQLiteOpenHelper {
 
         if (cursor.moveToFirst()) {
             do {
-                userInfo[0] = cursor.getString(0);
-                userInfo[1] = cursor.getString(3);
-                userInfo[2] = cursor.getString(4);
-                userInfo[3] = cursor.getString(5);
+                userInfo[0] = cursor.getString(0); // get userid
+                userInfo[1] = cursor.getString(3); // get first name
+                userInfo[2] = cursor.getString(4); // get last name
+                userInfo[3] = cursor.getString(5); // get role
             } while (cursor.moveToNext());
         }
         cursor.close();
