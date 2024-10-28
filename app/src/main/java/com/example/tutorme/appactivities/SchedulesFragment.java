@@ -1,25 +1,38 @@
 package com.example.tutorme.appactivities;
 
 import android.os.Bundle;
+import android.provider.ContactsContract;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
+import android.widget.Button;
 import android.widget.CalendarView;
 import android.widget.Spinner;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.example.tutorme.R;
+import com.example.tutorme.database.DBHandler;
+import com.example.tutorme.useraccount.UserViewModel;
+
+import java.util.Arrays;
 
 public class SchedulesFragment extends Fragment {
 
     private CalendarView calendar;
     private TextView dateView;
+    private Button scheduleButton;
+    private String startTime, endTime, date, Email;
+    private String[] userId;
+    private Integer intstarttime, intendtime;
+    private DBHandler dbhandler;
 
     @Nullable
     @Override
@@ -28,9 +41,15 @@ public class SchedulesFragment extends Fragment {
 
         calendar = rootView.findViewById(R.id.scheduleCalendar);
         dateView = rootView.findViewById(R.id.textView3);
+        scheduleButton = rootView.findViewById(R.id.setScheduleButton);
+
+        dbhandler = new DBHandler(getContext());
+        UserViewModel userViewModel = new ViewModelProvider(requireActivity()).get(UserViewModel.class);
+        Email = userViewModel.getUserEmail();
+        userId = dbhandler.getProfInfo(Email);
 
         calendar.setOnDateChangeListener((view, year, month, dayOfMonth) -> {
-            String date = dayOfMonth + "-" + (month + 1) + "-" + year;
+            date = dayOfMonth + "-" + (month + 1) + "-" + year;
             dateView.setText(date);
         });
 
@@ -41,13 +60,14 @@ public class SchedulesFragment extends Fragment {
                 "15:00", "16:00", "17:00", "18:00", "19:00", "20:00"};
 
         ArrayAdapter<String> adapter = new ArrayAdapter<>(getContext(), android.R.layout.simple_spinner_dropdown_item, items);
+        ArrayAdapter<String> adapter1 = new ArrayAdapter<>(getContext(), android.R.layout.simple_spinner_dropdown_item, items);
         startDropdown.setAdapter(adapter);
-        endDropdown.setAdapter(adapter);
+        endDropdown.setAdapter(adapter1);
 
         startDropdown.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> adapterView, View view, int i, long l) {
-                dateView.setText(adapterView.getItemAtPosition(i).toString());
+                startTime = startDropdown.getSelectedItem().toString();
             }
 
             @Override
@@ -55,6 +75,32 @@ public class SchedulesFragment extends Fragment {
             }
         });
 
+        endDropdown.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> adapterView, View view, int i, long l) {
+                 endTime = endDropdown.getSelectedItem().toString();
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> adapterView) {
+            }
+        });
+
+        scheduleButton.setOnClickListener(view ->{
+            dateView.setText("Working");
+
+            intstarttime = Integer.valueOf(startTime.substring(0,2));
+            intendtime = Integer.valueOf(endTime.substring(0,2));
+           if (intstarttime >= intendtime){
+               Toast.makeText(getContext(), "Value is impossible", Toast.LENGTH_SHORT).show();
+           }else{
+               dbhandler.addScheduleSession(userId[0],date,startTime,endTime);
+           }
+
+
+       });
+
         return rootView;
     }
+
 }
