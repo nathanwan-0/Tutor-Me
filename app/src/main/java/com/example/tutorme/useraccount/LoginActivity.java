@@ -2,7 +2,6 @@ package com.example.tutorme.useraccount;
 
 import android.animation.ObjectAnimator;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.widget.Button;
@@ -28,7 +27,6 @@ public class LoginActivity extends AppCompatActivity {
     private EditText emailEnter, passEnter;
     private DBHandler dbHandler;
     private ConstraintLayout loginLayout;
-    private UserViewModel userViewModel;
 
     /**
      * Called when the activity is first created.
@@ -89,12 +87,10 @@ public class LoginActivity extends AppCompatActivity {
      * Updates the shared preferences to indicate that the first launch has passed.
      */
     private void checkFirstLaunchAndAddAdmin() {
-        SharedPreferences prefs = getSharedPreferences("app_prefs", MODE_PRIVATE);
-        boolean isFirstLaunch = prefs.getBoolean("isFirstLaunch", true);
+        boolean adminExists = dbHandler.checkUser("funkb22@mymacewan.ca", "123456");
 
-        if (isFirstLaunch) {
-            dbHandler.addNewUser(this, "funkb22@mymacewan.ca", "123456", "TestFName", "TestLName", 2);
-            prefs.edit().putBoolean("isFirstLaunch", false).apply();
+        if (!adminExists) {
+            dbHandler.addNewUser("funkb22@mymacewan.ca", "123456", "TestFName", "TestLName", 2);
         }
     }
 
