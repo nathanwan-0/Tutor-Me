@@ -101,7 +101,7 @@ public class RegisterActivity extends AppCompatActivity {
             } else {
                 // on below line we are calling a method to add new
                 // user to sqlite data and pass all our values to it.
-                boolean existing = dbHandler.addNewUser(this, userEmail, userPass, userFName, userLName, 0);
+                boolean existing = dbHandler.addNewUser(userEmail, userPass, userFName, userLName, 0);
                 // after adding the data we are displaying a toast message.
                 emailEdt.setText("");
                 passEdt.setText("");
