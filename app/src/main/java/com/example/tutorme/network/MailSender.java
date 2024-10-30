@@ -41,7 +41,7 @@ public class MailSender {
                 message.setFrom(new InternetAddress(user));
                 message.setRecipients(Message.RecipientType.TO, InternetAddress.parse(to));
                 message.setSubject(subject);
-                message.setText(messageBody);
+                message.setContent(messageBody, "text/html");
                 Transport.send(message);
             } catch (MessagingException e) {
                 e.printStackTrace();

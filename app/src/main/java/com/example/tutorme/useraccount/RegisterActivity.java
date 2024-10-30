@@ -1,5 +1,6 @@
 package com.example.tutorme.useraccount;
 
+import android.app.AlertDialog;
 import android.app.DatePickerDialog;
 import android.content.Intent;
 import android.os.Bundle;
@@ -98,35 +99,90 @@ public class RegisterActivity extends AppCompatActivity {
                 // clearing entered pass
                 passEdt.clearComposingText();
                 editTextRegisterConfirmPwd.clearComposingText();
+            } else if (dbHandler.isEmailExists(userEmail)) {
+                Toast.makeText(RegisterActivity.this, "Email already exists", Toast.LENGTH_SHORT).show();
             } else {
-                // on below line we are calling a method to add new
-                // user to sqlite data and pass all our values to it.
-                boolean existing = dbHandler.addNewUser(userEmail, userPass, userFName, userLName, 0);
-                // after adding the data we are displaying a toast message.
-                emailEdt.setText("");
-                passEdt.setText("");
-                firstNameEdit.setText("");
-                lastNameEdit.setText("");
 
-                if (existing) {
-                    Toast.makeText(RegisterActivity.this, "Account created successfully.", Toast.LENGTH_SHORT).show();
-                    Intent intent = new Intent(RegisterActivity.this, LoginActivity.class);
-                    startActivity(intent);
+                //Toast.makeText(RegisterActivity.this, "Account created successfully.", Toast.LENGTH_SHORT).show();
 
-                    // Sends confirmation email
-                    // Refer to MailSender.java for logistics
-                    MailSender mailSender = new MailSender("tutorme59@gmail.com", "ktfu frkx sdcw ldlk");
-                    mailSender.sendMail(userEmail, "Registration Confirmation",
-                            "Welcome to Tutor Me, " + userFName + " " + userLName + ".\n\n" +
-                                    "Thank you for registering!");
-                }
-                else {
-                    Toast.makeText(this, "Email already exists!", Toast.LENGTH_SHORT).show();
-                }
+                // Generate a random 6 digit verification code
+                String verificationCode = String.format("%06d", (int)(Math.random() * 1000000));
+
+                // Sends confirmation email
+                // Refer to MailSender.java for logistics
+                MailSender mailSender = new MailSender("tutorme59@gmail.com", "ktfu frkx sdcw ldlk");
+                String emailBody = generateVerificationEmail(userFName, userLName, verificationCode);
+                mailSender.sendMail(userEmail, "Verify Your Account", emailBody);
+                showVerificationDialog(userEmail, userPass, userFName, userLName, verificationCode);
             }
 
         });
     }
+
+    // Method to generate the verification email
+    private String generateVerificationEmail(String firstName, String lastName, String verificationCode) {
+        return "<table role=\"presentation\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"border-collapse: separate; background-color: white; width: 100%; height: 100%;\" width=\"100%\" height=\"100%\" bgcolor=\"white\">" +
+                "<tbody><tr>" +
+                "<td style=\"font-family: sans-serif; font-size: 14px; vertical-align: top;\" valign=\"top\">&nbsp;</td>" +
+                "<td style=\"font-family: sans-serif; font-size: 14px; vertical-align: top; display: block; padding: 10px; box-shadow: rgb(204, 204, 204) 1px 1px 40px 1px; border-radius: 15px; margin: 20px auto;\" width=\"calc(100% - 50)\" height=\"calc(100% - 32)\" valign=\"top\">" +
+                "<div style=\"padding: 20px 0px; color: rgb(80, 210, 194);\">" +
+                "<table role=\"presentation\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"border-collapse: separate; width: 100%;\" width=\"100%\">" +
+                "<tbody><tr>" +
+                "<td style=\"font-family: sans-serif; font-size: 14px; vertical-align: top; text-align: left;\" valign=\"top\" align=\"left\">" +
+                "<h1 style=\"font-family: Roboto, sans-serif; line-height: 1.4; margin: 10px 0px 0px 30px; width: 100%; font-size: 40px; color: rgb(80, 210, 194); font-weight: 500; text-align: left;\">Welcome to Tutor Me</h1>" +
+                "</td>" +
+                "</tr></tbody></table></div>" +
+                "<div style=\"box-sizing: border-box; display: block; margin: 0px auto; padding: 10px; width: 100%;\">" +
+                "<table role=\"presentation\" style=\"border-collapse: separate; background: rgb(255, 255, 255); border-radius: 3px; width: 100%;\" width=\"100%\">" +
+                "<tbody><tr>" +
+                "<td style=\"font-family: sans-serif; font-size: 14px; vertical-align: top; box-sizing: border-box; padding: 0px 20px;\" valign=\"top\">" +
+                "<h2 style=\"color: rgb(6, 9, 15); font-family: Roboto, sans-serif; line-height: 1.4; margin: 0px 0px 16px; vertical-align: baseline; font-size: 30px; font-weight: 800;\">" +
+                "Verify your account</h2>" +
+                "<p style=\"font-family: Roboto, sans-serif; font-size: 18.4px; font-weight: 500; margin: 0px 0px 15px;\">Thanks for signing up, " + firstName + "! Enter this code to verify your account:</p>" +
+                "<div style=\"background-color: rgb(243, 243, 243); border-radius: 15px; box-sizing: border-box; display: inline-block; font-size: 50px; font-family: Roboto, sans-serif; font-weight: 800; margin: 24px auto; padding: 12.5px 40px; text-decoration: none; text-transform: capitalize;\">" +
+                verificationCode + "</div>" +
+                "<p style=\"font-family: Roboto, sans-serif; font-size: 18.4px; font-weight: 500; margin: 0px 0px 15px;\">This code is valid for 24 hours. If it expires, please visit <a href=\"www.tutorme.io\" style=\"color: rgb(80, 210, 194); text-decoration: none; font-weight: 800;\">www.tutorme.io</a>.</p>" +
+                "<p style=\"font-family: Roboto, sans-serif; font-size: 18.4px; font-weight: 500; margin: 0px 0px 15px;\">Welcome to the family,<br>The Tutor Me Team</p>" +
+                "</td></tr></tbody></table></div></td>" +
+                "<td style=\"font-family: sans-serif; font-size: 14px; vertical-align: top;\" valign=\"top\">&nbsp;</td>" +
+                "</tr></tbody></table>";
+    }
+
+    // Method to show verification dialog
+    private void showVerificationDialog(String userEmail, String userPass, String userFName, String userLName, String verificationCode) {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setTitle("Enter Verification Code");
+
+        // Set up the input
+        final EditText input = new EditText(this);
+        builder.setView(input);
+
+        builder.setPositiveButton("Verify", (dialog, which) -> {
+            String userInputCode = input.getText().toString();
+            if (userInputCode.equals(verificationCode)) {
+                // on below line we are calling a method to add new
+                // user to sqlite data and pass all our values to it.
+                boolean existing = dbHandler.addNewUser(userEmail, userPass, userFName, userLName, 0);
+                if (existing) {
+                    // after adding the data we are displaying a toast message.
+                    emailEdt.setText("");
+                    passEdt.setText("");
+                    firstNameEdit.setText("");
+                    lastNameEdit.setText("");
+                    Toast.makeText(RegisterActivity.this, "Account created successfully!", Toast.LENGTH_SHORT).show();
+                    Intent intent = new Intent(RegisterActivity.this, LoginActivity.class);
+                    startActivity(intent);
+                    finish();
+                }
+            } else {
+                Toast.makeText(RegisterActivity.this, "Invalid verification code. Please try again.", Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        builder.setNegativeButton("Cancel", (dialog, which) -> dialog.cancel());
+        builder.show();
+    }
+
     //Register Credentials
     private void showDatePickerDialog() {
         final Calendar calendar = Calendar.getInstance();

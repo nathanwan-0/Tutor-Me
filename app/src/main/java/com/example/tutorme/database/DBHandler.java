@@ -131,7 +131,21 @@ public class DBHandler extends SQLiteOpenHelper {
         return false;  // No match found
     }
 
+    public boolean isEmailExists(String userEmail) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        String query = "SELECT * FROM users WHERE email = ?";
+        Cursor cursor = db.rawQuery(query, new String[]{userEmail});
+
+        boolean exists = (cursor.getCount() > 0);
+        cursor.close();
+        db.close();
+        return exists;
+    }
+
     public boolean addNewUser(String userEmail, String userPass, String userFName, String userLName, Integer role) {
+        if (isEmailExists(userEmail)) {
+            return false; // Email already in use
+        }
 
         // on below line we are creating a variable for
         // our sqlite database and calling writable method
