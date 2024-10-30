@@ -9,6 +9,8 @@ import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CalendarView;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -33,6 +35,8 @@ public class SchedulesFragment extends Fragment {
     private String[] userId;
     private Integer intstarttime, intendtime;
     private DBHandler dbhandler;
+    private RadioGroup radioGroup;
+    private RadioButton radioButton, radioTutor, radioStudent;
 
     @Nullable
     @Override
@@ -42,6 +46,9 @@ public class SchedulesFragment extends Fragment {
         calendar = rootView.findViewById(R.id.scheduleCalendar);
         dateView = rootView.findViewById(R.id.textView3);
         scheduleButton = rootView.findViewById(R.id.setScheduleButton);
+        radioGroup = rootView.findViewById(R.id.radioProfile);
+        radioTutor = rootView.findViewById(R.id.radioTutor);
+        radioStudent = rootView.findViewById(R.id.radioStudent);
 
         dbhandler = new DBHandler(getContext());
         UserViewModel userViewModel = new ViewModelProvider(requireActivity()).get(UserViewModel.class);
@@ -86,15 +93,38 @@ public class SchedulesFragment extends Fragment {
             }
         });
 
+        radioGroup.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(RadioGroup radioGroup, int i) {
+                radioButton = rootView.findViewById(i);
+
+                Toast.makeText(getContext(), "Selected Radio Button is : " + radioButton.getText(), Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        //if role student
+        //radioGroup.setVisibility(View.GONE);
+
         scheduleButton.setOnClickListener(view ->{
-            dateView.setText("Working");
+            //Todo need to add constraint for choosing a date before current day
 
             intstarttime = Integer.valueOf(startTime.substring(0,2));
             intendtime = Integer.valueOf(endTime.substring(0,2));
            if (intstarttime >= intendtime){
                Toast.makeText(getContext(), "Value is impossible", Toast.LENGTH_SHORT).show();
            }else{
-               dbhandler.addScheduleSession(userId[0],date,startTime,endTime);
+               if (radioTutor.isChecked()){
+                   dbhandler.addScheduleSession(userId[0],date,startTime,endTime,"grade","math","tutorSchedules");
+                   Toast.makeText(getContext(), "added", Toast.LENGTH_SHORT).show();
+              } else if (radioStudent.isChecked()) {
+                    //also check what id the user is if student we bypass this
+                   //TODO need to add this as student session
+                   dbhandler.addScheduleSession(userId[0],date,startTime,endTime,"grade2", "math", "studentSchedules");
+                   Toast.makeText(getContext(), "added student schedule", Toast.LENGTH_SHORT).show();
+
+               }else{
+                   Toast.makeText(getContext(), "Please select an option", Toast.LENGTH_SHORT).show();
+               }
            }
 
 

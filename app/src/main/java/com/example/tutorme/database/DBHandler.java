@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 public class DBHandler extends SQLiteOpenHelper {
 
@@ -19,7 +20,7 @@ public class DBHandler extends SQLiteOpenHelper {
     private static final String DB_NAME = "tutormedb";
 
     // below int is our database version
-    private static final int DB_VERSION = 4;
+    private static final int DB_VERSION = 5;
 
     // creating a constructor for our database handler.
     public DBHandler(Context context) {
@@ -213,8 +214,11 @@ public class DBHandler extends SQLiteOpenHelper {
                                    String gradeLevel, String subject, String schedule) {
         SQLiteDatabase db = this.getWritableDatabase();
         ContentValues values = new ContentValues();
-
-        values.put("tutorid", Integer.parseInt(userid));
+        if (Objects.equals(schedule, "tutorSchedules")) {
+            values.put("tutorid", Integer.parseInt(userid));
+        }else {
+            values.put("studentid", Integer.parseInt(userid));
+        }
         values.put("date", date);
         values.put("startTime", startTime);
         values.put("endTime", endTime);
