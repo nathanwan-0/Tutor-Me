@@ -143,9 +143,6 @@ public class DBHandler extends SQLiteOpenHelper {
     }
 
     public boolean addNewUser(String userEmail, String userPass, String userFName, String userLName, Integer role) {
-        if (isEmailExists(userEmail)) {
-            return false; // Email already in use
-        }
 
         // on below line we are creating a variable for
         // our sqlite database and calling writable method
