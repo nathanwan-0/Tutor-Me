@@ -56,8 +56,8 @@ public class ProfileFragment extends Fragment {
 
     private void showUserProfile() {
         String[] userInfo = dbHandler.getProfInfo(Email);
-        String name = userInfo[0] + " " + userInfo[1];
-        String role = userInfo[2];
+        String name = userInfo[1] + " " + userInfo[2];
+        String role = userInfo[3];
 
         if (role == null) {
             role = "No Role Found";
