@@ -287,6 +287,29 @@ public class DBHandler extends SQLiteOpenHelper {
         return userInfo;
     }
 
+    /***
+     * Method to get all the users and relevant information for a certain user type
+     * @param role - specify which role to get info for; 0-students, 1-tutors, 2-admin
+     * @return users - returns a map of all the specified users; each user map has their first and last name
+     *               - more info can be added as users table expands
+     */
+    public List<Map<String, Object>> getUsers(int role){
+        List<Map<String, Object>> users = new ArrayList<>();
+        SQLiteDatabase db = this.getReadableDatabase();
+
+        Cursor cursor = db.rawQuery("SELECT * FROM users WHERE role = ?", new String[]{String.valueOf(role)});
+
+        while (cursor.moveToNext()) {
+            Map<String, Object> user = new HashMap<>();
+            user.put("fname", cursor.getString(3));
+            user.put("lname", cursor.getString(4));
+            users.add(user);
+        }
+        cursor.close();
+        db.close();
+        return users;
+    }
+
     public List<Map<String, Object>> getSchedSession(String userid, String date, String schedule) {
         List<Map<String, Object>> sessions = new ArrayList<>();
         SQLiteDatabase db = this.getReadableDatabase();
