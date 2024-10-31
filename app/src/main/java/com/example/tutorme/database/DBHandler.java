@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 public class DBHandler extends SQLiteOpenHelper {
 
@@ -19,7 +20,7 @@ public class DBHandler extends SQLiteOpenHelper {
     private static final String DB_NAME = "tutormedb";
 
     // below int is our database version
-    private static final int DB_VERSION = 4;
+    private static final int DB_VERSION = 5;
 
     // creating a constructor for our database handler.
     public DBHandler(Context context) {
@@ -224,8 +225,11 @@ public class DBHandler extends SQLiteOpenHelper {
                                    String gradeLevel, String subject, String schedule) {
         SQLiteDatabase db = this.getWritableDatabase();
         ContentValues values = new ContentValues();
-
-        values.put("tutorid", Integer.parseInt(userid));
+        if (Objects.equals(schedule, "tutorSchedules")) {
+            values.put("tutorid", Integer.parseInt(userid));
+        }else {
+            values.put("studentid", Integer.parseInt(userid));
+        }
         values.put("date", date);
         values.put("startTime", startTime);
         values.put("endTime", endTime);
@@ -281,6 +285,29 @@ public class DBHandler extends SQLiteOpenHelper {
         }
         cursor.close();
         return userInfo;
+    }
+
+    /***
+     * Method to get all the users and relevant information for a certain user type
+     * @param role - specify which role to get info for; 0-students, 1-tutors, 2-admin
+     * @return users - returns a map of all the specified users; each user map has their first and last name
+     *               - more info can be added as users table expands
+     */
+    public List<Map<String, Object>> getUsers(int role){
+        List<Map<String, Object>> users = new ArrayList<>();
+        SQLiteDatabase db = this.getReadableDatabase();
+
+        Cursor cursor = db.rawQuery("SELECT * FROM users WHERE role = ?", new String[]{String.valueOf(role)});
+
+        while (cursor.moveToNext()) {
+            Map<String, Object> user = new HashMap<>();
+            user.put("fname", cursor.getString(3));
+            user.put("lname", cursor.getString(4));
+            users.add(user);
+        }
+        cursor.close();
+        db.close();
+        return users;
     }
 
     public List<Map<String, Object>> getSchedSession(String userid, String date, String schedule) {

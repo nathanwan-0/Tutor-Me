@@ -18,6 +18,12 @@
         <activity
             android:name=".useraccount.FragmentActivity" />
         <activity
+            android:name=".AppointmentActivity"
+            android:exported="true" />
+        <activity
+            android:name=".ScheduleActivity"
+            android:exported="true" />
+        <activity
             android:name=".useraccount.RegisterActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustPan" />
