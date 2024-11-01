@@ -112,7 +112,7 @@
         <RadioGroup
             android:id="@+id/radioProfile"
             android:layout_width="148dp"
-            android:layout_height="79dp"
+            android:layout_height="83dp"
             android:layout_marginTop="93dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"

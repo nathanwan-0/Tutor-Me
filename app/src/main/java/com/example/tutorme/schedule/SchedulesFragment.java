@@ -25,6 +25,7 @@ import com.example.tutorme.R;
 import com.example.tutorme.database.DBHandler;
 import com.example.tutorme.profile.UserViewModel;
 
+
 import java.util.Arrays;
 import java.util.Objects;
 
@@ -35,7 +36,7 @@ public class SchedulesFragment extends Fragment {
     private Button scheduleButton;
     private String startTime, endTime, date, Email, usersubject, usergrade;
     private String[] userId;
-    private Integer intstarttime, intendtime;
+    private Integer intstarttime, intendtime, daydate;
     private DBHandler dbhandler;
     private RadioGroup radioGroup;
     private RadioButton radioButton, radioTutor, radioStudent;
@@ -57,12 +58,17 @@ public class SchedulesFragment extends Fragment {
         Email = userViewModel.getUserEmail();
         userId = dbhandler.getProfInfo(Email);
 
+        //date = calendar.get(java.util.Calendar.M)
         //sets up calendar and makes it so nothing before the current day can be selected
         Calendar calendarInstance = Calendar.getInstance();
         long currentDateMillis = calendarInstance.getTimeInMillis();
+
+        //Used to make sure if the user does not interact with the calendar a value is given
+        daydate = calendarInstance.get(calendarInstance.DAY_OF_MONTH);
+        date = String.valueOf(calendarInstance.get(calendarInstance.DAY_OF_MONTH)) + "-" + String.valueOf(calendarInstance.get(calendarInstance.MONTH)+1) + "-" + String.valueOf(calendarInstance.get(calendarInstance.YEAR));
         calendar.setMinDate(currentDateMillis);
         calendar.setOnDateChangeListener((view, year, month, dayOfMonth) -> {
-
+            daydate = dayOfMonth;
             date = dayOfMonth + "-" + (month + 1) + "-" + year;
             dateView.setText(date);
         });
@@ -162,8 +168,8 @@ public class SchedulesFragment extends Fragment {
 
             intstarttime = Integer.valueOf(startTime.substring(0,2));
             intendtime = Integer.valueOf(endTime.substring(0,2));
-
-           if (intstarttime >= intendtime){
+            //added so user can't select before the hour of the current date
+           if (intstarttime >= intendtime || (intstarttime <= calendarInstance.get(calendarInstance.HOUR_OF_DAY) && daydate == calendarInstance.get(calendarInstance.DAY_OF_MONTH)) ){
 
                Toast.makeText(getContext(), "Value is impossible", Toast.LENGTH_SHORT).show();
            }else{
