@@ -1,4 +1,4 @@
-package com.example.tutorme.useraccount;
+package com.example.tutorme.account;
 
 import android.animation.ObjectAnimator;
 import android.content.Intent;
@@ -16,6 +16,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.example.tutorme.R;
+import com.example.tutorme.appactivities.MainPage;
 import com.example.tutorme.database.DBHandler;
 
 /**
@@ -167,8 +168,8 @@ public class LoginActivity extends AppCompatActivity {
      * @param userEmail The email of the logged-in user.
      */
     private void navigateToUserProfile(String userEmail) {
-        Intent intent = new Intent(LoginActivity.this, FragmentActivity.class);
-        intent.putExtra("userEmail", userEmail); // Pass email to FragmentActivity
+        Intent intent = new Intent(LoginActivity.this, MainPage.class);
+        intent.putExtra("userEmail", userEmail); // Pass email to MainPage
         startActivity(intent);
     }
 }

@@ -1,7 +1,6 @@
-package com.example.tutorme.appactivities;
+package com.example.tutorme.schedule;
 
 import android.os.Bundle;
-import android.provider.ContactsContract;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -22,9 +21,7 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.example.tutorme.R;
 import com.example.tutorme.database.DBHandler;
-import com.example.tutorme.useraccount.UserViewModel;
-
-import java.util.Arrays;
+import com.example.tutorme.profile.UserViewModel;
 
 public class SchedulesFragment extends Fragment {
 
@@ -41,7 +38,7 @@ public class SchedulesFragment extends Fragment {
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        View rootView = inflater.inflate(R.layout.activity_schedule, container, false);
+        View rootView = inflater.inflate(R.layout.fragment_schedule, container, false);
 
         calendar = rootView.findViewById(R.id.scheduleCalendar);
         dateView = rootView.findViewById(R.id.textView3);
@@ -98,7 +95,7 @@ public class SchedulesFragment extends Fragment {
             public void onCheckedChanged(RadioGroup radioGroup, int i) {
                 radioButton = rootView.findViewById(i);
 
-                Toast.makeText(getContext(), "Selected Radio Button is : " + radioButton.getText(), Toast.LENGTH_SHORT).show();
+//                Toast.makeText(getContext(), "Selected Radio Button is : " + radioButton.getText(), Toast.LENGTH_SHORT).show();
             }
         });
 
