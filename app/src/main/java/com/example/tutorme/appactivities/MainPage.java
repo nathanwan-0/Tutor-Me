@@ -1,4 +1,4 @@
-package com.example.tutorme.useraccount;
+package com.example.tutorme.appactivities;
 
 import android.os.Bundle;
 
@@ -7,17 +7,18 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.tutorme.R;
-import com.example.tutorme.appactivities.AppointmentFragment;
-import com.example.tutorme.appactivities.ProfileFragment;
-import com.example.tutorme.appactivities.SchedulesFragment;
+import com.example.tutorme.profile.ProfileFragment;
+import com.example.tutorme.profile.UserViewModel;
+import com.example.tutorme.schedule.AppointmentFragment;
+import com.example.tutorme.schedule.SchedulesFragment;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
-public class FragmentActivity extends AppCompatActivity {
+public class MainPage extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_fragment);
+        setContentView(R.layout.activity_main_page);
 
         UserViewModel userViewModel = new ViewModelProvider(this).get(UserViewModel.class);
 

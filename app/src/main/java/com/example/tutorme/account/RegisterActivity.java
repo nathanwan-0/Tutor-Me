@@ -1,4 +1,4 @@
-package com.example.tutorme.useraccount;
+package com.example.tutorme.account;
 
 import android.app.AlertDialog;
 import android.app.DatePickerDialog;

@@ -1,4 +1,4 @@
-package com.example.tutorme.useraccount;
+package com.example.tutorme.profile;
 
 import androidx.lifecycle.ViewModel;
 

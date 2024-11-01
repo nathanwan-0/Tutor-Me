@@ -310,20 +310,20 @@ public class DBHandler extends SQLiteOpenHelper {
         return users;
     }
 
-    public List<Map<String, Object>> getSchedSession(String userid, String date, String schedule) {
+    public List<Map<String, Object>> getSchedSession(String userid, String schedule) {
         List<Map<String, Object>> sessions = new ArrayList<>();
         SQLiteDatabase db = this.getReadableDatabase();
 
         String query = "SELECT sessionid, userid, date, starttime, endtime, " +
-                "isavailable FROM " + schedule + " WHERE date = ? AND userid = ?";
+                "isavailable FROM " + schedule + " WHERE userid = ?";
 
-        Cursor cursor = db.rawQuery(query, new String[]{date, userid});
+        Cursor cursor = db.rawQuery(query, new String[]{userid});
 
         if (cursor != null) {
             while (cursor.moveToNext()) {
                 Map<String, Object> session = new HashMap<>();
-                session.put("sessionId", cursor.getString(0));
-                session.put("userId", cursor.getString(1));
+                session.put("sessionid", cursor.getString(0));
+                session.put("userid", cursor.getString(1));
                 session.put("date", cursor.getString(2));
                 session.put("startTime", cursor.getString(3));
                 session.put("endTime", cursor.getString(4));
@@ -335,6 +335,43 @@ public class DBHandler extends SQLiteOpenHelper {
 
         db.close();
         return sessions;
+    }
+
+    /***
+     * Gets all the appointments for a given user - either their student schedule or tutoring schedule
+     * @param userid - the individual making the inquiry
+     * @param persona - if the user is wanting to view their student or tutoring schedule
+     * @return appointments - map of individual appointments; each appointment is a string with relevant info
+     */
+    public List<Map<String, Object>> getAppointments(String userid, String persona) {
+        List<Map<String, Object>> appointments = new ArrayList<>();
+        SQLiteDatabase db = this.getReadableDatabase();
+        String roleid = persona + "id";
+
+        String query = "SELECT sessionid, userid, date, starttime, endtime, " +
+                "isavailable FROM appointments WHERE " + roleid + " = ?";
+
+        Cursor cursor = db.rawQuery(query, new String[]{userid});
+
+        if (cursor != null) {
+            while (cursor.moveToNext()) {
+                Map<String, Object> appointment = new HashMap<>();
+                appointment.put("appointmentid", cursor.getString(0));
+                appointment.put("studentid", cursor.getString(1));
+                appointment.put("tutorid", cursor.getString(2));
+                appointment.put("date", cursor.getString(3));
+                appointment.put("startTime", cursor.getString(4));
+                appointment.put("endTime", cursor.getString(5));
+                appointment.put("gradeLevel", cursor.getString(6));
+                appointment.put("subject", cursor.getString(7));
+
+                appointments.add(appointment);
+            }
+            cursor.close();
+        }
+
+        db.close();
+        return appointments;
     }
 
     public List<Integer> getApplications() {

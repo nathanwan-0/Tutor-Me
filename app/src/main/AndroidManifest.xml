@@ -16,7 +16,7 @@
         android:usesCleartextTraffic="true"
         tools:targetApi="31">
         <activity
-            android:name=".useraccount.FragmentActivity" />
+            android:name=".appactivities.MainPage" />
         <activity
             android:name=".AppointmentActivity"
             android:exported="true" />
@@ -24,11 +24,11 @@
             android:name=".ScheduleActivity"
             android:exported="true" />
         <activity
-            android:name=".useraccount.RegisterActivity"
+            android:name=".account.RegisterActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustPan" />
         <activity
-            android:name=".useraccount.LoginActivity"
+            android:name=".account.LoginActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

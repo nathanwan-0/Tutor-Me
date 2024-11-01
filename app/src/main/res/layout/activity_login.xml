@@ -8,7 +8,7 @@
     android:background="@color/ghost_white"
     android:gravity="center"
     android:padding="20dp"
-    tools:context=".useraccount.LoginActivity">
+    tools:context=".account.LoginActivity">
 
     <TextView
         android:id="@+id/titleTextView"

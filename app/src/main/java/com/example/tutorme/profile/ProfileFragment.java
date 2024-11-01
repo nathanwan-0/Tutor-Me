@@ -1,4 +1,4 @@
-package com.example.tutorme.appactivities;
+package com.example.tutorme.profile;
 
 import android.os.Bundle;
 import android.util.Log;
@@ -18,7 +18,6 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.example.tutorme.R;
 import com.example.tutorme.database.DBHandler;
-import com.example.tutorme.useraccount.UserViewModel;
 
 public class ProfileFragment extends Fragment {
 
@@ -30,7 +29,7 @@ public class ProfileFragment extends Fragment {
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.activity_user_profile, container, false);
+        View view = inflater.inflate(R.layout.fragment_user_profile, container, false);
 
         ViewCompat.setOnApplyWindowInsetsListener(view.findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
