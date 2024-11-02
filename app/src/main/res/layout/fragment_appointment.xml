@@ -29,7 +29,7 @@
         android:layout_marginStart="16dp"
         android:layout_marginBottom="16dp"
         android:text="Profile"
-        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintBottom_toBottomOf="@id/table_appointment"
         app:layout_constraintStart_toStartOf="parent" />
 
     <Button
@@ -39,7 +39,7 @@
         android:layout_marginBottom="16dp"
         android:text="Schedules"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintEnd_toEndOf="@id/appointmentbutton"
         app:layout_constraintStart_toStartOf="parent" />
 
     <Button
@@ -49,7 +49,7 @@
         android:layout_marginEnd="16dp"
         android:layout_marginBottom="16dp"
         android:text="Appointment"
-        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintBottom_toBottomOf="@id/table_appointment"
         app:layout_constraintEnd_toEndOf="parent" />
 
     <TableLayout
