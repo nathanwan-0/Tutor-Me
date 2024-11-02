@@ -26,6 +26,13 @@
     <string name="mobile">phone</string>
     <string name="user_display_picture">user display picture</string>
     <string name="name">name</string>
-    <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
+    <string name="apply_to_be_a_tutor">Apply to be a tutor</string>
+    <string name="view_tutor_applications">View Applications</string>
+    <string name="approve">Approve</string>
+    <string name="deny">Deny</string>
+    <string name="close_applications">Close Applications</string>
+    <string name="change_user_role">Change User Role</string>
+    <string name="close_users">Close Users</string>
+    <string name="confirm_role_change">Confirm Role Change</string>
 </resources>

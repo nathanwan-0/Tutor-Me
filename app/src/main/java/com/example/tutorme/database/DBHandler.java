@@ -6,6 +6,7 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteConstraintException;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
+import android.util.Log;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -205,7 +206,7 @@ public class DBHandler extends SQLiteOpenHelper {
         return 0;
     }
 
-    public boolean addNewApplication(int userid) {
+    public void addNewApplication(int userid) {
         SQLiteDatabase db = this.getWritableDatabase();
         ContentValues values = new ContentValues();
 
@@ -214,11 +215,9 @@ public class DBHandler extends SQLiteOpenHelper {
             db.insertOrThrow("tutorApplications", null, values);
         } catch (SQLiteConstraintException e) {
             // Handle the case where the email already exists
-            return false;
         } finally {
             db.close();
         }
-        return true;
     }
 
     public void addScheduleSession(String userid, String date, String startTime, String endTime,
@@ -310,6 +309,21 @@ public class DBHandler extends SQLiteOpenHelper {
         return users;
     }
 
+    public List<Integer> getAllUsers(){
+        List<Integer> users = new ArrayList<>();
+
+        try (SQLiteDatabase db = this.getReadableDatabase(); Cursor cursor = db.rawQuery("SELECT userid FROM users", null)) {
+
+            if (cursor.moveToFirst()) {
+                do {
+                    users.add(cursor.getInt(0));
+                } while (cursor.moveToNext());
+            }
+        }
+        return users;
+    }
+
+
     public List<Map<String, Object>> getSchedSession(String userid, String schedule) {
         List<Map<String, Object>> sessions = new ArrayList<>();
         SQLiteDatabase db = this.getReadableDatabase();
@@ -340,7 +354,7 @@ public class DBHandler extends SQLiteOpenHelper {
     /***
      * Gets all the appointments for a given user - either their student schedule or tutoring schedule
      * @param userid - the individual making the inquiry
-     * @param persona - if the user is wanting to view their student or tutoring schedule
+     * @param persona - if the user is wanting to view their student or tutoring schedule; 'student' or 'tutor'
      * @return appointments - map of individual appointments; each appointment is a string with relevant info
      */
     public List<Map<String, Object>> getAppointments(String userid, String persona) {
@@ -348,8 +362,8 @@ public class DBHandler extends SQLiteOpenHelper {
         SQLiteDatabase db = this.getReadableDatabase();
         String roleid = persona + "id";
 
-        String query = "SELECT sessionid, userid, date, starttime, endtime, " +
-                "isavailable FROM appointments WHERE " + roleid + " = ?";
+        String query = "SELECT appointmentid, " + roleid + ", date, starttime, endtime " +
+                "FROM appointments WHERE " + roleid + " = ?";
 
         Cursor cursor = db.rawQuery(query, new String[]{userid});
 
@@ -396,6 +410,54 @@ public class DBHandler extends SQLiteOpenHelper {
         }
 
         return applications;
+    }
+
+    public void handleApplications(int userid, Boolean decision) {
+        if (decision) {
+            changePermissions(userid, 1);
+        }
+        deleteApplication(userid);
+    }
+
+    /***
+     * Change a given users role to the role specified
+     * @param userid - the user whose role is to be changed
+     * @param newRole - the new role for that user
+     */
+    public void changePermissions(int userid, int newRole) {
+        try (SQLiteDatabase db = this.getWritableDatabase()) {
+            String updateQuery = "UPDATE users SET role = ? WHERE userid = ?";
+            db.execSQL(updateQuery, new Object[]{newRole, userid});
+        } catch (Exception e) {
+            Log.e("DB Error", "Error updating user permissions: " + e.getMessage());
+        }
+    }
+
+    public void deleteApplication(int userid) {
+        try (SQLiteDatabase db = this.getWritableDatabase()) {
+            String deleteQuery = "DELETE FROM tutorApplications WHERE userid = ?";
+            db.execSQL(deleteQuery, new Object[]{userid});
+        } catch (Exception e) {
+            Log.e("DB Error", "Error deleting user ID from tutorApplications: " + e.getMessage());
+        }
+    }
+
+    public void deleteAppointment(int appointmentid) {
+        try (SQLiteDatabase db = this.getWritableDatabase()) {
+            String deleteQuery = "DELETE FROM appointments WHERE appointmentid = ?";
+            db.execSQL(deleteQuery, new Object[]{appointmentid});
+        } catch (Exception e) {
+            Log.e("DB Error", "Error deleting user ID from tutorApplications: " + e.getMessage());
+        }
+    }
+
+    public void deleteUser(int userid) {
+        try (SQLiteDatabase db = this.getWritableDatabase()) {
+            String deleteQuery = "DELETE FROM users WHERE userid = ?";
+            db.execSQL(deleteQuery, new Object[]{userid});
+        } catch (Exception e) {
+            Log.e("DB Error", "Error deleting user ID from tutorApplications: " + e.getMessage());
+        }
     }
 
     @Override
