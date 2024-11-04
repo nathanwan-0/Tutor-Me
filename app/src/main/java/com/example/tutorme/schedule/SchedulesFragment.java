@@ -34,9 +34,10 @@ public class SchedulesFragment extends Fragment {
     private CalendarView calendar;
     private TextView dateView;
     private Button scheduleButton;
-    private String startTime, endTime, date, Email, usersubject, usergrade;
+    private String startTime, endTime, date, Email, usersubject, usergrade, persona;
     private String[] userId;
     private Integer intstarttime, intendtime, daydate;
+    private long sessionId;
     private DBHandler dbhandler;
     private RadioGroup radioGroup;
     private RadioButton radioButton, radioTutor, radioStudent;
@@ -165,7 +166,6 @@ public class SchedulesFragment extends Fragment {
 
         // checks if tutor or student is submitting a session and has some constraint to make sure no impossible values are chosen.
         scheduleButton.setOnClickListener(view ->{
-
             intstarttime = Integer.valueOf(startTime.substring(0,2));
             intendtime = Integer.valueOf(endTime.substring(0,2));
             //added so user can't select before the hour of the current date
@@ -175,18 +175,23 @@ public class SchedulesFragment extends Fragment {
            }else{
 
                if (radioTutor.isChecked()){
-
-                   dbhandler.addScheduleSession(userId[0],date,startTime,endTime,usergrade,usersubject,"tutorSchedules");
-                   Toast.makeText(getContext(), "added", Toast.LENGTH_SHORT).show();
-
+                   persona = "tutor";
               } else{
-
-                   dbhandler.addScheduleSession(userId[0],date,startTime,endTime,usergrade, usersubject, "studentSchedules");
-                   Toast.makeText(getContext(), "added student schedule", Toast.LENGTH_SHORT).show();
-
+                   persona = "student";
                }
-               dbhandler.checkMatch(userId[0], date, startTime, endTime, usergrade, usersubject);
+
+               // add to appropriate schedule based on persona
+               sessionId = dbhandler.addScheduleSession(userId[0], date,startTime,endTime,usergrade, usersubject, persona+"Schedules");
+               Toast.makeText(getContext(), "Added " + persona + " schedule", Toast.LENGTH_SHORT).show();
+
+               if(dbhandler.checkMatch(sessionId, persona)){
+                   // tries to make a match for the newly made appointment
+                   Toast.makeText(getContext(), "Appointment created!", Toast.LENGTH_SHORT).show();
+               } else {
+                   Toast.makeText(getContext(), "No match found.", Toast.LENGTH_SHORT).show();
                }
+
+           }
        });
 
         return rootView;
