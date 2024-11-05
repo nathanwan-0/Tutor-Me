@@ -20,7 +20,7 @@ public class DBHandler extends SQLiteOpenHelper {
     private static final String DB_NAME = "tutormedb";
 
     // database version - to be incremented on table changes
-    private static final int DB_VERSION = 6;
+    private static final int DB_VERSION = 7;
 
     // constructor for database handler
     public DBHandler(Context context) {
@@ -52,7 +52,7 @@ public class DBHandler extends SQLiteOpenHelper {
                 + "gradeLevel" + " TEXT,"
                 + "subject" + " TEXT,"
                 + "isAvail" + " BOOLEAN,"
-                + "FOREIGN KEY(tutorid) REFERENCES users(userid));";
+                + "FOREIGN KEY(tutorId) REFERENCES users(userId));";
 
         db.execSQL(query);
 
@@ -66,7 +66,7 @@ public class DBHandler extends SQLiteOpenHelper {
                 + "gradeLevel" + " TEXT,"
                 + "subject" + " TEXT,"
                 + "isAvail" + " BOOLEAN,"
-                + "FOREIGN KEY(studentid) REFERENCES users(userid));";
+                + "FOREIGN KEY(studentId) REFERENCES users(userId));";
         db.execSQL(query);
 
         // appointments hold all confirmed matches for student and tutor scheduling times
