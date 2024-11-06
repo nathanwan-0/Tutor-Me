@@ -1,6 +1,7 @@
 package com.example.tutorme.appactivities;
 
 import android.os.Bundle;
+import android.provider.ContactsContract;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
@@ -14,6 +15,7 @@ import com.example.tutorme.schedule.SchedulesFragment;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 public class MainPage extends AppCompatActivity {
+    public String Email;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -24,6 +26,9 @@ public class MainPage extends AppCompatActivity {
 
         // Get email from the intent
         String userEmail = getIntent().getStringExtra("userEmail");
+        if (Email == null){
+            Email = userEmail;
+        }
         userViewModel.setUserEmail(userEmail); // Set email in ViewModel
 
         BottomNavigationView bottomNavigationView = findViewById(R.id.bottom_navigation);

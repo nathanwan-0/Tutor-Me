@@ -8,6 +8,8 @@
     tools:context=".account.RegisterActivity"
     android:background="@color/mediumPurple">
 
+
+
     <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -23,14 +25,20 @@
             android:padding="15dp"
             android:orientation="vertical">
 
+            <Button
+                android:id="@+id/backButton"
+                android:layout_width="50dp"
+                android:layout_height="wrap_content"
+                android:background="@drawable/baseline_arrow_back_24" />
+
             <TextView
+                android:id="@+id/textview_register_head"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:id="@+id/textview_register_head"
-                android:layout_marginTop="30dp"
+                android:layout_marginTop="10dp"
                 android:text="@string/please_enter_your_details_to_register"
                 android:textAlignment="center"
-                android:textAppearance="@style/TextAppearance.AppCompat.Headline"/>
+                android:textAppearance="@style/TextAppearance.AppCompat.Headline" />
 
             <com.google.android.material.textfield.TextInputLayout
                 android:layout_width="match_parent"
