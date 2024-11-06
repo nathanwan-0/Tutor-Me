@@ -3,6 +3,7 @@ package com.example.tutorme.account;
 import android.animation.ObjectAnimator;
 import android.content.Intent;
 import android.os.Bundle;
+import android.provider.ContactsContract;
 import android.text.TextUtils;
 import android.widget.Button;
 import android.widget.EditText;
@@ -28,6 +29,7 @@ public class LoginActivity extends AppCompatActivity {
     private EditText emailEnter, passEnter;
     private DBHandler dbHandler;
     private ConstraintLayout loginLayout;
+    public String Email;
 
     /**
      * Called when the activity is first created.
@@ -170,6 +172,7 @@ public class LoginActivity extends AppCompatActivity {
     private void navigateToUserProfile(String userEmail) {
         Intent intent = new Intent(LoginActivity.this, MainPage.class);
         intent.putExtra("userEmail", userEmail); // Pass email to MainPage
+        Email = userEmail;
         startActivity(intent);
     }
 }

@@ -1,5 +1,6 @@
 package com.example.tutorme.account;
 
+import android.app.ActionBar;
 import android.app.AlertDialog;
 import android.app.DatePickerDialog;
 import android.content.Intent;
@@ -7,6 +8,9 @@ import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.Patterns;
 import java.util.Calendar;
+import java.util.Objects;
+
+import android.view.MenuItem;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
@@ -25,6 +29,7 @@ import com.example.tutorme.network.MailSender;
 public class RegisterActivity extends AppCompatActivity {
 
     private EditText firstNameEdit, lastNameEdit, emailEdt, editTextRegisterBirth, passEdt, editTextRegisterConfirmPwd;
+    private Button backButton;
     private DBHandler dbHandler;
 
 
@@ -41,8 +46,9 @@ public class RegisterActivity extends AppCompatActivity {
 
         });
 
-        Toast.makeText(RegisterActivity.this, "You can Register now", Toast.LENGTH_LONG).show();
+        backButton = findViewById(R.id.backButton);
 
+        Toast.makeText(RegisterActivity.this, "You can Register now", Toast.LENGTH_LONG).show();
         // initializing all our variables.
         emailEdt = findViewById(R.id.idEdtEmail);
         passEdt = findViewById(R.id.idEdtPassword);
@@ -52,6 +58,7 @@ public class RegisterActivity extends AppCompatActivity {
         editTextRegisterConfirmPwd = findViewById(R.id.editText_register_password);
 
         Button addUserBtn = findViewById(R.id.idBtnAddUser);
+        backtologin();
 
         editTextRegisterBirth.setOnClickListener(v -> showDatePickerDialog());
 
@@ -146,6 +153,14 @@ public class RegisterActivity extends AppCompatActivity {
                 "</td></tr></tbody></table></div></td>" +
                 "<td style=\"font-family: sans-serif; font-size: 14px; vertical-align: top;\" valign=\"top\">&nbsp;</td>" +
                 "</tr></tbody></table>";
+    }
+
+    //method for the back button
+    private void backtologin(){
+        backButton.setOnClickListener(view -> {
+            Intent intent = new Intent(RegisterActivity.this, LoginActivity.class);
+            startActivity(intent);
+        });
     }
 
     // Method to show verification dialog

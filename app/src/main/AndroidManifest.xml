@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <application
         android:allowBackup="true"
@@ -16,7 +16,9 @@
         android:usesCleartextTraffic="true"
         tools:targetApi="31">
         <activity
-            android:name=".appactivities.MainPage" />
+            android:name=".account.adminActivity"
+            android:exported="false" />
+        <activity android:name=".appactivities.MainPage" />
         <activity
             android:name=".AppointmentActivity"
             android:exported="true" />
@@ -26,6 +28,7 @@
         <activity
             android:name=".account.RegisterActivity"
             android:exported="true"
+            android:parentActivityName=".account.LoginActivity"
             android:windowSoftInputMode="adjustPan" />
         <activity
             android:name=".account.LoginActivity"
@@ -36,7 +39,6 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-
     </application>
 
 </manifest>
