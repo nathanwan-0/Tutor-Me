@@ -73,6 +73,7 @@ public class AppointmentFragment extends Fragment implements AppointmentAdapter.
                 appointmentDetails.put("endTime", sessionInfo[3]);
                 appointmentDetails.put("gradeLevel", sessionInfo[4]);
                 appointmentDetails.put("subject", sessionInfo[5]);
+                appointmentDetails.put("appointmentId", appointment.get("appointmentId").toString());
 
                 appointmentList.add(appointmentDetails);
 

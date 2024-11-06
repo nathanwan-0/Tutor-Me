@@ -1,16 +1,20 @@
 package com.example.tutorme.adapter;
 
+import static androidx.core.content.ContentProviderCompat.requireContext;
+
 import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.tutorme.R;
+import com.example.tutorme.database.DBHandler;
 
 import java.util.List;
 import java.util.Map;
@@ -18,6 +22,7 @@ import java.util.Map;
 public class AppointmentAdapter extends RecyclerView.Adapter<AppointmentAdapter.AppointmentViewHolder> {
 
     private final Context context;
+    DBHandler dbHandler;
     private final List<Map<String, String>> appointments;
     private final OnCancelClickListener cancelClickListener;
 
@@ -29,6 +34,8 @@ public class AppointmentAdapter extends RecyclerView.Adapter<AppointmentAdapter.
         this.context = context;
         this.appointments = appointments;
         this.cancelClickListener = cancelClickListener;
+        dbHandler = new DBHandler(context);
+
     }
 
     @NonNull
@@ -48,9 +55,25 @@ public class AppointmentAdapter extends RecyclerView.Adapter<AppointmentAdapter.
         holder.tvGradeLevel.setText("Grade Level: " + appointment.get("gradeLevel"));
         holder.tvSubject.setText("Subject: " + appointment.get("subject"));
 
+
         holder.btnCancel.setOnClickListener(v -> {
-            if (cancelClickListener != null) {
-                cancelClickListener.onCancelClick(position);
+            // Get appointment ID for deletion
+            String appointmentIdStr = appointment.get("appointmentId");
+            int appointmentId = Integer.parseInt(appointmentIdStr);
+
+            // Delete appointment from the database
+            if (dbHandler.deleteAppointment(appointmentId)) {
+                // Remove item from the list if deletion is successful
+                appointments.remove(position);
+                notifyItemRemoved(position);
+                notifyItemRangeChanged(position, appointments.size());
+
+                if (cancelClickListener != null) {
+                    cancelClickListener.onCancelClick(position);
+                }
+            } else {
+                // Handle error if deletion fails (optional)
+                Toast.makeText(context, "Failed to delete appointment.", Toast.LENGTH_SHORT).show();
             }
         });
     }
@@ -60,7 +83,7 @@ public class AppointmentAdapter extends RecyclerView.Adapter<AppointmentAdapter.
         return appointments.size();
     }
 
-    static class AppointmentViewHolder extends RecyclerView.ViewHolder {
+    public static class AppointmentViewHolder extends RecyclerView.ViewHolder {
         TextView tvDate, tvStartTime, tvEndTime, tvGradeLevel, tvSubject;
         Button btnCancel;
 

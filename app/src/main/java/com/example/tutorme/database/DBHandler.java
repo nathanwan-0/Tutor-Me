@@ -587,12 +587,14 @@ public class DBHandler extends SQLiteOpenHelper {
      * Method to remove an appointment from the appointments table
      * @param appointmentId - the appointment to be removed
      */
-    public void deleteAppointment(int appointmentId) {
+    public boolean deleteAppointment(int appointmentId) {
         try (SQLiteDatabase db = this.getWritableDatabase()) {
             String deleteQuery = "DELETE FROM appointments WHERE appointmentId = ?";
             db.execSQL(deleteQuery, new Object[]{appointmentId});
+            return true;
         } catch (Exception e) {
             Log.e("DB Error", "Error deleting user ID from tutorApplications: " + e.getMessage());
+            return false;
         }
     }
 
