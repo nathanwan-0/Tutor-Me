@@ -44,6 +44,8 @@ public class AppointmentFragment extends Fragment implements AppointmentAdapter.
         loadAppointments();
 
         adapter = new AppointmentAdapter(getContext(), appointmentList, this);
+        adapter.notifyDataSetChanged();
+
         recyclerViewAppointments.setLayoutManager(new LinearLayoutManager(getContext()));
         recyclerViewAppointments.setAdapter(adapter);
 
@@ -68,7 +70,7 @@ public class AppointmentFragment extends Fragment implements AppointmentAdapter.
         }
         else {
             for (Map<String, Object> appointment : userAppointments) {
-                String[] sessionInfo = dbHandler.getSessionInfo((Long) appointment.get("studentSession"), "studentSchedules");
+                String[] sessionInfo = dbHandler.getSessionInfo(Long.parseLong((String) appointment.get("studentSession")), "studentSchedules");
 
                 if (sessionInfo != null) {
                     Map<String, String> appointmentDetails = new HashMap<>();
@@ -84,7 +86,6 @@ public class AppointmentFragment extends Fragment implements AppointmentAdapter.
                 }
 
             }
-            adapter.notifyDataSetChanged();
         }
 
 
