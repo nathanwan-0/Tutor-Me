@@ -86,6 +86,16 @@ public class DBHandler extends SQLiteOpenHelper {
                 + "FOREIGN KEY(userid) REFERENCES users(userid));";
 
         db.execSQL(query);
+
+        // Chat messages
+        query = "CREATE TABLE " + "chatMessages" + " ("
+                + "messageId" + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + "senderUserId" + " INTEGER, "
+                + "receiverUserId" + " INTEGER, "
+                + "messageText" + " TEXT, "
+                + "timestamp" + " DATETIME DEFAULT CURRENT_TIMESTAMP)";
+
+        db.execSQL(query);
     }
 
     public boolean checkMatch(long sessionId, String persona) {
@@ -523,6 +533,56 @@ public class DBHandler extends SQLiteOpenHelper {
         }
         return sessionIds;
     }
+
+    public List<Map<String, String>> getChatMessages(String senderUserId, String receiverUserId) {
+        List<Map<String, String>> messages = new ArrayList<>();
+        SQLiteDatabase db = this.getReadableDatabase();
+
+        String query = "SELECT messageText, timestamp FROM chatMessages WHERE (senderUserId = ? AND receiverUserId = ?) OR (senderUserId = ? AND receiverUserId = ?) ORDER BY timestamp ASC";
+        Cursor cursor = db.rawQuery(query, new String[]{senderUserId, receiverUserId, receiverUserId, senderUserId});
+
+        if (cursor != null) {
+            while (cursor.moveToNext()) {
+                Map<String, String> message = new HashMap<>();
+                // Ensure that the values are strings
+                message.put("messageText", cursor.getString(0)); // messageText
+                message.put("timestamp", cursor.getString(1)); // timestamp
+                messages.add(message);
+            }
+            cursor.close();
+        }
+
+        db.close();
+        return messages;
+    }
+
+    public void sendChatMessage(String senderUserId, String receiverUserId, String messageText) {
+        try (SQLiteDatabase db = this.getWritableDatabase()) {
+            String insertQuery = "INSERT INTO chatMessages (senderUserId, receiverUserId, messageText) VALUES (?, ?, ?)";
+            db.execSQL(insertQuery, new Object[]{senderUserId, receiverUserId, messageText});
+        } catch (Exception e) {
+            Log.e("DB Error", "Error inserting chat message: " + e.getMessage());
+        }
+    }
+
+    public Map<String, String> getUserById(int userId) {
+        Map<String, String> user = new HashMap<>();
+        SQLiteDatabase db = this.getReadableDatabase();
+        String query = "SELECT userId, firstName, lastName, email FROM users WHERE userId = ?";
+        Cursor cursor = db.rawQuery(query, new String[]{String.valueOf(userId)});
+
+        if (cursor != null && cursor.moveToFirst()) {
+            user.put("userId", String.valueOf(cursor.getInt(cursor.getColumnIndex("userId"))));
+            user.put("firstName", cursor.getString(cursor.getColumnIndex("firstName")));
+            user.put("lastName", cursor.getString(cursor.getColumnIndex("lastName")));
+            user.put("email", cursor.getString(cursor.getColumnIndex("email")));
+            cursor.close();
+        }
+        db.close();
+        return user;
+    }
+
+
 
     /***
      * Returns a list of all the users who have applied to become a tutor

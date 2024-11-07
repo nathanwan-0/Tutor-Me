@@ -11,6 +11,7 @@ import com.example.tutorme.R;
 import com.example.tutorme.profile.ProfileFragment;
 import com.example.tutorme.profile.UserViewModel;
 import com.example.tutorme.schedule.AppointmentFragment;
+import com.example.tutorme.schedule.ChatFragment;
 import com.example.tutorme.schedule.SchedulesFragment;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
@@ -40,6 +41,8 @@ public class MainPage extends AppCompatActivity {
                 selectedFragment = new SchedulesFragment();
             } else if (item.getItemId() == R.id.navigation_appointment) {
                 selectedFragment = new AppointmentFragment();
+            } else if (item.getItemId() == R.id.navigation_chat) {
+                selectedFragment = new ChatFragment();
             }
             return loadFragment(selectedFragment);
         });
