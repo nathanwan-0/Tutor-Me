@@ -6,6 +6,7 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteConstraintException;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
+import android.text.TextUtils;
 import android.util.Log;
 
 import java.util.ArrayList;
@@ -480,10 +481,16 @@ public class DBHandler extends SQLiteOpenHelper {
         SQLiteDatabase db = this.getReadableDatabase();
 
         List<String> sessionIds = getUserSessions(userId, persona);
-        String query = "SELECT appointmentId, studentSession, tutorSession FROM appointments " +
-                "WHERE "+persona+"Session IN (" + sessionIds + ")";
+        String sessionIdsStr = TextUtils.join(",", sessionIds);
 
-        Cursor cursor = db.rawQuery(query, new String[]{userId});
+        sessionIdsStr = "'" + sessionIdsStr.replace(",", "','") + "'";
+
+        String query = "SELECT appointmentId, studentSession, tutorSession FROM appointments " +
+                "WHERE "+persona+"Session IN (" + sessionIdsStr + ")";
+
+
+
+        Cursor cursor = db.rawQuery(query, null);
 
         if (cursor != null) {
             while (cursor.moveToNext()) {
@@ -498,6 +505,7 @@ public class DBHandler extends SQLiteOpenHelper {
         }
 
         db.close();
+
         return appointments;
     }
 
