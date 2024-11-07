@@ -21,7 +21,7 @@ public class DBHandler extends SQLiteOpenHelper {
     private static final String DB_NAME = "tutormedb";
 
     // database version - to be incremented on table changes
-    private static final int DB_VERSION = 7;
+    private static final int DB_VERSION = 8;
 
     // constructor for database handler
     public DBHandler(Context context) {
@@ -39,7 +39,8 @@ public class DBHandler extends SQLiteOpenHelper {
                 + "firstName" + " TEXT,"
                 + "lastName" + " TEXT,"
                 + "role" + " INTEGER,"
-                + "verified" + " BOOLEAN)";
+                + "verified" + " BOOLEAN,"
+                + "profPic" + " TEXT)";
 
         db.execSQL(query);
 
@@ -194,6 +195,15 @@ public class DBHandler extends SQLiteOpenHelper {
         db.close();
 
         return sessionInfo;
+    }
+
+    public void setProfPic(String userEmail, String profPic){
+        try (SQLiteDatabase db = this.getWritableDatabase()) {
+            String updateQuery = "UPDATE users SET profPic = ? WHERE email = ?";
+            db.execSQL(updateQuery, new Object[]{profPic, userEmail});
+        } catch (Exception e) {
+            Log.e("DB Error", "Error updating user permissions: " + e.getMessage());
+        }
     }
 
     public boolean isEmailExists(String userEmail) {
@@ -387,7 +397,7 @@ public class DBHandler extends SQLiteOpenHelper {
      * @return userInfo - array containing user Profile information
      */
     public  String[] getProfInfo(String email) {
-        String[] userInfo = new String[4];
+        String[] userInfo = new String[5];
         SQLiteDatabase db= this.getReadableDatabase();
         String query = "SELECT * FROM users WHERE email = ?";
         Cursor cursor = db.rawQuery(query, new String[]{email});
@@ -398,6 +408,7 @@ public class DBHandler extends SQLiteOpenHelper {
                 userInfo[1] = cursor.getString(3); // get first name
                 userInfo[2] = cursor.getString(4); // get last name
                 userInfo[3] = cursor.getString(5); // get role
+                userInfo[4] = cursor.getString(7); // get profile picture
             } while (cursor.moveToNext());
         }
         cursor.close();
