@@ -6,20 +6,17 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.AdapterView;
-import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.ImageView;
-import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.fragment.app.Fragment;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.tutorme.R;
@@ -27,15 +24,10 @@ import com.example.tutorme.account.LoginActivity;
 import com.example.tutorme.account.adminActivity;
 import com.example.tutorme.database.DBHandler;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.concurrent.atomic.AtomicReference;
-
 public class ProfileFragment extends Fragment {
 
-    private TextView textViewRole, textViewName, textViewEmail, textViewPhone;
-    public String Phone, Email;
+    private TextView textViewRole, textViewName, textViewEmail;
+    public String Email;
     private ImageView imageView;
     private DBHandler dbHandler;
     private Button applyButton, logoutButton, adminButton;
@@ -65,7 +57,6 @@ public class ProfileFragment extends Fragment {
         textViewRole = view.findViewById(R.id.textView_Role);
         textViewName = view.findViewById(R.id.textView_show_full_name);
         textViewEmail = view.findViewById(R.id.textView_show_email);
-        textViewPhone = view.findViewById(R.id.textView_show_mobile);
 
         logoutButton = view.findViewById(R.id.logoutButton);
         adminButton = view.findViewById(R.id.view_admin);
@@ -132,7 +123,6 @@ public class ProfileFragment extends Fragment {
         textViewRole.setText(role);
         textViewName.setText(name);
         textViewEmail.setText(Email);
-        textViewPhone.setText("No number on record");
     }
 
     private void logoutbutton(){

@@ -6,6 +6,7 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteConstraintException;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
+import android.text.TextUtils;
 import android.util.Log;
 
 import java.util.ArrayList;
@@ -480,10 +481,16 @@ public class DBHandler extends SQLiteOpenHelper {
         SQLiteDatabase db = this.getReadableDatabase();
 
         List<String> sessionIds = getUserSessions(userId, persona);
-        String query = "SELECT appointmentId, studentSession, tutorSession FROM appointments " +
-                "WHERE "+persona+"Session IN (" + sessionIds + ")";
+        String sessionIdsStr = TextUtils.join(",", sessionIds);
 
-        Cursor cursor = db.rawQuery(query, new String[]{userId});
+        sessionIdsStr = "'" + sessionIdsStr.replace(",", "','") + "'";
+
+        String query = "SELECT appointmentId, studentSession, tutorSession FROM appointments " +
+                "WHERE "+persona+"Session IN (" + sessionIdsStr + ")";
+
+
+
+        Cursor cursor = db.rawQuery(query, null);
 
         if (cursor != null) {
             while (cursor.moveToNext()) {
@@ -498,13 +505,14 @@ public class DBHandler extends SQLiteOpenHelper {
         }
 
         db.close();
+
         return appointments;
     }
 
     private List<String> getUserSessions(String userId, String persona){
         SQLiteDatabase db = this.getReadableDatabase();
         List<String> sessionIds = new ArrayList<>();
-        String sessionQuery = "SELECT "+persona+"Id FROM "+persona+"Schedules WHERE "+persona+"Id = ?";
+        String sessionQuery = "SELECT sessionId FROM "+persona+"Schedules WHERE "+persona+"Id = ?";
         Cursor cursor = db.rawQuery(sessionQuery, new String[]{userId});
 
         if (cursor != null) {
@@ -587,12 +595,14 @@ public class DBHandler extends SQLiteOpenHelper {
      * Method to remove an appointment from the appointments table
      * @param appointmentId - the appointment to be removed
      */
-    public void deleteAppointment(int appointmentId) {
+    public boolean deleteAppointment(int appointmentId) {
         try (SQLiteDatabase db = this.getWritableDatabase()) {
             String deleteQuery = "DELETE FROM appointments WHERE appointmentId = ?";
             db.execSQL(deleteQuery, new Object[]{appointmentId});
+            return true;
         } catch (Exception e) {
             Log.e("DB Error", "Error deleting user ID from tutorApplications: " + e.getMessage());
+            return false;
         }
     }
 

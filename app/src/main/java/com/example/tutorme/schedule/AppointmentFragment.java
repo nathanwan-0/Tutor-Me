@@ -1,57 +1,59 @@
 package com.example.tutorme.schedule;
 
+import android.annotation.SuppressLint;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.TableLayout;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.tutorme.R;
+import com.example.tutorme.adapter.AppointmentAdapter;
 import com.example.tutorme.database.DBHandler;
 import com.example.tutorme.profile.UserViewModel;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public class AppointmentFragment extends Fragment {
+public class AppointmentFragment extends Fragment  {
 
-    private TableLayout table;
+    DBHandler dbHandler;
+    private AppointmentAdapter adapter;
+    private List<Map<String, String>> appointmentList;
 
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_appointment, container, false);
 
-        ViewCompat.setOnApplyWindowInsetsListener(view.findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
+        RecyclerView recyclerViewAppointments = view.findViewById(R.id.recyclerViewAppointments);
 
-        table = view.findViewById(R.id.table_appointment);
-        String[] headers = {"date", "start time", "end time", "tutor", "student"};
+        dbHandler = new DBHandler(requireContext());
+        appointmentList = new ArrayList<>();
 
-        getAppointments();
+        // Fetch appointments for the user
+        loadAppointments();
+
+        adapter = new AppointmentAdapter(getContext(), appointmentList);
+        adapter.notifyDataSetChanged();
+
+        recyclerViewAppointments.setLayoutManager(new LinearLayoutManager(getContext()));
+        recyclerViewAppointments.setAdapter(adapter);
 
         return view;
     }
 
-    private void addRow(String date, String startTime, String endTime, String tutor, String student) {
-    }
-
-    private void getAppointments() {
-
-
-        DBHandler dbHandler = new DBHandler(requireContext());
+    @SuppressLint("NotifyDataSetChanged")
+    private void loadAppointments() {
 
         UserViewModel userViewModel = new ViewModelProvider(requireActivity()).get(UserViewModel.class);
         String Email = userViewModel.getUserEmail(); // Retrieve email from ViewModel
@@ -59,19 +61,34 @@ public class AppointmentFragment extends Fragment {
 
         String[] userInfo = dbHandler.getProfInfo(Email);
         String cUserid = userInfo[0];
-        String role = userInfo[3];
 
         List<Map<String, Object>> userAppointments;
-//        userAppointments = dbHandler.getAppointments(cUserid, "student");
+        userAppointments = dbHandler.getAppointments(cUserid, "student");
 
-//        for (Map<String, Object> appointment : userAppointments) {
-//            String date = Objects.requireNonNull(appointment.get("date")).toString();
-//            String startTime = Objects.requireNonNull(appointment.get("startTime")).toString();
-//            String endTime = Objects.requireNonNull(appointment.get("endTime")).toString();
-//            Log.d("Appointmentsss:", "User Email: " + Email + " Date: " + date + " Start Time: " + startTime + " End Time: " + endTime); // Log for debugging
-//
-//        }
+        if (userAppointments.isEmpty()){
+
+        }
+        else {
+            for (Map<String, Object> appointment : userAppointments) {
+                String[] sessionInfo = dbHandler.getSessionInfo(Long.parseLong((String) appointment.get("studentSession")), "studentSchedules");
+
+                if (sessionInfo != null) {
+                    Map<String, String> appointmentDetails = new HashMap<>();
+                    appointmentDetails.put("date", sessionInfo[1]);
+                    appointmentDetails.put("startTime", sessionInfo[2]);
+                    appointmentDetails.put("endTime", sessionInfo[3]);
+                    appointmentDetails.put("gradeLevel", sessionInfo[4]);
+                    appointmentDetails.put("subject", sessionInfo[5]);
+                    appointmentDetails.put("appointmentId", appointment.get("appointmentId").toString());
+
+                    appointmentList.add(appointmentDetails);
+
+                }
+
+            }
+        }
 
 
     }
+
 }
