@@ -21,7 +21,7 @@ public class DBHandler extends SQLiteOpenHelper {
     private static final String DB_NAME = "tutormedb";
 
     // database version - to be incremented on table changes
-    private static final int DB_VERSION = 8;
+    private static final int DB_VERSION = 9;
 
     // constructor for database handler
     public DBHandler(Context context) {
