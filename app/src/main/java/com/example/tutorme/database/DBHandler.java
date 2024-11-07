@@ -21,7 +21,7 @@ public class DBHandler extends SQLiteOpenHelper {
     private static final String DB_NAME = "tutormedb";
 
     // database version - to be incremented on table changes
-    private static final int DB_VERSION = 7;
+    private static final int DB_VERSION = 9;
 
     // constructor for database handler
     public DBHandler(Context context) {
@@ -39,7 +39,8 @@ public class DBHandler extends SQLiteOpenHelper {
                 + "firstName" + " TEXT,"
                 + "lastName" + " TEXT,"
                 + "role" + " INTEGER,"
-                + "verified" + " BOOLEAN)";
+                + "verified" + " BOOLEAN,"
+                + "profPic" + " TEXT)";
 
         db.execSQL(query);
 
@@ -84,6 +85,16 @@ public class DBHandler extends SQLiteOpenHelper {
         query = "CREATE TABLE " + "tutorApplications" + " ("
                 + "userId" + " INTEGER PRIMARY KEY,"
                 + "FOREIGN KEY(userid) REFERENCES users(userid));";
+
+        db.execSQL(query);
+
+        // Chat messages
+        query = "CREATE TABLE " + "chatMessages" + " ("
+                + "messageId" + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + "senderUserId" + " INTEGER, "
+                + "receiverUserId" + " INTEGER, "
+                + "messageText" + " TEXT, "
+                + "timestamp" + " DATETIME DEFAULT CURRENT_TIMESTAMP)";
 
         db.execSQL(query);
     }
@@ -184,6 +195,15 @@ public class DBHandler extends SQLiteOpenHelper {
         db.close();
 
         return sessionInfo;
+    }
+
+    public void setProfPic(String userEmail, String profPic){
+        try (SQLiteDatabase db = this.getWritableDatabase()) {
+            String updateQuery = "UPDATE users SET profPic = ? WHERE email = ?";
+            db.execSQL(updateQuery, new Object[]{profPic, userEmail});
+        } catch (Exception e) {
+            Log.e("DB Error", "Error updating user permissions: " + e.getMessage());
+        }
     }
 
     public boolean isEmailExists(String userEmail) {
@@ -377,7 +397,7 @@ public class DBHandler extends SQLiteOpenHelper {
      * @return userInfo - array containing user Profile information
      */
     public  String[] getProfInfo(String email) {
-        String[] userInfo = new String[4];
+        String[] userInfo = new String[5];
         SQLiteDatabase db= this.getReadableDatabase();
         String query = "SELECT * FROM users WHERE email = ?";
         Cursor cursor = db.rawQuery(query, new String[]{email});
@@ -388,6 +408,7 @@ public class DBHandler extends SQLiteOpenHelper {
                 userInfo[1] = cursor.getString(3); // get first name
                 userInfo[2] = cursor.getString(4); // get last name
                 userInfo[3] = cursor.getString(5); // get role
+                userInfo[4] = cursor.getString(7); // get profile picture
             } while (cursor.moveToNext());
         }
         cursor.close();
@@ -523,6 +544,56 @@ public class DBHandler extends SQLiteOpenHelper {
         }
         return sessionIds;
     }
+
+    public List<Map<String, String>> getChatMessages(String senderUserId, String receiverUserId) {
+        List<Map<String, String>> messages = new ArrayList<>();
+        SQLiteDatabase db = this.getReadableDatabase();
+
+        String query = "SELECT messageText, timestamp FROM chatMessages WHERE (senderUserId = ? AND receiverUserId = ?) OR (senderUserId = ? AND receiverUserId = ?) ORDER BY timestamp ASC";
+        Cursor cursor = db.rawQuery(query, new String[]{senderUserId, receiverUserId, receiverUserId, senderUserId});
+
+        if (cursor != null) {
+            while (cursor.moveToNext()) {
+                Map<String, String> message = new HashMap<>();
+                // Ensure that the values are strings
+                message.put("messageText", cursor.getString(0)); // messageText
+                message.put("timestamp", cursor.getString(1)); // timestamp
+                messages.add(message);
+            }
+            cursor.close();
+        }
+
+        db.close();
+        return messages;
+    }
+
+    public void sendChatMessage(String senderUserId, String receiverUserId, String messageText) {
+        try (SQLiteDatabase db = this.getWritableDatabase()) {
+            String insertQuery = "INSERT INTO chatMessages (senderUserId, receiverUserId, messageText) VALUES (?, ?, ?)";
+            db.execSQL(insertQuery, new Object[]{senderUserId, receiverUserId, messageText});
+        } catch (Exception e) {
+            Log.e("DB Error", "Error inserting chat message: " + e.getMessage());
+        }
+    }
+
+    public Map<String, String> getUserById(int userId) {
+        Map<String, String> user = new HashMap<>();
+        SQLiteDatabase db = this.getReadableDatabase();
+        String query = "SELECT userId, firstName, lastName, email FROM users WHERE userId = ?";
+        Cursor cursor = db.rawQuery(query, new String[]{String.valueOf(userId)});
+
+        if (cursor != null && cursor.moveToFirst()) {
+            user.put("userId", String.valueOf(cursor.getInt(cursor.getColumnIndex("userId"))));
+            user.put("firstName", cursor.getString(cursor.getColumnIndex("firstName")));
+            user.put("lastName", cursor.getString(cursor.getColumnIndex("lastName")));
+            user.put("email", cursor.getString(cursor.getColumnIndex("email")));
+            cursor.close();
+        }
+        db.close();
+        return user;
+    }
+
+
 
     /***
      * Returns a list of all the users who have applied to become a tutor

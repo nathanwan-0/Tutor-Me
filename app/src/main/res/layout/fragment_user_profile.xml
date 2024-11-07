@@ -38,7 +38,11 @@
                         android:layout_height="160dp"
                         android:background="@drawable/baseline_face_24"
                         android:contentDescription="@string/user_display_picture"
-                        android:scaleType="centerCrop" />
+                        android:focusable="true"
+                        android:scaleType="centerCrop"
+                        android:clickable="true"
+                        android:onClick="onProfilePictureClick" />
+
                 </androidx.cardview.widget.CardView>
 
                 <ProgressBar
@@ -142,6 +146,35 @@
                 android:layout_below="@id/RL_email"
                 android:background="@android:color/darker_gray" />
 
+
+            <RelativeLayout
+                android:id="@+id/RL_mobile"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_below="@id/divider_email"
+                android:layout_marginTop="10dp">
+
+                <ImageView
+                    android:id="@+id/user_mobile"
+                    android:layout_width="25dp"
+                    android:layout_height="25dp"
+                    android:layout_centerVertical="true"
+                    android:layout_marginTop="20dp"
+                    android:background="@drawable/baseline_phone_24"
+                    android:contentDescription="@string/mobile" />
+
+                <TextView
+                    android:id="@+id/textView_show_mobile"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignStart="@id/user_mobile"
+                    android:layout_centerVertical="true"
+                    android:layout_marginStart="50dp"
+                    android:layout_marginTop="20dp"
+                    android:hint="@string/loading" />
+            </RelativeLayout>
+
+
         </RelativeLayout>
 
     </LinearLayout>
@@ -173,6 +206,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/linearLayout"
         app:layout_constraintVertical_bias="0.731" />
+
 
     <Button
         android:id="@+id/view_admin"

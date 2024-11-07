@@ -23,7 +23,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public class AppointmentFragment extends Fragment  {
+public class AppointmentFragment extends Fragment {
 
     DBHandler dbHandler;
     private AppointmentAdapter adapter;
@@ -91,5 +91,4 @@ public class AppointmentFragment extends Fragment  {
             }
         }
     }
-
 }
