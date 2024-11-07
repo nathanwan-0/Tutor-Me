@@ -512,7 +512,7 @@ public class DBHandler extends SQLiteOpenHelper {
     private List<String> getUserSessions(String userId, String persona){
         SQLiteDatabase db = this.getReadableDatabase();
         List<String> sessionIds = new ArrayList<>();
-        String sessionQuery = "SELECT "+persona+"Id FROM "+persona+"Schedules WHERE "+persona+"Id = ?";
+        String sessionQuery = "SELECT sessionId FROM "+persona+"Schedules WHERE "+persona+"Id = ?";
         Cursor cursor = db.rawQuery(sessionQuery, new String[]{userId});
 
         if (cursor != null) {
