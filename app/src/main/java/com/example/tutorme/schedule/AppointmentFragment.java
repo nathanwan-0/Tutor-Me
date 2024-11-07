@@ -2,7 +2,6 @@ package com.example.tutorme.schedule;
 
 import android.annotation.SuppressLint;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -30,7 +29,6 @@ public class AppointmentFragment extends Fragment  {
     private AppointmentAdapter adapter;
     private List<Map<String, String>> appointmentList;
 
-    @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_appointment, container, false);
@@ -57,18 +55,25 @@ public class AppointmentFragment extends Fragment  {
 
         UserViewModel userViewModel = new ViewModelProvider(requireActivity()).get(UserViewModel.class);
         String Email = userViewModel.getUserEmail(); // Retrieve email from ViewModel
-        Log.d("AppointmentFragment", "User Email: " + Email); // Log for debugging
 
         String[] userInfo = dbHandler.getProfInfo(Email);
         String cUserid = userInfo[0];
+        String userRole = userInfo[3];
 
         List<Map<String, Object>> userAppointments;
-        userAppointments = dbHandler.getAppointments(cUserid, "student");
 
-        if (userAppointments.isEmpty()){
-
+        // Determine role and fetch appointments accordingly
+        if ("0".equals(userRole)) {
+            userAppointments = dbHandler.getAppointments(cUserid, "student");
+        } else {
+            userAppointments = dbHandler.getAppointments(cUserid, "tutor");
         }
-        else {
+
+        // Check if the list of appointments is empty
+        if (userAppointments.isEmpty()) {
+            // Handle empty case, maybe show a message to the user
+        } else {
+            // Iterate through appointments and populate appointmentList
             for (Map<String, Object> appointment : userAppointments) {
                 String[] sessionInfo = dbHandler.getSessionInfo(Long.parseLong((String) appointment.get("studentSession")), "studentSchedules");
 
@@ -82,13 +87,9 @@ public class AppointmentFragment extends Fragment  {
                     appointmentDetails.put("appointmentId", appointment.get("appointmentId").toString());
 
                     appointmentList.add(appointmentDetails);
-
                 }
-
             }
         }
-
-
     }
 
 }

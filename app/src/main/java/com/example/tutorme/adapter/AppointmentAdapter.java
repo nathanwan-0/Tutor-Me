@@ -23,10 +23,6 @@ public class AppointmentAdapter extends RecyclerView.Adapter<AppointmentAdapter.
     DBHandler dbHandler;
     private final List<Map<String, String>> appointments;
 
-    public interface OnCancelClickListener {
-        void onCancelClick(int position);
-    }
-
     public AppointmentAdapter(Context context, List<Map<String, String>> appointments) {
         this.context = context;
         this.appointments = appointments;
