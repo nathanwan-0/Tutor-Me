@@ -63,24 +63,29 @@ public class AppointmentFragment extends Fragment implements AppointmentAdapter.
         List<Map<String, Object>> userAppointments;
         userAppointments = dbHandler.getAppointments(cUserid, "student");
 
-        for (Map<String, Object> appointment : userAppointments) {
-            String[] sessionInfo = dbHandler.getSessionInfo((Long) appointment.get("studentSession"), "studentSchedules");
-
-            if (sessionInfo != null) {
-                Map<String, String> appointmentDetails = new HashMap<>();
-                appointmentDetails.put("date", sessionInfo[1]);
-                appointmentDetails.put("startTime", sessionInfo[2]);
-                appointmentDetails.put("endTime", sessionInfo[3]);
-                appointmentDetails.put("gradeLevel", sessionInfo[4]);
-                appointmentDetails.put("subject", sessionInfo[5]);
-                appointmentDetails.put("appointmentId", appointment.get("appointmentId").toString());
-
-                appointmentList.add(appointmentDetails);
-
-            }
+        if (userAppointments.isEmpty()){
 
         }
-        adapter.notifyDataSetChanged();
+        else {
+            for (Map<String, Object> appointment : userAppointments) {
+                String[] sessionInfo = dbHandler.getSessionInfo((Long) appointment.get("studentSession"), "studentSchedules");
+
+                if (sessionInfo != null) {
+                    Map<String, String> appointmentDetails = new HashMap<>();
+                    appointmentDetails.put("date", sessionInfo[1]);
+                    appointmentDetails.put("startTime", sessionInfo[2]);
+                    appointmentDetails.put("endTime", sessionInfo[3]);
+                    appointmentDetails.put("gradeLevel", sessionInfo[4]);
+                    appointmentDetails.put("subject", sessionInfo[5]);
+                    appointmentDetails.put("appointmentId", appointment.get("appointmentId").toString());
+
+                    appointmentList.add(appointmentDetails);
+
+                }
+
+            }
+            adapter.notifyDataSetChanged();
+        }
 
 
     }
