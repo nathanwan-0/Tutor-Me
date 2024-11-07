@@ -24,7 +24,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public class AppointmentFragment extends Fragment implements AppointmentAdapter.OnCancelClickListener {
+public class AppointmentFragment extends Fragment  {
 
     DBHandler dbHandler;
     private AppointmentAdapter adapter;
@@ -43,7 +43,7 @@ public class AppointmentFragment extends Fragment implements AppointmentAdapter.
         // Fetch appointments for the user
         loadAppointments();
 
-        adapter = new AppointmentAdapter(getContext(), appointmentList, this);
+        adapter = new AppointmentAdapter(getContext(), appointmentList);
         adapter.notifyDataSetChanged();
 
         recyclerViewAppointments.setLayoutManager(new LinearLayoutManager(getContext()));
@@ -89,12 +89,6 @@ public class AppointmentFragment extends Fragment implements AppointmentAdapter.
         }
 
 
-    }
-
-    @Override
-    public void onCancelClick(int position) {
-        appointmentList.remove(position);
-        adapter.notifyItemRemoved(position);
     }
 
 }

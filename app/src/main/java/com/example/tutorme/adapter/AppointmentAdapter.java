@@ -1,7 +1,5 @@
 package com.example.tutorme.adapter;
 
-import static androidx.core.content.ContentProviderCompat.requireContext;
-
 import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -24,16 +22,14 @@ public class AppointmentAdapter extends RecyclerView.Adapter<AppointmentAdapter.
     private final Context context;
     DBHandler dbHandler;
     private final List<Map<String, String>> appointments;
-    private final OnCancelClickListener cancelClickListener;
 
     public interface OnCancelClickListener {
         void onCancelClick(int position);
     }
 
-    public AppointmentAdapter(Context context, List<Map<String, String>> appointments, OnCancelClickListener cancelClickListener) {
+    public AppointmentAdapter(Context context, List<Map<String, String>> appointments) {
         this.context = context;
         this.appointments = appointments;
-        this.cancelClickListener = cancelClickListener;
         dbHandler = new DBHandler(context);
 
     }
@@ -68,9 +64,7 @@ public class AppointmentAdapter extends RecyclerView.Adapter<AppointmentAdapter.
                 notifyItemRemoved(position);
                 notifyItemRangeChanged(position, appointments.size());
 
-                if (cancelClickListener != null) {
-                    cancelClickListener.onCancelClick(position);
-                }
+
             } else {
                 // Handle error if deletion fails (optional)
                 Toast.makeText(context, "Failed to delete appointment.", Toast.LENGTH_SHORT).show();
