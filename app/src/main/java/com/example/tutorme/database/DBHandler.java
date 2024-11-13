@@ -101,9 +101,9 @@ public class DBHandler extends SQLiteOpenHelper {
 
     public boolean checkMatch(long sessionId, String persona) {
         // this will get all the information about the desired session with the provided sessionId
-        String[] sessionInfo = getSessionInfo(sessionId, persona+"Schedules");
+        String[] sessionInfo = getSessionInfo(sessionId, persona + "Schedules");
 
-        SQLiteDatabase db=this.getReadableDatabase();
+        SQLiteDatabase db = this.getReadableDatabase();
         Cursor cursor = null;
 
         int userId = Integer.parseInt(sessionInfo[0]); // get userId
@@ -116,19 +116,18 @@ public class DBHandler extends SQLiteOpenHelper {
         String query;
         String timeCondition;
 
-        if (Objects.equals(persona, "student")){
+        if (Objects.equals(persona, "student")) {
             secondPersona = "tutor";
             timeCondition = "startTime <= ? AND endTime >= ?";
-        }
-        else {
+        } else {
             secondPersona = "student";
             timeCondition = "startTime >= ? AND endTime <= ?";
         }
 
         try {
             // find a matching session from the opposite persona table
-            query = "SELECT sessionId, " + secondPersona+"Id FROM "+ secondPersona+"Schedules " +
-                    "WHERE date = ? AND " + timeCondition +" AND gradeLevel = ? AND subject = ? " +
+            query = "SELECT sessionId, " + secondPersona + "Id FROM " + secondPersona + "Schedules " +
+                    "WHERE date = ? AND " + timeCondition + " AND gradeLevel = ? AND subject = ? " +
                     "AND isAvail = 1";
 
             cursor = db.rawQuery(query, new String[]{date, startTime, endTime, gradeLevel, subject});
@@ -149,8 +148,8 @@ public class DBHandler extends SQLiteOpenHelper {
 
                         int sessionIdInt = (int) sessionId; // cast to int
 
-                        setUnavailable(sessionIdInt, persona+"Schedules");
-                        setUnavailable(secondSessionId, secondPersona+"Schedules");
+                        setUnavailable(sessionIdInt, persona + "Schedules");
+                        setUnavailable(secondSessionId, secondPersona + "Schedules");
                         addAppointment(sessionIdInt, secondSessionId);
 
                         return true;
@@ -177,9 +176,9 @@ public class DBHandler extends SQLiteOpenHelper {
      * @param scheduleName - the table of users (student or tutor) to search for the session
      * @return sessionInfo - String array of all the information pertaining to the query session
      */
-    public String[] getSessionInfo(long sessionId, String scheduleName){
+    public String[] getSessionInfo(long sessionId, String scheduleName) {
         String[] sessionInfo = new String[7];
-        SQLiteDatabase db= this.getReadableDatabase();
+        SQLiteDatabase db = this.getReadableDatabase();
         String query = "SELECT * FROM " + scheduleName + " WHERE sessionid = ?";
         Cursor cursor = db.rawQuery(query, new String[]{String.valueOf(sessionId)});
 
@@ -197,7 +196,7 @@ public class DBHandler extends SQLiteOpenHelper {
         return sessionInfo;
     }
 
-    public void setProfPic(String userEmail, String profPic){
+    public void setProfPic(String userEmail, String profPic) {
         try (SQLiteDatabase db = this.getWritableDatabase()) {
             String updateQuery = "UPDATE users SET profPic = ? WHERE email = ?";
             db.execSQL(updateQuery, new Object[]{profPic, userEmail});
@@ -263,9 +262,9 @@ public class DBHandler extends SQLiteOpenHelper {
      * @param sessionId - the session to be made unavailable
      * @param scheduleName - which schedule this session is in - students or tutors
      */
-    public void setUnavailable(long sessionId, String scheduleName){
-        SQLiteDatabase db=this.getReadableDatabase();
-        String updateQuery = "UPDATE "+scheduleName+" SET isAvail = 0 WHERE sessionid = ?";
+    public void setUnavailable(long sessionId, String scheduleName) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        String updateQuery = "UPDATE " + scheduleName + " SET isAvail = 0 WHERE sessionid = ?";
         db.execSQL(updateQuery, new Object[]{sessionId});
     }
 
@@ -347,7 +346,7 @@ public class DBHandler extends SQLiteOpenHelper {
         ContentValues values = new ContentValues();
         if (Objects.equals(schedule, "tutorSchedules")) {
             values.put("tutorId", Integer.parseInt(userId));
-        }else {
+        } else {
             values.put("studentId", Integer.parseInt(userId));
         }
         values.put("date", date);
@@ -373,17 +372,17 @@ public class DBHandler extends SQLiteOpenHelper {
      * @param password - password provided by user to be checked
      * @return boolean - true if proper credentials, false if not
      */
-    public boolean checkUser(String email, String password){
+    public boolean checkUser(String email, String password) {
 
-        SQLiteDatabase db=this.getReadableDatabase();
+        SQLiteDatabase db = this.getReadableDatabase();
         String whereclause = "email=? and pass=?"; // ?'s will be replaced according to whereargs on a 1 by 1 basis
         String[] whereargs = new String[]{email, password};
         Cursor cursor = db.query(
                 "users",
-                new String[]{"email","pass"},
+                new String[]{"email", "pass"},
                 whereclause,
                 whereargs,
-                null,null,null
+                null, null, null
         );
         int count = cursor.getCount();
         cursor.close();
@@ -396,9 +395,9 @@ public class DBHandler extends SQLiteOpenHelper {
      * @param email - user email used to search database
      * @return userInfo - array containing user Profile information
      */
-    public  String[] getProfInfo(String email) {
+    public String[] getProfInfo(String email) {
         String[] userInfo = new String[5];
-        SQLiteDatabase db= this.getReadableDatabase();
+        SQLiteDatabase db = this.getReadableDatabase();
         String query = "SELECT * FROM users WHERE email = ?";
         Cursor cursor = db.rawQuery(query, new String[]{email});
 
@@ -423,7 +422,7 @@ public class DBHandler extends SQLiteOpenHelper {
      * @return users - returns a map of all the specified users; each user map has their first and last name
      *               - more info can be added as users table expands
      */
-    public List<Map<String, Object>> getUsers(int role){
+    public List<Map<String, Object>> getUsers(int role) {
         List<Map<String, Object>> users = new ArrayList<>();
         SQLiteDatabase db = this.getReadableDatabase();
 
@@ -444,7 +443,7 @@ public class DBHandler extends SQLiteOpenHelper {
      * Provides a list of all userIds
      * @return users - list of all userIds
      */
-    public List<Integer> getAllUsers(){
+    public List<Integer> getAllUsers() {
         List<Integer> users = new ArrayList<>();
 
         try (SQLiteDatabase db = this.getReadableDatabase(); Cursor cursor = db.rawQuery("SELECT userId FROM users", null)) {
@@ -507,8 +506,7 @@ public class DBHandler extends SQLiteOpenHelper {
         sessionIdsStr = "'" + sessionIdsStr.replace(",", "','") + "'";
 
         String query = "SELECT appointmentId, studentSession, tutorSession FROM appointments " +
-                "WHERE "+persona+"Session IN (" + sessionIdsStr + ")";
-
+                "WHERE " + persona + "Session IN (" + sessionIdsStr + ")";
 
 
         Cursor cursor = db.rawQuery(query, null);
@@ -530,10 +528,10 @@ public class DBHandler extends SQLiteOpenHelper {
         return appointments;
     }
 
-    private List<String> getUserSessions(String userId, String persona){
+    private List<String> getUserSessions(String userId, String persona) {
         SQLiteDatabase db = this.getReadableDatabase();
         List<String> sessionIds = new ArrayList<>();
-        String sessionQuery = "SELECT sessionId FROM "+persona+"Schedules WHERE "+persona+"Id = ?";
+        String sessionQuery = "SELECT sessionId FROM " + persona + "Schedules WHERE " + persona + "Id = ?";
         Cursor cursor = db.rawQuery(sessionQuery, new String[]{userId});
 
         if (cursor != null) {
@@ -592,7 +590,6 @@ public class DBHandler extends SQLiteOpenHelper {
         db.close();
         return user;
     }
-
 
 
     /***

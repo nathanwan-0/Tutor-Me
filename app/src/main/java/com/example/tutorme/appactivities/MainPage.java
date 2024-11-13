@@ -1,21 +1,23 @@
 package com.example.tutorme.appactivities;
 
 import android.os.Bundle;
-import android.provider.ContactsContract;
-
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
-
 import com.example.tutorme.R;
 import com.example.tutorme.profile.ProfileFragment;
 import com.example.tutorme.profile.UserViewModel;
 import com.example.tutorme.schedule.AppointmentFragment;
-import com.example.tutorme.schedule.ChatFragment;
+import com.example.tutorme.profile.ChatFragment;
 import com.example.tutorme.schedule.SchedulesFragment;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
+/**
+ * MainPage activity serves as the main activity with a bottom navigation view,
+ * allowing users to navigate between Profile, Schedules, Appointment, and Chat fragments.
+ */
 public class MainPage extends AppCompatActivity {
+
     public String Email;
 
     @Override
@@ -23,36 +25,72 @@ public class MainPage extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main_page);
 
-        UserViewModel userViewModel = new ViewModelProvider(this).get(UserViewModel.class);
-
-        // Get email from the intent
-        String userEmail = getIntent().getStringExtra("userEmail");
-        if (Email == null){
-            Email = userEmail;
-        }
-        userViewModel.setUserEmail(userEmail); // Set email in ViewModel
-
-        BottomNavigationView bottomNavigationView = findViewById(R.id.bottom_navigation);
-        bottomNavigationView.setOnItemSelectedListener(item -> {
-            Fragment selectedFragment = null;
-            if (item.getItemId() == R.id.navigation_profile) {
-                selectedFragment = new ProfileFragment();
-            } else if (item.getItemId() == R.id.navigation_schedules) {
-                selectedFragment = new SchedulesFragment();
-            } else if (item.getItemId() == R.id.navigation_appointment) {
-                selectedFragment = new AppointmentFragment();
-            } else if (item.getItemId() == R.id.navigation_chat) {
-                selectedFragment = new ChatFragment();
-            }
-            return loadFragment(selectedFragment);
-        });
+        initializeViewModel();
+        setupBottomNavigation();
 
         // Load the default fragment if there is no saved instance state
         if (savedInstanceState == null) {
-            bottomNavigationView.setSelectedItemId(R.id.navigation_profile); // Set the default item
+            setDefaultFragment();
         }
     }
 
+    /**
+     * Initializes the UserViewModel and sets the user email if not already set.
+     */
+    private void initializeViewModel() {
+        UserViewModel userViewModel = new ViewModelProvider(this).get(UserViewModel.class);
+        String userEmail = getIntent().getStringExtra("userEmail");
+        if (Email == null) {
+            Email = userEmail;
+        }
+        userViewModel.setUserEmail(userEmail);
+    }
+
+    /**
+     * Sets up the bottom navigation view and item selection listener
+     * to load the appropriate fragment based on user selection.
+     */
+    private void setupBottomNavigation() {
+        BottomNavigationView bottomNavigationView = findViewById(R.id.bottom_navigation);
+        bottomNavigationView.setOnItemSelectedListener(item -> {
+            Fragment selectedFragment = getFragmentForMenuItem(item.getItemId());
+            return loadFragment(selectedFragment);
+        });
+    }
+
+    /**
+     * Returns the appropriate Fragment based on the selected menu item.
+     *
+     * @param itemId the ID of the selected menu item
+     * @return the Fragment to load
+     */
+    private Fragment getFragmentForMenuItem(int itemId) {
+        if (itemId == R.id.navigation_profile) {
+            return new ProfileFragment();
+        } else if (itemId == R.id.navigation_schedules) {
+            return new SchedulesFragment();
+        } else if (itemId == R.id.navigation_appointment) {
+            return new AppointmentFragment();
+        } else if (itemId == R.id.navigation_chat) {
+            return new ChatFragment();
+        }
+        return null;
+    }
+
+    /**
+     * Sets the default selected item in the bottom navigation view to Profile.
+     */
+    private void setDefaultFragment() {
+        BottomNavigationView bottomNavigationView = findViewById(R.id.bottom_navigation);
+        bottomNavigationView.setSelectedItemId(R.id.navigation_profile);
+    }
+
+    /**
+     * Loads the specified fragment into the fragment container.
+     *
+     * @param fragment the Fragment to load
+     * @return true if the fragment was loaded successfully, false otherwise
+     */
     private boolean loadFragment(Fragment fragment) {
         if (fragment != null) {
             getSupportFragmentManager().beginTransaction()
