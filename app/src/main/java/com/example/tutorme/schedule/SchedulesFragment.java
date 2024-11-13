@@ -23,7 +23,6 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.example.tutorme.R;
 import com.example.tutorme.database.AppointmentManager;
-import com.example.tutorme.database.DBHandler;
 import com.example.tutorme.database.ScheduleManager;
 import com.example.tutorme.database.UserManager;
 import com.example.tutorme.profile.UserViewModel;
@@ -41,7 +40,6 @@ public class SchedulesFragment extends Fragment {
     private String[] userId;
     private Integer intstarttime, intendtime, daydate;
     private long sessionId;
-    private DBHandler dbhandler;
     private RadioGroup radioGroup;
     private RadioButton radioButton, radioTutor, radioStudent;
 
@@ -57,7 +55,6 @@ public class SchedulesFragment extends Fragment {
         radioTutor = rootView.findViewById(R.id.radioTutor);
         radioStudent = rootView.findViewById(R.id.radioStudent);
 
-        dbhandler = new DBHandler(getContext());
         UserViewModel userViewModel = new ViewModelProvider(requireActivity()).get(UserViewModel.class);
         Email = userViewModel.getUserEmail();
         userId = UserManager.getProfInfo(Email);

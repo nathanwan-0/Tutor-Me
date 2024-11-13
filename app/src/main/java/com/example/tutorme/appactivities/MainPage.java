@@ -1,7 +1,6 @@
 package com.example.tutorme.appactivities;
 
 import android.os.Bundle;
-import android.provider.ContactsContract;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;

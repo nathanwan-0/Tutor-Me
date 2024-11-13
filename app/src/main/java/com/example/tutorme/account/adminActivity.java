@@ -1,8 +1,7 @@
 package com.example.tutorme.account;
 
-import static android.app.ProgressDialog.show;
 
-import android.app.Application;
+
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
@@ -21,8 +20,7 @@ import androidx.core.view.WindowInsetsCompat;
 import com.example.tutorme.R;
 import com.example.tutorme.appactivities.MainPage;
 import com.example.tutorme.database.ApplicationManager;
-import com.example.tutorme.database.AppointmentManager;
-import com.example.tutorme.database.DBHandler;
+
 import com.example.tutorme.database.ManagerManager;
 import com.example.tutorme.database.UserManager;
 
@@ -69,12 +67,12 @@ public class adminActivity extends AppCompatActivity {
 
         applicationsHandler();
         permissionsHandler();
-        backtoprofile();
+        backToProfile();
 
     }
 
     //method for back button
-    private void backtoprofile(){
+    private void backToProfile(){
         backButton.setOnClickListener(view -> {
             Intent intent = new Intent(adminActivity.this, MainPage.class);
             intent.putExtra("userEmail", Email);

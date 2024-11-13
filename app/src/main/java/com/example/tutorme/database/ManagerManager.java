@@ -1,6 +1,5 @@
 package com.example.tutorme.database;
 
-import android.app.Application;
 import android.content.Context;
 
 public class ManagerManager {

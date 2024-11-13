@@ -17,7 +17,6 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.tutorme.R;
 import com.example.tutorme.adapter.AppointmentAdapter;
 import com.example.tutorme.database.AppointmentManager;
-import com.example.tutorme.database.DBHandler;
 import com.example.tutorme.database.ScheduleManager;
 import com.example.tutorme.database.UserManager;
 import com.example.tutorme.profile.UserViewModel;
@@ -29,7 +28,6 @@ import java.util.Map;
 
 public class AppointmentFragment extends Fragment {
 
-    DBHandler dbHandler;
     private AppointmentAdapter adapter;
     private List<Map<String, String>> appointmentList;
 
@@ -40,7 +38,6 @@ public class AppointmentFragment extends Fragment {
 
         RecyclerView recyclerViewAppointments = view.findViewById(R.id.recyclerViewAppointments);
 
-        dbHandler = new DBHandler(requireContext());
         appointmentList = new ArrayList<>();
 
         // Fetch appointments for the user

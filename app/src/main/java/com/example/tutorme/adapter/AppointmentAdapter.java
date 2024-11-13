@@ -13,7 +13,6 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.tutorme.R;
 import com.example.tutorme.database.AppointmentManager;
-import com.example.tutorme.database.DBHandler;
 
 import java.util.List;
 import java.util.Map;
@@ -21,7 +20,6 @@ import java.util.Map;
 public class AppointmentAdapter extends RecyclerView.Adapter<AppointmentAdapter.AppointmentViewHolder> {
 
     private final Context context;
-    DBHandler dbHandler;
     private final List<Map<String, String>> appointments;
 
     public interface OnCancelClickListener {
@@ -31,7 +29,6 @@ public class AppointmentAdapter extends RecyclerView.Adapter<AppointmentAdapter.
     public AppointmentAdapter(Context context, List<Map<String, String>> appointments) {
         this.context = context;
         this.appointments = appointments;
-        dbHandler = new DBHandler(context);
 
     }
 
@@ -56,6 +53,7 @@ public class AppointmentAdapter extends RecyclerView.Adapter<AppointmentAdapter.
         holder.btnCancel.setOnClickListener(v -> {
             // Get appointment ID for deletion
             String appointmentIdStr = appointment.get("appointmentId");
+            assert appointmentIdStr != null;
             int appointmentId = Integer.parseInt(appointmentIdStr);
 
             // Delete appointment from the database

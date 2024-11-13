@@ -1,6 +1,6 @@
 package com.example.tutorme.account;
 
-import android.app.ActionBar;
+import android.annotation.SuppressLint;
 import android.app.AlertDialog;
 import android.app.DatePickerDialog;
 import android.content.Intent;
@@ -8,9 +8,7 @@ import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.Patterns;
 import java.util.Calendar;
-import java.util.Objects;
 
-import android.view.MenuItem;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
@@ -59,7 +57,7 @@ public class RegisterActivity extends AppCompatActivity {
         editTextRegisterConfirmPwd = findViewById(R.id.editText_register_password);
 
         Button addUserBtn = findViewById(R.id.idBtnAddUser);
-        backtologin();
+        backToLogin();
 
         editTextRegisterBirth.setOnClickListener(v -> showDatePickerDialog());
 
@@ -114,12 +112,12 @@ public class RegisterActivity extends AppCompatActivity {
                 //Toast.makeText(RegisterActivity.this, "Account created successfully.", Toast.LENGTH_SHORT).show();
 
                 // Generate a random 6 digit verification code
-                String verificationCode = String.format("%06d", (int)(Math.random() * 1000000));
+                @SuppressLint("DefaultLocale") String verificationCode = String.format("%06d", (int)(Math.random() * 1000000));
 
                 // Sends confirmation email
                 // Refer to MailSender.java for logistics
                 MailSender mailSender = new MailSender("tutorme59@gmail.com", "ktfu frkx sdcw ldlk");
-                String emailBody = generateVerificationEmail(userFName, userLName, verificationCode);
+                String emailBody = generateVerificationEmail(userFName, verificationCode);
                 mailSender.sendMail(userEmail, "Verify Your Account", emailBody);
                 showVerificationDialog(userEmail, userPass, userFName, userLName, verificationCode);
             }
@@ -128,7 +126,7 @@ public class RegisterActivity extends AppCompatActivity {
     }
 
     // Method to generate the verification email
-    private String generateVerificationEmail(String firstName, String lastName, String verificationCode) {
+    private String generateVerificationEmail(String firstName, String verificationCode) {
         return "<table role=\"presentation\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"border-collapse: separate; background-color: white; width: 100%; height: 100%;\" width=\"100%\" height=\"100%\" bgcolor=\"white\">" +
                 "<tbody><tr>" +
                 "<td style=\"font-family: sans-serif; font-size: 14px; vertical-align: top;\" valign=\"top\">&nbsp;</td>" +
@@ -157,7 +155,7 @@ public class RegisterActivity extends AppCompatActivity {
     }
 
     //method for the back button
-    private void backtologin(){
+    private void backToLogin(){
         backButton.setOnClickListener(view -> {
             Intent intent = new Intent(RegisterActivity.this, LoginActivity.class);
             startActivity(intent);
