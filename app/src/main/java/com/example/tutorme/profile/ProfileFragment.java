@@ -149,7 +149,9 @@ public class ProfileFragment extends Fragment {
 
         byte[] buffer = new byte[1024];
         int length;
-        while ((length = inputStream.read(buffer)) > 0) {
+        while (true) {
+            assert inputStream != null;
+            if (!((length = inputStream.read(buffer)) > 0)) break;
             outputStream.write(buffer, 0, length);
         }
 
@@ -172,7 +174,7 @@ public class ProfileFragment extends Fragment {
         setupButtonsForRole(roleCode, userId);
 
         textViewRole.setText(role);
-        textViewName.setText(name.isEmpty() ? "No Name Found" : name);
+        textViewName.setText(name);
         textViewEmail.setText(userEmail);
     }
 

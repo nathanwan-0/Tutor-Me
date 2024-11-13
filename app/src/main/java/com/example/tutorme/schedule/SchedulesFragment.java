@@ -31,13 +31,19 @@ public class SchedulesFragment extends Fragment {
     private CalendarView calendar;
     private TextView dateView;
     private Button scheduleButton;
-    private String startTime, endTime, date, Email, usersubject, usergrade, persona;
+    private String startTime;
+    private String endTime;
+    private String date;
+    private String userSubject;
+    private String userGrade;
+    private String persona;
     private String[] userId;
-    private Integer intstarttime, intendtime, daydate;
+    private Integer intStartTime, intEndTime, dayDate;
     private long sessionId;
     private DBHandler dbhandler;
     private RadioGroup radioGroup;
-    private RadioButton radioButton, radioTutor, radioStudent;
+    private RadioButton radioButton;
+    private RadioButton radioTutor;
 
     /**
      * Initializes the fragment, sets up UI elements, spinners, and listeners.
@@ -68,7 +74,6 @@ public class SchedulesFragment extends Fragment {
         scheduleButton = rootView.findViewById(R.id.setScheduleButton);
         radioGroup = rootView.findViewById(R.id.radioProfile);
         radioTutor = rootView.findViewById(R.id.radioTutor);
-        radioStudent = rootView.findViewById(R.id.radioStudent);
         dbhandler = new DBHandler(getContext());
     }
 
@@ -78,11 +83,11 @@ public class SchedulesFragment extends Fragment {
     private void setupCalendar() {
         Calendar calendarInstance = Calendar.getInstance();
         long currentDateMillis = calendarInstance.getTimeInMillis();
-        daydate = calendarInstance.get(Calendar.DAY_OF_MONTH);
+        dayDate = calendarInstance.get(Calendar.DAY_OF_MONTH);
         date = formatDate(calendarInstance);
         calendar.setMinDate(currentDateMillis);
         calendar.setOnDateChangeListener((view, year, month, dayOfMonth) -> {
-            daydate = dayOfMonth;
+            dayDate = dayOfMonth;
             date = dayOfMonth + "-" + (month + 1) + "-" + year;
             dateView.setText(date);
         });
@@ -93,8 +98,8 @@ public class SchedulesFragment extends Fragment {
      */
     private void setupUserInfo() {
         UserViewModel userViewModel = new ViewModelProvider(requireActivity()).get(UserViewModel.class);
-        Email = userViewModel.getUserEmail();
-        userId = dbhandler.getProfInfo(Email);
+        String email = userViewModel.getUserEmail();
+        userId = dbhandler.getProfInfo(email);
 
         // Hide radio group if user is a student
         if (Objects.equals(userId[3], "0")) {
@@ -118,9 +123,9 @@ public class SchedulesFragment extends Fragment {
         String[] subjects = new String[]{"MATH", "ENGLISH", "SOCIALS", "SCIENCE"};
         String[] gradeLevels = new String[]{"ELEMENTARY", "MIDDLESCHOOL", "HIGHSCHOOL"};
 
-        ArrayAdapter<String> timeAdapter = new ArrayAdapter<>(getContext(), android.R.layout.simple_spinner_dropdown_item, timeSlots);
-        ArrayAdapter<String> subjectAdapter = new ArrayAdapter<>(getContext(), android.R.layout.simple_spinner_dropdown_item, subjects);
-        ArrayAdapter<String> gradeAdapter = new ArrayAdapter<>(getContext(), android.R.layout.simple_spinner_dropdown_item, gradeLevels);
+        ArrayAdapter<String> timeAdapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_spinner_dropdown_item, timeSlots);
+        ArrayAdapter<String> subjectAdapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_spinner_dropdown_item, subjects);
+        ArrayAdapter<String> gradeAdapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_spinner_dropdown_item, gradeLevels);
 
         startDropdown.setAdapter(timeAdapter);
         endDropdown.setAdapter(timeAdapter);
@@ -144,14 +149,14 @@ public class SchedulesFragment extends Fragment {
         subjectSpinner.setOnItemSelectedListener(new SimpleItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> adapterView, View view, int i, long l) {
-                usersubject = subjectSpinner.getSelectedItem().toString();
+                userSubject = subjectSpinner.getSelectedItem().toString();
             }
         });
 
         gradeSpinner.setOnItemSelectedListener(new SimpleItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> adapterView, View view, int i, long l) {
-                usergrade = gradeSpinner.getSelectedItem().toString();
+                userGrade = gradeSpinner.getSelectedItem().toString();
             }
         });
     }
@@ -160,12 +165,9 @@ public class SchedulesFragment extends Fragment {
      * Sets up the listener for radio button changes.
      */
     private void setupRadioGroupListener() {
-        radioGroup.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
-            @Override
-            public void onCheckedChanged(RadioGroup radioGroup, int i) {
-                radioButton = radioGroup.findViewById(i);
-                Toast.makeText(getContext(), "Selected Radio Button is : " + radioButton.getText(), Toast.LENGTH_SHORT).show();
-            }
+        radioGroup.setOnCheckedChangeListener((radioGroup, i) -> {
+            radioButton = radioGroup.findViewById(i);
+            Toast.makeText(getContext(), "Selected Radio Button is : " + radioButton.getText(), Toast.LENGTH_SHORT).show();
         });
     }
 
@@ -175,12 +177,12 @@ public class SchedulesFragment extends Fragment {
     private void configureScheduleButton() {
         Calendar calendarInstance = Calendar.getInstance();
         scheduleButton.setOnClickListener(view -> {
-            intstarttime = Integer.valueOf(startTime.substring(0, 2));
-            intendtime = Integer.valueOf(endTime.substring(0, 2));
+            intStartTime = Integer.valueOf(startTime.substring(0, 2));
+            intEndTime = Integer.valueOf(endTime.substring(0, 2));
 
-            if (isTimeSelectionValid(intstarttime, intendtime, calendarInstance)) {
+            if (isTimeSelectionValid(intStartTime, intEndTime, calendarInstance)) {
                 persona = radioTutor.isChecked() ? "tutor" : "student";
-                sessionId = dbhandler.addScheduleSession(userId[0], date, startTime, endTime, usergrade, usersubject, persona + "Schedules");
+                sessionId = dbhandler.addScheduleSession(userId[0], date, startTime, endTime, userGrade, userSubject, persona + "Schedules");
                 Toast.makeText(getContext(), "Added " + persona + " schedule", Toast.LENGTH_SHORT).show();
 
                 if (dbhandler.checkMatch(sessionId, persona)) {
@@ -203,7 +205,7 @@ public class SchedulesFragment extends Fragment {
      * @return True if the time range is valid; otherwise, false.
      */
     private boolean isTimeSelectionValid(int startTime, int endTime, Calendar calendarInstance) {
-        return startTime < endTime || (startTime > calendarInstance.get(Calendar.HOUR_OF_DAY) && daydate != calendarInstance.get(Calendar.DAY_OF_MONTH));
+        return startTime < endTime || (startTime > calendarInstance.get(Calendar.HOUR_OF_DAY) && dayDate != calendarInstance.get(Calendar.DAY_OF_MONTH));
     }
 
     /**
@@ -219,7 +221,7 @@ public class SchedulesFragment extends Fragment {
     /**
      * Custom listener class for handling spinner selections.
      */
-    private abstract class SimpleItemSelectedListener implements AdapterView.OnItemSelectedListener {
+    private abstract static class SimpleItemSelectedListener implements AdapterView.OnItemSelectedListener {
         @Override
         public void onNothingSelected(AdapterView<?> parent) {}
     }

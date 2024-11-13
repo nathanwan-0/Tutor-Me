@@ -1,5 +1,6 @@
 package com.example.tutorme.profile;
 
+import android.annotation.SuppressLint;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.Log;
@@ -90,6 +91,7 @@ public class ChatFragment extends Fragment {
     /**
      * Loads all users from the database and updates the user adapter.
      */
+    @SuppressLint("NotifyDataSetChanged")
     private void loadAllUsers() {
         List<Integer> allUsers = dbHandler.getAllUsers();
         for (Integer userId : allUsers) {
@@ -123,6 +125,7 @@ public class ChatFragment extends Fragment {
      * Loads chat messages between the logged-in user and the selected receiver,
      * and updates the chat adapter.
      */
+    @SuppressLint("NotifyDataSetChanged")
     private void loadMessages() {
         UserViewModel userViewModel = new ViewModelProvider(requireActivity()).get(UserViewModel.class);
         String email = userViewModel.getUserEmail();

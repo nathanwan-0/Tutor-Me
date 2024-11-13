@@ -1,5 +1,6 @@
 package com.example.tutorme.adapter;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -58,6 +59,7 @@ public class AppointmentAdapter extends RecyclerView.Adapter<AppointmentAdapter.
      * @param holder The ViewHolder to bind data to.
      * @param position The position of the item in the list.
      */
+    @SuppressLint("SetTextI18n")
     @Override
     public void onBindViewHolder(@NonNull AppointmentViewHolder holder, int position) {
         Map<String, String> appointment = appointments.get(position);

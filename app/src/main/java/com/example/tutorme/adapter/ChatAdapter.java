@@ -5,6 +5,8 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
+
+import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 import com.example.tutorme.R;
 import java.util.List;
@@ -36,8 +38,9 @@ public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.ChatViewHolder
      * @param viewType The type of view to create.
      * @return A new instance of ChatViewHolder.
      */
+    @NonNull
     @Override
-    public ChatViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
+    public ChatViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         // Inflate the layout for the chat item
         View view = LayoutInflater.from(context).inflate(R.layout.item_chat_message, parent, false);
         return new ChatViewHolder(view);

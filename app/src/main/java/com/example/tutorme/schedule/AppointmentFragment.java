@@ -57,6 +57,7 @@ public class AppointmentFragment extends Fragment {
      *
      * @param view the root view of the fragment.
      */
+    @SuppressLint("NotifyDataSetChanged")
     private void setupRecyclerView(View view) {
         RecyclerView recyclerViewAppointments = view.findViewById(R.id.recyclerViewAppointments);
         AppointmentAdapter adapter = new AppointmentAdapter(getContext(), appointmentList);
