@@ -1,4 +1,4 @@
-package com.example.tutorme.schedule;
+package com.example.tutorme.profile;
 
 import android.os.Bundle;
 import android.text.TextUtils;
@@ -22,7 +22,6 @@ import com.example.tutorme.R;
 import com.example.tutorme.adapter.ChatAdapter;
 import com.example.tutorme.adapter.UserAdapter;
 import com.example.tutorme.database.DBHandler;
-import com.example.tutorme.profile.UserViewModel;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -32,6 +31,11 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.TimeZone;
 
+/**
+ * Fragment for handling chat interface and functionalities.
+ * This fragment manages the chat view where users can select
+ * another user to chat with, view chat messages, and send messages.
+ */
 public class ChatFragment extends Fragment {
 
     private DBHandler dbHandler;
@@ -50,69 +54,62 @@ public class ChatFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_chat, container, false);
 
-        // RecyclerViews for displaying users and chat messages
-        recyclerViewUsers = view.findViewById(R.id.recyclerViewUsers);
-        recyclerViewChat = view.findViewById(R.id.recyclerViewChat);
-
-        // Message input and send button
-        messageInputLayout = view.findViewById(R.id.messageInputLayout);
-        messageInput = view.findViewById(R.id.messageInput);
-        sendMessageBtn = view.findViewById(R.id.sendMessageBtn);
-
-        // Database handler
-        dbHandler = new DBHandler(requireContext());
-        usersList = new ArrayList<>();
-        chatMessagesList = new ArrayList<>();
-
-        // Initialize the user adapter
-        userAdapter = new UserAdapter(getContext(), usersList, userId -> {
-            // Start chat with selected user
-            startChatWithUser(userId);
-        });
-
-        recyclerViewUsers.setLayoutManager(new LinearLayoutManager(getContext()));
-        recyclerViewUsers.setAdapter(userAdapter);
+        // Initialize UI components and database handler
+        initializeUI(view);
 
         // Load all users from the database
         loadAllUsers();
 
-        // Send message button
-        sendMessageBtn.setOnClickListener(v -> {
-            String messageText = messageInput.getText().toString().trim();
-            if (!TextUtils.isEmpty(messageText)) {
-                sendMessage(messageText);
-                messageInput.setText("");
-            } else {
-                Toast.makeText(getContext(), "Message cannot be empty", Toast.LENGTH_SHORT).show();
-            }
-        });
+        // Set the send message button listener
+        sendMessageBtn.setOnClickListener(v -> handleSendMessage());
 
         return view;
     }
 
-    private void loadAllUsers() {
-        // Fetch all users from the database
-        List<Integer> allUsers = dbHandler.getAllUsers();
+    /**
+     * Initializes UI components and database handler.
+     *
+     * @param view The root view of the fragment's layout.
+     */
+    private void initializeUI(View view) {
+        recyclerViewUsers = view.findViewById(R.id.recyclerViewUsers);
+        recyclerViewChat = view.findViewById(R.id.recyclerViewChat);
+        messageInputLayout = view.findViewById(R.id.messageInputLayout);
+        messageInput = view.findViewById(R.id.messageInput);
+        sendMessageBtn = view.findViewById(R.id.sendMessageBtn);
 
-        // For each user ID, add to usersList
+        dbHandler = new DBHandler(requireContext());
+        usersList = new ArrayList<>();
+        chatMessagesList = new ArrayList<>();
+
+        userAdapter = new UserAdapter(getContext(), usersList, this::startChatWithUser);
+        recyclerViewUsers.setLayoutManager(new LinearLayoutManager(getContext()));
+        recyclerViewUsers.setAdapter(userAdapter);
+    }
+
+    /**
+     * Loads all users from the database and updates the user adapter.
+     */
+    private void loadAllUsers() {
+        List<Integer> allUsers = dbHandler.getAllUsers();
         for (Integer userId : allUsers) {
-            Map<String, String> user = dbHandler.getUserById(userId); // Assume this method exists in DBHandler to fetch user details
+            Map<String, String> user = dbHandler.getUserById(userId);
             if (user != null) {
                 usersList.add(user);
             }
         }
-
-        // Notify the adapter to update the UI after the list is populated
         if (userAdapter != null) {
             userAdapter.notifyDataSetChanged();
         }
     }
 
+    /**
+     * Starts a chat session with the selected user and loads previous messages.
+     *
+     * @param receiverUserId The user ID of the selected receiver.
+     */
     private void startChatWithUser(String receiverUserId) {
-        // Save the selected receiverUserId and display the chat view
         this.receiverUserId = receiverUserId;
-
-        // Switch to chat view
         recyclerViewUsers.setVisibility(View.GONE);
         recyclerViewChat.setVisibility(View.VISIBLE);
         messageInput.setVisibility(View.VISIBLE);
@@ -122,52 +119,20 @@ public class ChatFragment extends Fragment {
         loadMessages();
     }
 
+    /**
+     * Loads chat messages between the logged-in user and the selected receiver,
+     * and updates the chat adapter.
+     */
     private void loadMessages() {
-        // Get sender's user ID from ViewModel (current logged-in user)
         UserViewModel userViewModel = new ViewModelProvider(requireActivity()).get(UserViewModel.class);
-        String Email = userViewModel.getUserEmail(); // Retrieve email from ViewModel
-        String[] userInfo = dbHandler.getProfInfo(Email);
-        String senderUserId = userInfo[0];
+        String email = userViewModel.getUserEmail();
+        String senderUserId = dbHandler.getProfInfo(email)[0];
 
-        // Fetch chat messages for sender and receiver
         List<Map<String, String>> chatMessages = dbHandler.getChatMessages(senderUserId, receiverUserId);
-
-        // Add back messages
         chatMessagesList.addAll(chatMessages);
 
-        // Format the timestamp for each message
-        for (Map<String, String> message : chatMessagesList) {
-            String timestamp = message.get("timestamp");
+        formatTimestamps();
 
-            if (timestamp != null) {
-                try {
-                    // Parse the timestamp string into a Date object in UTC time zone
-                    SimpleDateFormat inputFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault());
-                    inputFormat.setTimeZone(TimeZone.getTimeZone("UTC"));  // Set UTC time zone
-                    Date date = inputFormat.parse(timestamp);
-
-                    if (date != null) {
-                        // Convert Date object to milliseconds
-                        long timestampMillis = date.getTime();
-
-                        // Format the timestamp to local time zone
-                        SimpleDateFormat outputFormat = new SimpleDateFormat("MM/dd/yyyy HH:mm", Locale.getDefault());
-                        outputFormat.setTimeZone(TimeZone.getDefault());  // Set the time zone to local
-                        String formattedDate = outputFormat.format(new Date(timestampMillis));
-
-                        // Update the message map with the formatted timestamp
-                        message.put("timestamp", formattedDate);
-                    }
-                } catch (Exception e) {
-                    // Handle parsing errors (e.g., invalid date format)
-                    Log.e("LoadMessages", "Error parsing timestamp: " + timestamp, e);
-                }
-            }
-        }
-
-
-
-        // Set up ChatAdapter for displaying messages
         if (chatAdapter == null) {
             chatAdapter = new ChatAdapter(getContext(), chatMessagesList);
             recyclerViewChat.setLayoutManager(new LinearLayoutManager(getContext()));
@@ -177,36 +142,75 @@ public class ChatFragment extends Fragment {
         }
     }
 
+    /**
+     * Formats timestamps of chat messages to display in local time zone.
+     */
+    private void formatTimestamps() {
+        for (Map<String, String> message : chatMessagesList) {
+            String timestamp = message.get("timestamp");
+            if (timestamp != null) {
+                try {
+                    SimpleDateFormat inputFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault());
+                    inputFormat.setTimeZone(TimeZone.getTimeZone("UTC"));
+                    Date date = inputFormat.parse(timestamp);
+
+                    if (date != null) {
+                        SimpleDateFormat outputFormat = new SimpleDateFormat("MM/dd/yyyy HH:mm", Locale.getDefault());
+                        outputFormat.setTimeZone(TimeZone.getDefault());
+                        message.put("timestamp", outputFormat.format(date));
+                    }
+                } catch (Exception e) {
+                    Log.e("LoadMessages", "Error parsing timestamp: " + timestamp, e);
+                }
+            }
+        }
+    }
+
+    /**
+     * Sends a message and adds it to the chat messages list.
+     *
+     * @param messageText The content of the message to be sent.
+     */
     private void sendMessage(String messageText) {
-        // Get sender's user ID from ViewModel (current logged-in user)
         UserViewModel userViewModel = new ViewModelProvider(requireActivity()).get(UserViewModel.class);
-        String Email = userViewModel.getUserEmail(); // Retrieve email from ViewModel
-        String[] userInfo = dbHandler.getProfInfo(Email);
-        String senderUserId = userInfo[0];
+        String email = userViewModel.getUserEmail();
+        String senderUserId = dbHandler.getProfInfo(email)[0];
 
-        // Get current time in milliseconds
         long timestamp = System.currentTimeMillis();
-
-        // Convert the timestamp to a formatted date string
         String formattedDate = formatTimestamp(timestamp);
 
-        // Send the message through the database handler
         dbHandler.sendChatMessage(senderUserId, receiverUserId, messageText);
         Log.d("receiverId", receiverUserId);
 
-        // Add the message to the UI immediately (without reloading all messages)
         Map<String, String> newMessage = Map.of("messageText", messageText, "timestamp", formattedDate);
-        chatMessagesList.add(newMessage); // Add the new message to the existing list
-        chatAdapter.notifyItemInserted(chatMessagesList.size() - 1); // Notify adapter of the new message
-
-        // Scroll to the new message
+        chatMessagesList.add(newMessage);
+        chatAdapter.notifyItemInserted(chatMessagesList.size() - 1);
         recyclerViewChat.scrollToPosition(chatMessagesList.size() - 1);
     }
 
+    /**
+     * Formats a timestamp in milliseconds into a readable date string.
+     *
+     * @param timestamp The timestamp in milliseconds.
+     * @return The formatted date string.
+     */
     private String formatTimestamp(long timestamp) {
-        // Create a SimpleDateFormat instance with the desired format
         SimpleDateFormat sdf = new SimpleDateFormat("MM/dd/yyyy HH:mm", Locale.getDefault());
         Date date = new Date(timestamp);
-        return sdf.format(date); // Format the timestamp into a readable date string
+        return sdf.format(date);
     }
+
+    /**
+     * Handles the send message button click event.
+     * Checks if the message input is not empty before sending the message.
+     */
+    private void handleSendMessage() {
+        String messageText = messageInput.getText().toString().trim();
+        if (!TextUtils.isEmpty(messageText)) {
+            sendMessage(messageText);
+            messageInput.setText("");
+        } else {
+            Toast.makeText(getContext(), "Message cannot be empty", Toast.LENGTH_SHORT).show();
+        }
     }
+}

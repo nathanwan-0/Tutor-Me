@@ -6,6 +6,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
+import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.tutorme.R;
@@ -13,18 +14,30 @@ import com.example.tutorme.R;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Adapter for displaying a list of users in a RecyclerView.
+ * This adapter binds user data to the views in each item and handles click events on each user.
+ */
 public class UserAdapter extends RecyclerView.Adapter<UserAdapter.UserViewHolder> {
 
-    private Context context;
-    private List<Map<String, String>> usersList;
-    private OnUserClickListener onUserClickListener;
+    private final Context context;
+    private final List<Map<String, String>> usersList;
+    private final OnUserClickListener onUserClickListener;
 
+    /**
+     * Constructor for UserAdapter.
+     *
+     * @param context The context in which the adapter is used.
+     * @param usersList The list of users to display.
+     * @param onUserClickListener Listener for handling user click events.
+     */
     public UserAdapter(Context context, List<Map<String, String>> usersList, OnUserClickListener onUserClickListener) {
         this.context = context;
         this.usersList = usersList;
         this.onUserClickListener = onUserClickListener;
     }
 
+    @NonNull
     @Override
     public UserViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
         View view = LayoutInflater.from(context).inflate(R.layout.item_user, parent, false);
@@ -35,14 +48,12 @@ public class UserAdapter extends RecyclerView.Adapter<UserAdapter.UserViewHolder
     public void onBindViewHolder(UserViewHolder holder, int position) {
         Map<String, String> user = usersList.get(position);
 
-        // Bind the user's first and last name
+        // Bind the user's first and last name to the view
         String fullName = user.get("firstName") + " " + user.get("lastName");
         holder.userNameTextView.setText(fullName);
 
-        // Handle item click
-        holder.itemView.setOnClickListener(v -> {
-            onUserClickListener.onUserClick(user.get("userId"));
-        });
+        // Set the click listener for the item
+        holder.itemView.setOnClickListener(v -> onUserClickListener.onUserClick(user.get("userId")));
     }
 
     @Override
@@ -50,14 +61,26 @@ public class UserAdapter extends RecyclerView.Adapter<UserAdapter.UserViewHolder
         return usersList.size();
     }
 
+    /**
+     * Interface for handling user click events.
+     */
     public interface OnUserClickListener {
         void onUserClick(String userId);
     }
 
+    /**
+     * ViewHolder class for user items in the RecyclerView.
+     * Holds references to the views for each item to improve performance.
+     */
     public class UserViewHolder extends RecyclerView.ViewHolder {
 
         TextView userNameTextView;
 
+        /**
+         * Constructor for UserViewHolder.
+         *
+         * @param itemView The view representing a single user item.
+         */
         public UserViewHolder(View itemView) {
             super(itemView);
             userNameTextView = itemView.findViewById(R.id.userNameTextView);
