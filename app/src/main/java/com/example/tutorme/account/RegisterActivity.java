@@ -1,132 +1,152 @@
 package com.example.tutorme.account;
 
-import android.annotation.SuppressLint;
 import android.app.AlertDialog;
 import android.app.DatePickerDialog;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.Patterns;
-import java.util.Calendar;
-
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
 
-import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 
 import com.example.tutorme.R;
-import com.example.tutorme.database.ManagerManager;
+import com.example.tutorme.database.DBHandler;
 import com.example.tutorme.network.MailSender;
-import com.example.tutorme.database.UserManager;
 
+import java.util.Calendar;
+import java.util.Locale;
 
-
+/**
+ * Handles user registration, including email verification and input validation.
+ */
 public class RegisterActivity extends AppCompatActivity {
 
     private EditText firstNameEdit, lastNameEdit, emailEdt, editTextRegisterBirth, passEdt, editTextRegisterConfirmPwd;
     private Button backButton;
+    private DBHandler dbHandler;
 
-
-
+    /**
+     * Initializes the activity, sets up the UI elements, and configures event listeners.
+     *
+     * @param savedInstanceState The saved instance state.
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
         setContentView(R.layout.activity_register);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
 
-        });
+        // Initialize UI elements
+        initializeUIElements();
 
-        backButton = findViewById(R.id.backButton);
+        // Set up event listeners
+        backButton.setOnClickListener(view -> navigateToLogin());
+        dbHandler = new DBHandler(this);
 
-        Toast.makeText(RegisterActivity.this, "You can Register now", Toast.LENGTH_LONG).show();
-        // initializing all our variables.
+        Toast.makeText(this, "You can Register now", Toast.LENGTH_LONG).show();
+
+        findViewById(R.id.idBtnAddUser).setOnClickListener(view -> handleUserRegistration());
+    }
+
+    /**
+     * Initializes UI elements by linking them to their respective views in the layout.
+     */
+    private void initializeUIElements() {
         emailEdt = findViewById(R.id.idEdtEmail);
         passEdt = findViewById(R.id.idEdtPassword);
         firstNameEdit = findViewById(R.id.idEdtFirstName);
         lastNameEdit = findViewById(R.id.idEdtLastName);
         editTextRegisterBirth = findViewById(R.id.editText_register_birth);
         editTextRegisterConfirmPwd = findViewById(R.id.editText_register_password);
-
-        Button addUserBtn = findViewById(R.id.idBtnAddUser);
-        backToLogin();
+        backButton = findViewById(R.id.backButton);
 
         editTextRegisterBirth.setOnClickListener(v -> showDatePickerDialog());
-
-        // creating a new DbHandler class
-        // and passing our context to it.
-        ManagerManager.initializeAll(this);
-
-        addUserBtn.setOnClickListener(view -> {
-            // below line is to get data from all edit text fields.
-            String userEmail = emailEdt.getText().toString();
-            String userPass = passEdt.getText().toString();
-            String userFName = firstNameEdit.getText().toString();
-            String userLName = lastNameEdit.getText().toString();
-            String textBirth = editTextRegisterBirth.getText().toString();
-            String textConfirmPwd = editTextRegisterConfirmPwd.getText().toString();
-
-            if (TextUtils.isEmpty(userEmail)) {
-                Toast.makeText(RegisterActivity.this, "Please enter your email", Toast.LENGTH_LONG).show();
-                emailEdt.setError("Email is required");
-                emailEdt.requestFocus();
-            } else if (!Patterns.EMAIL_ADDRESS.matcher(userEmail).matches()) {
-                Toast.makeText(RegisterActivity.this, "Please re-enter your email", Toast.LENGTH_LONG).show();
-                emailEdt.setError("valid Email is required");
-                emailEdt.requestFocus();
-            } else if (TextUtils.isEmpty(textBirth)) {
-                Toast.makeText(RegisterActivity.this, "Please enter your date of birth", Toast.LENGTH_LONG).show();
-                editTextRegisterBirth.setError("date of birth is required");
-                editTextRegisterBirth.requestFocus();
-            } else if (TextUtils.isEmpty(userPass)) {
-                Toast.makeText(RegisterActivity.this, "Please enter your password", Toast.LENGTH_LONG).show();
-                passEdt.setError("Password is required");
-                passEdt.requestFocus();
-            } else if (userPass.length() < 6) {
-                Toast.makeText(RegisterActivity.this, "Password should be at least 6 digits", Toast.LENGTH_LONG).show();
-                passEdt.setError("Password is too weak");
-                passEdt.requestFocus();
-            } else if (TextUtils.isEmpty(textConfirmPwd)) {
-                Toast.makeText(RegisterActivity.this, "Please confirm your password", Toast.LENGTH_LONG).show();
-                editTextRegisterConfirmPwd.setError("Password Confirmation is required");
-                editTextRegisterConfirmPwd.requestFocus();
-            } else if (!userPass.equals(textConfirmPwd)) {
-                Toast.makeText(RegisterActivity.this, "Please enter the same password", Toast.LENGTH_LONG).show();
-                editTextRegisterConfirmPwd.setError("Password Confirmation is required");
-                editTextRegisterConfirmPwd.requestFocus();
-                // clearing entered pass
-                passEdt.clearComposingText();
-                editTextRegisterConfirmPwd.clearComposingText();
-            } else if (UserManager.isEmailExists(userEmail)) {
-                Toast.makeText(RegisterActivity.this, "Email already exists", Toast.LENGTH_SHORT).show();
-            } else {
-
-                //Toast.makeText(RegisterActivity.this, "Account created successfully.", Toast.LENGTH_SHORT).show();
-
-                // Generate a random 6 digit verification code
-                @SuppressLint("DefaultLocale") String verificationCode = String.format("%06d", (int)(Math.random() * 1000000));
-
-                // Sends confirmation email
-                // Refer to MailSender.java for logistics
-                MailSender mailSender = new MailSender("tutorme59@gmail.com", "ktfu frkx sdcw ldlk");
-                String emailBody = generateVerificationEmail(userFName, verificationCode);
-                mailSender.sendMail(userEmail, "Verify Your Account", emailBody);
-                showVerificationDialog(userEmail, userPass, userFName, userLName, verificationCode);
-            }
-
-        });
     }
 
-    // Method to generate the verification email
-    private String generateVerificationEmail(String firstName, String verificationCode) {
+    /**
+     * Handles the user registration process, including input validation and sending a verification email.
+     */
+    private void handleUserRegistration() {
+        String userEmail = emailEdt.getText().toString();
+        String userPass = passEdt.getText().toString();
+        String userFName = firstNameEdit.getText().toString();
+        String userLName = lastNameEdit.getText().toString();
+        String textBirth = editTextRegisterBirth.getText().toString();
+        String textConfirmPwd = editTextRegisterConfirmPwd.getText().toString();
+
+        if (validateUserInput(userEmail, userPass, textBirth, textConfirmPwd)) {
+            String verificationCode = generateVerificationCode();
+            MailSender mailSender = new MailSender("tutorme59@gmail.com", "ktfu frkx sdcw ldlk");
+            mailSender.sendMail(userEmail, "Verify Your Account", generateVerificationEmail(userFName, userLName, verificationCode));
+            showVerificationDialog(userEmail, userPass, userFName, userLName, verificationCode);
+        }
+    }
+
+    /**
+     * Validates user input fields for email, password, birth date, and password confirmation.
+     *
+     * @param email      The email address entered by the user.
+     * @param password   The password entered by the user.
+     * @param birthDate  The birth date entered by the user.
+     * @param confirmPwd The confirmation password entered by the user.
+     * @return True if all inputs are valid; false otherwise.
+     */
+    private boolean validateUserInput(String email, String password, String birthDate, String confirmPwd) {
+        if (TextUtils.isEmpty(email)) {
+            showError(emailEdt, "Email is required");
+            return false;
+        } else if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            showError(emailEdt, "Please enter a valid email");
+            return false;
+        } else if (TextUtils.isEmpty(birthDate)) {
+            showError(editTextRegisterBirth, "Date of birth is required");
+            return false;
+        } else if (TextUtils.isEmpty(password) || password.length() < 6) {
+            showError(passEdt, "Password must be at least 6 characters long");
+            return false;
+        } else if (TextUtils.isEmpty(confirmPwd) || !password.equals(confirmPwd)) {
+            showError(editTextRegisterConfirmPwd, "Passwords do not match");
+            return false;
+        } else if (dbHandler.isEmailExists(email)) {
+            Toast.makeText(this, "Email already exists", Toast.LENGTH_SHORT).show();
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * Displays an error message on the specified EditText and shows a Toast notification.
+     *
+     * @param editText     The EditText to show the error on.
+     * @param errorMessage The error message to display.
+     */
+    private void showError(EditText editText, String errorMessage) {
+        Toast.makeText(this, errorMessage, Toast.LENGTH_LONG).show();
+        editText.setError(errorMessage);
+        editText.requestFocus();
+    }
+
+    /**
+     * Generates a random 6-digit verification code.
+     *
+     * @return A 6-digit verification code as a String.
+     */
+    private String generateVerificationCode() {
+
+        return String.format(Locale.ENGLISH, "%06d", (int) (Math.random() * 1000000));
+    }
+
+    /**
+     * Generates the HTML content for the verification email.
+     *
+     * @param firstName        The first name of the user.
+     * @param lastName         The last name of the user.
+     * @param verificationCode The verification code to include in the email.
+     * @return An HTML formatted email body as a String.
+     */
+    private String generateVerificationEmail(String firstName, String lastName, String verificationCode) {
         return "<table role=\"presentation\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"border-collapse: separate; background-color: white; width: 100%; height: 100%;\" width=\"100%\" height=\"100%\" bgcolor=\"white\">" +
                 "<tbody><tr>" +
                 "<td style=\"font-family: sans-serif; font-size: 14px; vertical-align: top;\" valign=\"top\">&nbsp;</td>" +
@@ -144,7 +164,7 @@ public class RegisterActivity extends AppCompatActivity {
                 "<td style=\"font-family: sans-serif; font-size: 14px; vertical-align: top; box-sizing: border-box; padding: 0px 20px;\" valign=\"top\">" +
                 "<h2 style=\"color: rgb(6, 9, 15); font-family: Roboto, sans-serif; line-height: 1.4; margin: 0px 0px 16px; vertical-align: baseline; font-size: 30px; font-weight: 800;\">" +
                 "Verify your account</h2>" +
-                "<p style=\"font-family: Roboto, sans-serif; font-size: 18.4px; font-weight: 500; margin: 0px 0px 15px;\">Thanks for signing up, " + firstName + "! Enter this code to verify your account:</p>" +
+                "<p style=\"font-family: Roboto, sans-serif; font-size: 18.4px; font-weight: 500; margin: 0px 0px 15px;\">Thanks for signing up, " + firstName + " " + lastName + "! Enter this code to verify your account:</p>" +
                 "<div style=\"background-color: rgb(243, 243, 243); border-radius: 15px; box-sizing: border-box; display: inline-block; font-size: 50px; font-family: Roboto, sans-serif; font-weight: 800; margin: 24px auto; padding: 12.5px 40px; text-decoration: none; text-transform: capitalize;\">" +
                 verificationCode + "</div>" +
                 "<p style=\"font-family: Roboto, sans-serif; font-size: 18.4px; font-weight: 500; margin: 0px 0px 15px;\">This code is valid for 24 hours. If it expires, please visit <a href=\"www.tutorme.io\" style=\"color: rgb(80, 210, 194); text-decoration: none; font-weight: 800;\">www.tutorme.io</a>.</p>" +
@@ -154,42 +174,32 @@ public class RegisterActivity extends AppCompatActivity {
                 "</tr></tbody></table>";
     }
 
-    //method for the back button
-    private void backToLogin(){
-        backButton.setOnClickListener(view -> {
-            Intent intent = new Intent(RegisterActivity.this, LoginActivity.class);
-            startActivity(intent);
-        });
-    }
-
-    // Method to show verification dialog
+    /**
+     * Displays a dialog for the user to enter the verification code sent via email.
+     *
+     * @param userEmail        The user's email address.
+     * @param userPass         The user's password.
+     * @param userFName        The user's first name.
+     * @param userLName        The user's last name.
+     * @param verificationCode The expected verification code to confirm registration.
+     */
     private void showVerificationDialog(String userEmail, String userPass, String userFName, String userLName, String verificationCode) {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         builder.setTitle("Enter Verification Code");
 
-        // Set up the input
+        // Input field for the verification code
         final EditText input = new EditText(this);
         builder.setView(input);
 
         builder.setPositiveButton("Verify", (dialog, which) -> {
-            String userInputCode = input.getText().toString();
-            if (userInputCode.equals(verificationCode)) {
-                // on below line we are calling a method to add new
-                // user to sqlite data and pass all our values to it.
-                boolean existing = UserManager.addNewUser(userEmail, userPass, userFName, userLName, 0);
-                if (existing) {
-                    // after adding the data we are displaying a toast message.
-                    emailEdt.setText("");
-                    passEdt.setText("");
-                    firstNameEdit.setText("");
-                    lastNameEdit.setText("");
-                    Toast.makeText(RegisterActivity.this, "Account created successfully!", Toast.LENGTH_SHORT).show();
-                    Intent intent = new Intent(RegisterActivity.this, LoginActivity.class);
-                    startActivity(intent);
-                    finish();
+            if (input.getText().toString().equals(verificationCode)) {
+                boolean isAdded = dbHandler.addNewUser(userEmail, userPass, userFName, userLName, 0);
+                if (isAdded) {
+                    Toast.makeText(this, "Account created successfully!", Toast.LENGTH_SHORT).show();
+                    navigateToLogin();
                 }
             } else {
-                Toast.makeText(RegisterActivity.this, "Invalid verification code. Please try again.", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Invalid verification code. Please try again.", Toast.LENGTH_SHORT).show();
             }
         });
 
@@ -197,21 +207,21 @@ public class RegisterActivity extends AppCompatActivity {
         builder.show();
     }
 
-    //Register Credentials
+    /**
+     * Navigates back to the login screen.
+     */
+    private void navigateToLogin() {
+        startActivity(new Intent(this, LoginActivity.class));
+        finish();
+    }
+
+    /**
+     * Shows a DatePickerDialog for selecting the birth date.
+     */
     private void showDatePickerDialog() {
         final Calendar calendar = Calendar.getInstance();
-        int year = calendar.get(Calendar.YEAR);
-        int month = calendar.get(Calendar.MONTH);
-        int day = calendar.get(Calendar.DAY_OF_MONTH);
-
-        DatePickerDialog datePickerDialog = new DatePickerDialog(
-                this,
-                (view, selectedYear, selectedMonth, selectedDay) -> {
-                    String date = selectedDay + "/" + (selectedMonth + 1) + "/" + selectedYear;
-                    editTextRegisterBirth.setText(date);
-                },
-                year, month, day);
-
-        datePickerDialog.show();
+        new DatePickerDialog(this, (view, year, month, day) ->
+                editTextRegisterBirth.setText(String.format(Locale.ENGLISH, "%d/%d/%d", day, month + 1, year)),
+                calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH)).show();
     }
 }
