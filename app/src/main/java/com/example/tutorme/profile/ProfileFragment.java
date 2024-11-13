@@ -26,7 +26,8 @@ import androidx.lifecycle.ViewModelProvider;
 import com.example.tutorme.R;
 import com.example.tutorme.account.LoginActivity;
 import com.example.tutorme.account.adminActivity;
-import com.example.tutorme.database.DBHandler;
+import com.example.tutorme.database.ApplicationManager;
+import com.example.tutorme.database.UserManager;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -42,7 +43,6 @@ public class ProfileFragment extends Fragment {
     public static final int PICK_IMAGE = -1;
     private TextView textViewRole, textViewName, textViewEmail;
     private String userEmail;
-    private DBHandler dbHandler;
     private Button applyButton, logoutButton, adminButton;
     private ActivityResultLauncher<Intent> pickImageLauncher;
     private ImageView profileImageView;
@@ -94,14 +94,13 @@ public class ProfileFragment extends Fragment {
         adminButton = view.findViewById(R.id.view_admin);
         applyButton = view.findViewById(R.id.applyButton);
         profileImageView = view.findViewById(R.id.imageView_profile_dp);
-        dbHandler = new DBHandler(getContext());
     }
 
     /**
      * Loads the user's profile picture from the database or launches the image picker for a new selection.
      */
     private void loadProfilePicture() {
-        String profilePicturePath = dbHandler.getProfInfo(userEmail)[4];
+        String profilePicturePath = UserManager.getProfInfo(userEmail)[4];
         if (profilePicturePath != null) {
             profileImageView.setImageURI(Uri.parse(profilePicturePath));
         }
@@ -165,7 +164,7 @@ public class ProfileFragment extends Fragment {
      * Displays user profile information such as role, name, and email.
      */
     private void showUserProfile() {
-        String[] userInfo = dbHandler.getProfInfo(userEmail);
+        String[] userInfo = UserManager.getProfInfo(userEmail);
         int userId = Integer.parseInt(userInfo[0]);
         String name = userInfo[1] + " " + userInfo[2];
         String role = resolveUserRole(userInfo[3]);
@@ -208,7 +207,7 @@ public class ProfileFragment extends Fragment {
             applyButton.setVisibility(View.VISIBLE);
             adminButton.setVisibility(View.GONE);
             applyButton.setOnClickListener(view -> {
-                dbHandler.addNewApplication(userId);
+                ApplicationManager.addNewApplication(userId);
                 Toast.makeText(getContext(), "Applied Successfully", Toast.LENGTH_SHORT).show();
             });
         } else if (roleCode == 2) {
@@ -251,7 +250,7 @@ public class ProfileFragment extends Fragment {
         profileImageView.setBackground(null);
         try {
             Uri newUri = copyToAppStorage(imageUri, requireContext());
-            dbHandler.setProfPic(userEmail, newUri.toString());
+            UserManager.setProfPic(userEmail, newUri.toString());
         } catch (IOException e) {
             Log.e("ProfileFragment", "Error saving profile picture", e);
         }

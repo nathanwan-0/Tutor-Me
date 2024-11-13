@@ -15,7 +15,9 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.tutorme.R;
 import com.example.tutorme.adapter.AppointmentAdapter;
-import com.example.tutorme.database.DBHandler;
+import com.example.tutorme.database.AppointmentManager;
+import com.example.tutorme.database.ScheduleManager;
+import com.example.tutorme.database.UserManager;
 import com.example.tutorme.profile.UserViewModel;
 
 import java.util.ArrayList;
@@ -29,7 +31,6 @@ import java.util.Objects;
  */
 public class AppointmentFragment extends Fragment {
 
-    private DBHandler dbHandler;
     private List<Map<String, String>> appointmentList;
 
     @SuppressLint("NotifyDataSetChanged")
@@ -48,7 +49,6 @@ public class AppointmentFragment extends Fragment {
      * Initializes the database handler for fetching data.
      */
     private void initializeDatabaseHandler() {
-        dbHandler = new DBHandler(requireContext());
         appointmentList = new ArrayList<>();
     }
 
@@ -74,7 +74,7 @@ public class AppointmentFragment extends Fragment {
         UserViewModel userViewModel = new ViewModelProvider(requireActivity()).get(UserViewModel.class);
         String email = userViewModel.getUserEmail();
 
-        String[] userInfo = dbHandler.getProfInfo(email);
+        String[] userInfo = UserManager.getProfInfo(email);
         String userId = userInfo[0];
         String userRole = userInfo[3];
 
@@ -91,9 +91,9 @@ public class AppointmentFragment extends Fragment {
      */
     private List<Map<String, Object>> getAppointmentsByRole(String userId, String userRole) {
         if ("0".equals(userRole)) {
-            return dbHandler.getAppointments(userId, "student");
+            return AppointmentManager.getAppointments(userId, "student");
         } else {
-            return dbHandler.getAppointments(userId, "tutor");
+            return AppointmentManager.getAppointments(userId, "tutor");
         }
     }
 
@@ -106,9 +106,7 @@ public class AppointmentFragment extends Fragment {
         if (!userAppointments.isEmpty()) {
             for (Map<String, Object> appointment : userAppointments) {
                 Map<String, String> appointmentDetails = fetchAppointmentDetails(appointment);
-                if (appointmentDetails != null) {
-                    appointmentList.add(appointmentDetails);
-                }
+                appointmentList.add(appointmentDetails);
             }
         } else {
             handleEmptyAppointments();
@@ -123,19 +121,17 @@ public class AppointmentFragment extends Fragment {
      */
     private Map<String, String> fetchAppointmentDetails(Map<String, Object> appointment) {
         String studentSessionId = (String) appointment.get("studentSession");
-        String[] sessionInfo = dbHandler.getSessionInfo(Long.parseLong(studentSessionId), "studentSchedules");
+        assert studentSessionId != null;
+        String[] sessionInfo = ScheduleManager.getSessionInfo(Long.parseLong(studentSessionId), "studentSchedules");
 
-        if (sessionInfo != null) {
-            Map<String, String> appointmentDetails = new HashMap<>();
-            appointmentDetails.put("date", sessionInfo[1]);
-            appointmentDetails.put("startTime", sessionInfo[2]);
-            appointmentDetails.put("endTime", sessionInfo[3]);
-            appointmentDetails.put("gradeLevel", sessionInfo[4]);
-            appointmentDetails.put("subject", sessionInfo[5]);
-            appointmentDetails.put("appointmentId", Objects.requireNonNull(appointment.get("appointmentId")).toString());
-            return appointmentDetails;
-        }
-        return null;
+        Map<String, String> appointmentDetails = new HashMap<>();
+        appointmentDetails.put("date", sessionInfo[1]);
+        appointmentDetails.put("startTime", sessionInfo[2]);
+        appointmentDetails.put("endTime", sessionInfo[3]);
+        appointmentDetails.put("gradeLevel", sessionInfo[4]);
+        appointmentDetails.put("subject", sessionInfo[5]);
+        appointmentDetails.put("appointmentId", Objects.requireNonNull(appointment.get("appointmentId")).toString());
+        return appointmentDetails;
     }
 
     /**

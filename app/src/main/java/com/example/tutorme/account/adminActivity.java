@@ -17,7 +17,9 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.example.tutorme.R;
 import com.example.tutorme.appactivities.MainPage;
-import com.example.tutorme.database.DBHandler;
+import com.example.tutorme.database.ApplicationManager;
+import com.example.tutorme.database.ManagerManager;
+import com.example.tutorme.database.UserManager;
 
 import java.util.Arrays;
 import java.util.List;
@@ -34,7 +36,6 @@ public class adminActivity extends AppCompatActivity {
     private Spinner tutorApplications, usersSpinner, roleSpinner;
     private Integer applicantId, changedUser, roleChosen;
     private String Email;
-    private DBHandler dbHandler;
 
     /**
      * Initializes the activity, sets up the view, and configures UI elements for admin actions.
@@ -46,6 +47,7 @@ public class adminActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_admin);
+        ManagerManager.initializeAll(this);
 
         // Configure window insets for edge-to-edge display
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
@@ -56,7 +58,6 @@ public class adminActivity extends AppCompatActivity {
 
         // Initialize views and buttons
         viewApplicationsButton = findViewById(R.id.viewApplicationsButton);
-        dbHandler = new DBHandler(adminActivity.this);
 
         tutorApplications = findViewById(R.id.applicationsSpinner);
         closeApplications = findViewById(R.id.closeApplications);
@@ -104,7 +105,7 @@ public class adminActivity extends AppCompatActivity {
             viewApplicationsButton.setVisibility(View.GONE);
 
             // Retrieve applications and set up the spinner adapter
-            AtomicReference<List<Integer>> applicationsList = new AtomicReference<>(dbHandler.getApplications());
+            AtomicReference<List<Integer>> applicationsList = new AtomicReference<>(ApplicationManager.getApplications());
             ArrayAdapter<Integer> adapter = new ArrayAdapter<>(adminActivity.this, android.R.layout.simple_spinner_dropdown_item, applicationsList.get());
             tutorApplications.setAdapter(adapter);
 
@@ -119,14 +120,14 @@ public class adminActivity extends AppCompatActivity {
 
                     // Approve application
                     approveApplication.setOnClickListener(View ->{
-                        dbHandler.handleApplications(applicantId, true);
+                        ApplicationManager.handleApplications(applicantId, true);
                         refreshApplications(applicationsList);
                         Toast.makeText(adminActivity.this, "Application Approved", Toast.LENGTH_SHORT).show();
                     });
 
                     // Deny application
                     denyApplication.setOnClickListener(View ->{
-                        dbHandler.handleApplications(applicantId, false);
+                        ApplicationManager.handleApplications(applicantId, false);
                         refreshApplications(applicationsList);
                         Toast.makeText(adminActivity.this, "Application Denied", Toast.LENGTH_SHORT).show();
                     });
@@ -150,7 +151,7 @@ public class adminActivity extends AppCompatActivity {
     private void refreshApplications(AtomicReference<List<Integer>> applicationsList) {
         approveApplication.setVisibility(View.GONE);
         denyApplication.setVisibility(View.GONE);
-        applicationsList.set(dbHandler.getApplications());
+        applicationsList.set(ApplicationManager.getApplications());
     }
 
     /**
@@ -179,7 +180,7 @@ public class adminActivity extends AppCompatActivity {
             changeRole.setVisibility(View.GONE);
 
             // Retrieve users and set up the users spinner adapter
-            AtomicReference<List<Integer>> usersList = new AtomicReference<>(dbHandler.getAllUsers());
+            AtomicReference<List<Integer>> usersList = new AtomicReference<>(UserManager.getAllUsers());
             ArrayAdapter<Integer> adapter = new ArrayAdapter<>(adminActivity.this, android.R.layout.simple_spinner_dropdown_item, usersList.get());
             usersSpinner.setAdapter(adapter);
 
@@ -195,14 +196,14 @@ public class adminActivity extends AppCompatActivity {
 
                     // Confirm role change
                     confirmChange.setOnClickListener(View ->{
-                        dbHandler.changePermissions(changedUser, roleChosen);
+                        UserManager.changePermissions(changedUser, roleChosen);
                         resetUserManagementView(usersList);
                         Toast.makeText(adminActivity.this, "Permissions Changed", Toast.LENGTH_SHORT).show();
                     });
 
                     // Delete user
                     deleteUser.setOnClickListener(View ->{
-                        dbHandler.deleteUser(changedUser);
+                        UserManager.deleteUser(changedUser);
                         resetUserManagementView(usersList);
                         Toast.makeText(adminActivity.this, "User Deleted", Toast.LENGTH_SHORT).show();
                     });
@@ -246,7 +247,7 @@ public class adminActivity extends AppCompatActivity {
      */
     private void resetUserManagementView(AtomicReference<List<Integer>> usersList) {
         if (usersList != null) {
-            usersList.set(dbHandler.getAllUsers());
+            usersList.set(UserManager.getAllUsers());
         }
         deleteUser.setVisibility(View.GONE);
         confirmChange.setVisibility(View.GONE);
