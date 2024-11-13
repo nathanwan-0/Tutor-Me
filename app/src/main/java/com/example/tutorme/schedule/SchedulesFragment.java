@@ -21,7 +21,9 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.tutorme.R;
-import com.example.tutorme.database.DBHandler;
+import com.example.tutorme.database.AppointmentManager;
+import com.example.tutorme.database.ScheduleManager;
+import com.example.tutorme.database.UserManager;
 import com.example.tutorme.profile.UserViewModel;
 
 import java.util.Objects;
@@ -40,7 +42,6 @@ public class SchedulesFragment extends Fragment {
     private String[] userId;
     private Integer intStartTime, intEndTime, dayDate;
     private long sessionId;
-    private DBHandler dbhandler;
     private RadioGroup radioGroup;
     private RadioButton radioButton;
     private RadioButton radioTutor;
@@ -74,7 +75,6 @@ public class SchedulesFragment extends Fragment {
         scheduleButton = rootView.findViewById(R.id.setScheduleButton);
         radioGroup = rootView.findViewById(R.id.radioProfile);
         radioTutor = rootView.findViewById(R.id.radioTutor);
-        dbhandler = new DBHandler(getContext());
     }
 
     /**
@@ -99,7 +99,7 @@ public class SchedulesFragment extends Fragment {
     private void setupUserInfo() {
         UserViewModel userViewModel = new ViewModelProvider(requireActivity()).get(UserViewModel.class);
         String email = userViewModel.getUserEmail();
-        userId = dbhandler.getProfInfo(email);
+        userId = UserManager.getProfInfo(email);
 
         // Hide radio group if user is a student
         if (Objects.equals(userId[3], "0")) {
@@ -182,10 +182,10 @@ public class SchedulesFragment extends Fragment {
 
             if (isTimeSelectionValid(intStartTime, intEndTime, calendarInstance)) {
                 persona = radioTutor.isChecked() ? "tutor" : "student";
-                sessionId = dbhandler.addScheduleSession(userId[0], date, startTime, endTime, userGrade, userSubject, persona + "Schedules");
+                sessionId = ScheduleManager.addScheduleSession(userId[0], date, startTime, endTime, userGrade, userSubject, persona + "Schedules");
                 Toast.makeText(getContext(), "Added " + persona + " schedule", Toast.LENGTH_SHORT).show();
 
-                if (dbhandler.checkMatch(sessionId, persona)) {
+                if (AppointmentManager.checkMatch(sessionId, persona)) {
                     Toast.makeText(getContext(), "Appointment created!", Toast.LENGTH_SHORT).show();
                 } else {
                     Toast.makeText(getContext(), "No match found.", Toast.LENGTH_SHORT).show();

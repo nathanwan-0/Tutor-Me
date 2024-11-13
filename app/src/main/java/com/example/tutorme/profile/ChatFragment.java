@@ -22,7 +22,8 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.tutorme.R;
 import com.example.tutorme.adapter.ChatAdapter;
 import com.example.tutorme.adapter.UserAdapter;
-import com.example.tutorme.database.DBHandler;
+import com.example.tutorme.database.ChatManager;
+import com.example.tutorme.database.UserManager;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -39,7 +40,6 @@ import java.util.TimeZone;
  */
 public class ChatFragment extends Fragment {
 
-    private DBHandler dbHandler;
     private RecyclerView recyclerViewUsers, recyclerViewChat;
     private UserAdapter userAdapter;
     private ChatAdapter chatAdapter;
@@ -79,7 +79,6 @@ public class ChatFragment extends Fragment {
         messageInput = view.findViewById(R.id.messageInput);
         sendMessageBtn = view.findViewById(R.id.sendMessageBtn);
 
-        dbHandler = new DBHandler(requireContext());
         usersList = new ArrayList<>();
         chatMessagesList = new ArrayList<>();
 
@@ -93,12 +92,10 @@ public class ChatFragment extends Fragment {
      */
     @SuppressLint("NotifyDataSetChanged")
     private void loadAllUsers() {
-        List<Integer> allUsers = dbHandler.getAllUsers();
+        List<Integer> allUsers = UserManager.getAllUsers();
         for (Integer userId : allUsers) {
-            Map<String, String> user = dbHandler.getUserById(userId);
-            if (user != null) {
-                usersList.add(user);
-            }
+            Map<String, String> user = UserManager.getUserById(userId);
+            usersList.add(user);
         }
         if (userAdapter != null) {
             userAdapter.notifyDataSetChanged();
@@ -129,9 +126,9 @@ public class ChatFragment extends Fragment {
     private void loadMessages() {
         UserViewModel userViewModel = new ViewModelProvider(requireActivity()).get(UserViewModel.class);
         String email = userViewModel.getUserEmail();
-        String senderUserId = dbHandler.getProfInfo(email)[0];
+        String senderUserId = UserManager.getProfInfo(email)[0];
 
-        List<Map<String, String>> chatMessages = dbHandler.getChatMessages(senderUserId, receiverUserId);
+        List<Map<String, String>> chatMessages = ChatManager.getChatMessages(senderUserId, receiverUserId);
         chatMessagesList.addAll(chatMessages);
 
         formatTimestamps();
@@ -177,12 +174,12 @@ public class ChatFragment extends Fragment {
     private void sendMessage(String messageText) {
         UserViewModel userViewModel = new ViewModelProvider(requireActivity()).get(UserViewModel.class);
         String email = userViewModel.getUserEmail();
-        String senderUserId = dbHandler.getProfInfo(email)[0];
+        String senderUserId = UserManager.getProfInfo(email)[0];
 
         long timestamp = System.currentTimeMillis();
         String formattedDate = formatTimestamp(timestamp);
 
-        dbHandler.sendChatMessage(senderUserId, receiverUserId, messageText);
+        ChatManager.sendChatMessage(senderUserId, receiverUserId, messageText);
         Log.d("receiverId", receiverUserId);
 
         Map<String, String> newMessage = Map.of("messageText", messageText, "timestamp", formattedDate);

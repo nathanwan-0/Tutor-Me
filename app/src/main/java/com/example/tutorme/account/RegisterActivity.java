@@ -13,7 +13,8 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.tutorme.R;
-import com.example.tutorme.database.DBHandler;
+import com.example.tutorme.database.ManagerManager;
+import com.example.tutorme.database.UserManager;
 import com.example.tutorme.network.MailSender;
 
 import java.util.Calendar;
@@ -26,7 +27,6 @@ public class RegisterActivity extends AppCompatActivity {
 
     private EditText firstNameEdit, lastNameEdit, emailEdt, editTextRegisterBirth, passEdt, editTextRegisterConfirmPwd;
     private Button backButton;
-    private DBHandler dbHandler;
 
     /**
      * Initializes the activity, sets up the UI elements, and configures event listeners.
@@ -41,9 +41,9 @@ public class RegisterActivity extends AppCompatActivity {
         // Initialize UI elements
         initializeUIElements();
 
+        ManagerManager.initializeAll(this);
         // Set up event listeners
         backButton.setOnClickListener(view -> navigateToLogin());
-        dbHandler = new DBHandler(this);
 
         Toast.makeText(this, "You can Register now", Toast.LENGTH_LONG).show();
 
@@ -109,7 +109,7 @@ public class RegisterActivity extends AppCompatActivity {
         } else if (TextUtils.isEmpty(confirmPwd) || !password.equals(confirmPwd)) {
             showError(editTextRegisterConfirmPwd, "Passwords do not match");
             return false;
-        } else if (dbHandler.isEmailExists(email)) {
+        } else if (UserManager.isEmailExists(email)) {
             Toast.makeText(this, "Email already exists", Toast.LENGTH_SHORT).show();
             return false;
         }
@@ -193,7 +193,7 @@ public class RegisterActivity extends AppCompatActivity {
 
         builder.setPositiveButton("Verify", (dialog, which) -> {
             if (input.getText().toString().equals(verificationCode)) {
-                boolean isAdded = dbHandler.addNewUser(userEmail, userPass, userFName, userLName, 0);
+                boolean isAdded = UserManager.addNewUser(userEmail, userPass, userFName, userLName, 0);
                 if (isAdded) {
                     Toast.makeText(this, "Account created successfully!", Toast.LENGTH_SHORT).show();
                     navigateToLogin();
