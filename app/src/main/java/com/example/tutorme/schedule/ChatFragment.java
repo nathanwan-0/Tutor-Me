@@ -21,7 +21,8 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.tutorme.R;
 import com.example.tutorme.adapter.ChatAdapter;
 import com.example.tutorme.adapter.UserAdapter;
-import com.example.tutorme.database.DBHandler;
+import com.example.tutorme.database.ChatManager;
+import com.example.tutorme.database.UserManager;
 import com.example.tutorme.profile.UserViewModel;
 
 import java.text.SimpleDateFormat;
@@ -34,7 +35,6 @@ import java.util.TimeZone;
 
 public class ChatFragment extends Fragment {
 
-    private DBHandler dbHandler;
     private RecyclerView recyclerViewUsers, recyclerViewChat;
     private UserAdapter userAdapter;
     private ChatAdapter chatAdapter;
@@ -60,7 +60,6 @@ public class ChatFragment extends Fragment {
         sendMessageBtn = view.findViewById(R.id.sendMessageBtn);
 
         // Database handler
-        dbHandler = new DBHandler(requireContext());
         usersList = new ArrayList<>();
         chatMessagesList = new ArrayList<>();
 
@@ -92,14 +91,12 @@ public class ChatFragment extends Fragment {
 
     private void loadAllUsers() {
         // Fetch all users from the database
-        List<Integer> allUsers = dbHandler.getAllUsers();
+        List<Integer> allUsers = UserManager.getAllUsers();
 
         // For each user ID, add to usersList
         for (Integer userId : allUsers) {
-            Map<String, String> user = dbHandler.getUserById(userId); // Assume this method exists in DBHandler to fetch user details
-            if (user != null) {
-                usersList.add(user);
-            }
+            Map<String, String> user = UserManager.getUserById(userId); // Assume this method exists in DBHandler to fetch user details
+            usersList.add(user);
         }
 
         // Notify the adapter to update the UI after the list is populated
@@ -126,11 +123,11 @@ public class ChatFragment extends Fragment {
         // Get sender's user ID from ViewModel (current logged-in user)
         UserViewModel userViewModel = new ViewModelProvider(requireActivity()).get(UserViewModel.class);
         String Email = userViewModel.getUserEmail(); // Retrieve email from ViewModel
-        String[] userInfo = dbHandler.getProfInfo(Email);
+        String[] userInfo = UserManager.getProfInfo(Email);
         String senderUserId = userInfo[0];
 
         // Fetch chat messages for sender and receiver
-        List<Map<String, String>> chatMessages = dbHandler.getChatMessages(senderUserId, receiverUserId);
+        List<Map<String, String>> chatMessages = ChatManager.getChatMessages(senderUserId, receiverUserId);
 
         // Add back messages
         chatMessagesList.addAll(chatMessages);
@@ -181,7 +178,7 @@ public class ChatFragment extends Fragment {
         // Get sender's user ID from ViewModel (current logged-in user)
         UserViewModel userViewModel = new ViewModelProvider(requireActivity()).get(UserViewModel.class);
         String Email = userViewModel.getUserEmail(); // Retrieve email from ViewModel
-        String[] userInfo = dbHandler.getProfInfo(Email);
+        String[] userInfo = UserManager.getProfInfo(Email);
         String senderUserId = userInfo[0];
 
         // Get current time in milliseconds
@@ -191,7 +188,7 @@ public class ChatFragment extends Fragment {
         String formattedDate = formatTimestamp(timestamp);
 
         // Send the message through the database handler
-        dbHandler.sendChatMessage(senderUserId, receiverUserId, messageText);
+        ChatManager.sendChatMessage(senderUserId, receiverUserId, messageText);
         Log.d("receiverId", receiverUserId);
 
         // Add the message to the UI immediately (without reloading all messages)

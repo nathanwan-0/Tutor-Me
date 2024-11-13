@@ -3,7 +3,6 @@ package com.example.tutorme.account;
 import android.animation.ObjectAnimator;
 import android.content.Intent;
 import android.os.Bundle;
-import android.provider.ContactsContract;
 import android.text.TextUtils;
 import android.widget.Button;
 import android.widget.EditText;
@@ -18,7 +17,9 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.example.tutorme.R;
 import com.example.tutorme.appactivities.MainPage;
-import com.example.tutorme.database.DBHandler;
+import com.example.tutorme.database.ManagerManager;
+import com.example.tutorme.database.UserManager;
+
 
 /**
  * LoginActivity class handles the user login functionality.
@@ -27,7 +28,6 @@ import com.example.tutorme.database.DBHandler;
 public class LoginActivity extends AppCompatActivity {
 
     private EditText emailEnter, passEnter;
-    private DBHandler dbHandler;
     private ConstraintLayout loginLayout;
     public String Email;
 
@@ -43,7 +43,8 @@ public class LoginActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_login);
         loginLayout = findViewById(R.id.login);
-        
+        ManagerManager.initializeAll(this);
+
         // Initialize database handler and user interface elements.
         initializeUI();
 
@@ -61,7 +62,6 @@ public class LoginActivity extends AppCompatActivity {
      * Initializes the user interface components and the database handler.
      */
     private void initializeUI() {
-        dbHandler = new DBHandler(LoginActivity.this);
         emailEnter = findViewById(R.id.editText_login_username);
         passEnter = findViewById(R.id.editText_login_password);
     }
@@ -90,10 +90,10 @@ public class LoginActivity extends AppCompatActivity {
      * Updates the shared preferences to indicate that the first launch has passed.
      */
     private void checkFirstLaunchAndAddAdmin() {
-        boolean adminExists = dbHandler.checkUser("funkb22@mymacewan.ca", "123456");
+        boolean adminExists = UserManager.checkUser("funkb22@mymacewan.ca", "123456");
 
         if (!adminExists) {
-            dbHandler.addNewUser("funkb22@mymacewan.ca", "123456", "TestFName", "TestLName", 2);
+            UserManager.addNewUser("funkb22@mymacewan.ca", "123456", "TestFName", "TestLName", 2);
         }
     }
 
@@ -128,7 +128,7 @@ public class LoginActivity extends AppCompatActivity {
         } else if (TextUtils.isEmpty(userPass)) {
             showError(passEnter, "Please enter your password", "Password is required");
         } else {
-            if (dbHandler.checkUser(userEmail, userPass)) {
+            if (UserManager.checkUser(userEmail, userPass)) {
                 createToast("Login Successful");
                 clearInputs();
                 navigateToUserProfile(userEmail); // Pass email to next activity

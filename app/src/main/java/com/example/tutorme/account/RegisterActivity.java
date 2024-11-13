@@ -22,15 +22,16 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.example.tutorme.R;
-import com.example.tutorme.database.DBHandler;
+import com.example.tutorme.database.ManagerManager;
 import com.example.tutorme.network.MailSender;
+import com.example.tutorme.database.UserManager;
+
 
 
 public class RegisterActivity extends AppCompatActivity {
 
     private EditText firstNameEdit, lastNameEdit, emailEdt, editTextRegisterBirth, passEdt, editTextRegisterConfirmPwd;
     private Button backButton;
-    private DBHandler dbHandler;
 
 
 
@@ -64,7 +65,7 @@ public class RegisterActivity extends AppCompatActivity {
 
         // creating a new DbHandler class
         // and passing our context to it.
-        dbHandler = new DBHandler(RegisterActivity.this);
+        ManagerManager.initializeAll(this);
 
         addUserBtn.setOnClickListener(view -> {
             // below line is to get data from all edit text fields.
@@ -106,7 +107,7 @@ public class RegisterActivity extends AppCompatActivity {
                 // clearing entered pass
                 passEdt.clearComposingText();
                 editTextRegisterConfirmPwd.clearComposingText();
-            } else if (dbHandler.isEmailExists(userEmail)) {
+            } else if (UserManager.isEmailExists(userEmail)) {
                 Toast.makeText(RegisterActivity.this, "Email already exists", Toast.LENGTH_SHORT).show();
             } else {
 
@@ -177,7 +178,7 @@ public class RegisterActivity extends AppCompatActivity {
             if (userInputCode.equals(verificationCode)) {
                 // on below line we are calling a method to add new
                 // user to sqlite data and pass all our values to it.
-                boolean existing = dbHandler.addNewUser(userEmail, userPass, userFName, userLName, 0);
+                boolean existing = UserManager.addNewUser(userEmail, userPass, userFName, userLName, 0);
                 if (existing) {
                     // after adding the data we are displaying a toast message.
                     emailEdt.setText("");

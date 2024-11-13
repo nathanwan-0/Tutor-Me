@@ -16,7 +16,10 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.tutorme.R;
 import com.example.tutorme.adapter.AppointmentAdapter;
+import com.example.tutorme.database.AppointmentManager;
 import com.example.tutorme.database.DBHandler;
+import com.example.tutorme.database.ScheduleManager;
+import com.example.tutorme.database.UserManager;
 import com.example.tutorme.profile.UserViewModel;
 
 import java.util.ArrayList;
@@ -59,7 +62,7 @@ public class AppointmentFragment extends Fragment {
         String Email = userViewModel.getUserEmail(); // Retrieve email from ViewModel
         Log.d("AppointmentFragment", "User Email: " + Email); // Log for debugging
 
-        String[] userInfo = dbHandler.getProfInfo(Email);
+        String[] userInfo = UserManager.getProfInfo(Email);
         String cUserid = userInfo[0];
         String userRole = userInfo[3];
 
@@ -67,9 +70,9 @@ public class AppointmentFragment extends Fragment {
 
         // Determine role and fetch appointments accordingly
         if ("0".equals(userRole)) {
-            userAppointments = dbHandler.getAppointments(cUserid, "student");
+            userAppointments = AppointmentManager.getAppointments(cUserid, "student");
         } else {
-            userAppointments = dbHandler.getAppointments(cUserid, "tutor");
+            userAppointments = AppointmentManager.getAppointments(cUserid, "tutor");
         }
 
         // Check if the list of appointments is empty
@@ -78,7 +81,7 @@ public class AppointmentFragment extends Fragment {
         } else {
             // Iterate through appointments and populate appointmentList
             for (Map<String, Object> appointment : userAppointments) {
-                String[] sessionInfo = dbHandler.getSessionInfo(Long.parseLong((String) appointment.get("studentSession")), "studentSchedules");
+                String[] sessionInfo = ScheduleManager.getSessionInfo(Long.parseLong((String) appointment.get("studentSession")), "studentSchedules");
 
                 if (sessionInfo != null) {
                     Map<String, String> appointmentDetails = new HashMap<>();

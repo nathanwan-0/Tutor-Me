@@ -2,6 +2,7 @@ package com.example.tutorme.account;
 
 import static android.app.ProgressDialog.show;
 
+import android.app.Application;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
@@ -19,7 +20,11 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.example.tutorme.R;
 import com.example.tutorme.appactivities.MainPage;
+import com.example.tutorme.database.ApplicationManager;
+import com.example.tutorme.database.AppointmentManager;
 import com.example.tutorme.database.DBHandler;
+import com.example.tutorme.database.ManagerManager;
+import com.example.tutorme.database.UserManager;
 
 import java.util.Arrays;
 import java.util.List;
@@ -32,7 +37,6 @@ public class adminActivity extends AppCompatActivity {
     private Spinner tutorApplications, usersSpinner, roleSpinner;
     private Integer applicantId, changedUser, roleChosen;
     public String Email;
-    private DBHandler dbHandler;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -46,7 +50,7 @@ public class adminActivity extends AppCompatActivity {
         });
 
         viewApplicationsButton = findViewById(R.id.viewApplicationsButton);
-        dbHandler = new DBHandler(adminActivity.this); // Initialize dbHandler
+        ManagerManager.initializeAll(this);
 
         tutorApplications = findViewById(R.id.applicationsSpinner);
         closeApplications = findViewById(R.id.closeApplications);
@@ -86,7 +90,7 @@ public class adminActivity extends AppCompatActivity {
             tutorApplications.setVisibility(View.VISIBLE);
             viewApplicationsButton.setVisibility(View.GONE);
 
-            AtomicReference<List<Integer>> applicationsList = new AtomicReference<>(dbHandler.getApplications());
+            AtomicReference<List<Integer>> applicationsList = new AtomicReference<>(ApplicationManager.getApplications());
 
             ArrayAdapter<Integer> adapter = new ArrayAdapter<>(adminActivity.this, android.R.layout.simple_spinner_dropdown_item, applicationsList.get());
 
@@ -101,21 +105,21 @@ public class adminActivity extends AppCompatActivity {
                     applicantId = Integer.parseInt(tutorApplications.getSelectedItem().toString());
 
                     approveApplication.setOnClickListener(View ->{
-                        dbHandler.handleApplications(applicantId, true);
+                        ApplicationManager.handleApplications(applicantId, true);
 
-                        approveApplication.setVisibility(View.GONE);
-                        denyApplication.setVisibility(View.GONE);
-                        applicationsList.set(dbHandler.getApplications());
+                        approveApplication.setVisibility(android.view.View.GONE);
+                        denyApplication.setVisibility(android.view.View.GONE);
+                        applicationsList.set(ApplicationManager.getApplications());
 
                         Toast.makeText(adminActivity.this, "Application Approved", Toast.LENGTH_SHORT).show();
                     });
 
                     denyApplication.setOnClickListener(View ->{
-                        dbHandler.handleApplications(applicantId, false);
+                        ApplicationManager.handleApplications(applicantId, false);
 
-                        approveApplication.setVisibility(View.GONE);
-                        denyApplication.setVisibility(View.GONE);
-                        applicationsList.set(dbHandler.getApplications());
+                        approveApplication.setVisibility(android.view.View.GONE);
+                        denyApplication.setVisibility(android.view.View.GONE);
+                        applicationsList.set(ApplicationManager.getApplications());
 
                         Toast.makeText(adminActivity.this, "Application Denied", Toast.LENGTH_SHORT).show();
                     });
@@ -130,12 +134,12 @@ public class adminActivity extends AppCompatActivity {
         });
 
         closeApplications.setOnClickListener(View -> {
-            tutorApplications.setVisibility(View.GONE);
-            closeApplications.setVisibility(View.GONE);
-            tutorApplications.setVisibility(View.GONE);
-            approveApplication.setVisibility(View.GONE);
-            denyApplication.setVisibility(View.GONE);
-            viewApplicationsButton.setVisibility(View.VISIBLE);
+            tutorApplications.setVisibility(android.view.View.GONE);
+            closeApplications.setVisibility(android.view.View.GONE);
+            tutorApplications.setVisibility(android.view.View.GONE);
+            approveApplication.setVisibility(android.view.View.GONE);
+            denyApplication.setVisibility(android.view.View.GONE);
+            viewApplicationsButton.setVisibility(android.view.View.VISIBLE);
         });
     }
 
@@ -149,7 +153,7 @@ public class adminActivity extends AppCompatActivity {
             roleSpinner.setVisibility(View.VISIBLE);
             changeRole.setVisibility(View.GONE);
 
-            AtomicReference<List<Integer>> usersList = new AtomicReference<>(dbHandler.getAllUsers());
+            AtomicReference<List<Integer>> usersList = new AtomicReference<>(UserManager.getAllUsers());
 
             ArrayAdapter<Integer> adapter = new ArrayAdapter<>(adminActivity.this, android.R.layout.simple_spinner_dropdown_item, usersList.get());
 
@@ -178,29 +182,29 @@ public class adminActivity extends AppCompatActivity {
                     });
 
                     confirmChange.setOnClickListener(View ->{
-                        dbHandler.changePermissions(changedUser, roleChosen);
+                        UserManager.changePermissions(changedUser, roleChosen);
 
-                        deleteUser.setVisibility(View.GONE);
-                        confirmChange.setVisibility(View.GONE);
-                        usersSpinner.setVisibility(View.GONE);
-                        roleSpinner.setVisibility(View.GONE);
-                        closeUsers.setVisibility(View.GONE);
-                        changeRole.setVisibility(View.VISIBLE);
+                        deleteUser.setVisibility(android.view.View.GONE);
+                        confirmChange.setVisibility(android.view.View.GONE);
+                        usersSpinner.setVisibility(android.view.View.GONE);
+                        roleSpinner.setVisibility(android.view.View.GONE);
+                        closeUsers.setVisibility(android.view.View.GONE);
+                        changeRole.setVisibility(android.view.View.VISIBLE);
 
 
                         Toast.makeText(adminActivity.this, "Permissions Changed", Toast.LENGTH_SHORT).show();
                     });
 
                     deleteUser.setOnClickListener(View ->{
-                        dbHandler.deleteUser(changedUser);
-                        usersList.set(dbHandler.getAllUsers());
+                        UserManager.deleteUser(changedUser);
+                        usersList.set(UserManager.getAllUsers());
 
-                        deleteUser.setVisibility(View.GONE);
-                        confirmChange.setVisibility(View.GONE);
-                        usersSpinner.setVisibility(View.GONE);
-                        roleSpinner.setVisibility(View.GONE);
-                        closeUsers.setVisibility(View.GONE);
-                        changeRole.setVisibility(View.VISIBLE);
+                        deleteUser.setVisibility(android.view.View.GONE);
+                        confirmChange.setVisibility(android.view.View.GONE);
+                        usersSpinner.setVisibility(android.view.View.GONE);
+                        roleSpinner.setVisibility(android.view.View.GONE);
+                        closeUsers.setVisibility(android.view.View.GONE);
+                        changeRole.setVisibility(android.view.View.VISIBLE);
 
 
                         Toast.makeText(adminActivity.this, "Permissions Changed", Toast.LENGTH_SHORT).show();
@@ -216,12 +220,12 @@ public class adminActivity extends AppCompatActivity {
         });
 
         closeUsers.setOnClickListener(View -> {
-            closeUsers.setVisibility(View.GONE);
-            usersSpinner.setVisibility(View.GONE);
-            roleSpinner.setVisibility(View.GONE);
-            confirmChange.setVisibility(View.GONE);
-            deleteUser.setVisibility(View.GONE);
-            changeRole.setVisibility(View.VISIBLE);
+            closeUsers.setVisibility(android.view.View.GONE);
+            usersSpinner.setVisibility(android.view.View.GONE);
+            roleSpinner.setVisibility(android.view.View.GONE);
+            confirmChange.setVisibility(android.view.View.GONE);
+            deleteUser.setVisibility(android.view.View.GONE);
+            changeRole.setVisibility(android.view.View.VISIBLE);
         });
     }
 }

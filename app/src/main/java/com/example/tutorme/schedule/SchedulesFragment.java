@@ -22,7 +22,10 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.tutorme.R;
+import com.example.tutorme.database.AppointmentManager;
 import com.example.tutorme.database.DBHandler;
+import com.example.tutorme.database.ScheduleManager;
+import com.example.tutorme.database.UserManager;
 import com.example.tutorme.profile.UserViewModel;
 
 
@@ -57,7 +60,7 @@ public class SchedulesFragment extends Fragment {
         dbhandler = new DBHandler(getContext());
         UserViewModel userViewModel = new ViewModelProvider(requireActivity()).get(UserViewModel.class);
         Email = userViewModel.getUserEmail();
-        userId = dbhandler.getProfInfo(Email);
+        userId = UserManager.getProfInfo(Email);
 
         //date = calendar.get(java.util.Calendar.M)
         //sets up calendar and makes it so nothing before the current day can be selected
@@ -181,10 +184,10 @@ public class SchedulesFragment extends Fragment {
                }
 
                // add to appropriate schedule based on persona
-               sessionId = dbhandler.addScheduleSession(userId[0], date,startTime,endTime,usergrade, usersubject, persona+"Schedules");
+               sessionId = ScheduleManager.addScheduleSession(userId[0], date,startTime,endTime,usergrade, usersubject, persona+"Schedules");
                Toast.makeText(getContext(), "Added " + persona + " schedule", Toast.LENGTH_SHORT).show();
 
-               if(dbhandler.checkMatch(sessionId, persona)){
+               if(AppointmentManager.checkMatch(sessionId, persona)){
                    // tries to make a match for the newly made appointment
                    Toast.makeText(getContext(), "Appointment created!", Toast.LENGTH_SHORT).show();
                } else {

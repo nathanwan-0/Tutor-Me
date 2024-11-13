@@ -26,7 +26,8 @@ import androidx.lifecycle.ViewModelProvider;
 import com.example.tutorme.R;
 import com.example.tutorme.account.LoginActivity;
 import com.example.tutorme.account.adminActivity;
-import com.example.tutorme.database.DBHandler;
+import com.example.tutorme.database.ApplicationManager;
+import com.example.tutorme.database.UserManager;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -38,7 +39,6 @@ public class ProfileFragment extends Fragment {
     public static final int PICK_IMAGE = -1;
     private TextView textViewRole, textViewName, textViewEmail;
     public String Email;
-    private DBHandler dbHandler;
     private Button applyButton, logoutButton, adminButton;
     private ActivityResultLauncher<Intent> pickImageLauncher;
     private ImageView profileImageView;
@@ -72,7 +72,6 @@ public class ProfileFragment extends Fragment {
 
         applyButton = view.findViewById(R.id.applyButton);
 
-        dbHandler = new DBHandler(getContext());
         profileImageView = view.findViewById(R.id.imageView_profile_dp);
 
 
@@ -85,7 +84,7 @@ public class ProfileFragment extends Fragment {
     }
 
     private void loadProfPic() {
-        String profPic = dbHandler.getProfInfo(Email)[4];
+        String profPic = UserManager.getProfInfo(Email)[4];
 
         if (profPic != null){
             profileImageView.setImageURI(Uri.parse(profPic));
@@ -107,7 +106,7 @@ public class ProfileFragment extends Fragment {
                         try {
                             Uri newUri = copyToAppStorage(imageUri, requireContext());
                             String uriString = newUri.toString();
-                            dbHandler.setProfPic(Email, uriString);
+                            UserManager.setProfPic(Email, uriString);
 
                         } catch (IOException e) {
                             throw new RuntimeException(e);
@@ -151,7 +150,7 @@ public class ProfileFragment extends Fragment {
     }
 
     private void showUserProfile() {
-        String[] userInfo = dbHandler.getProfInfo(Email);
+        String[] userInfo = UserManager.getProfInfo(Email);
         int userid = Integer.parseInt(userInfo[0]);
         String name = userInfo[1] + " " + userInfo[2];
         String role = userInfo[3];
@@ -181,7 +180,7 @@ public class ProfileFragment extends Fragment {
             adminButton.setVisibility(View.GONE);
 
             applyButton.setOnClickListener(view ->{
-                dbHandler.addNewApplication(userid);
+                ApplicationManager.addNewApplication(userid);
                 Toast.makeText(getContext(), "Applied Successfully", Toast.LENGTH_SHORT).show();
             });
         } else if (numRole == 2) {

@@ -12,6 +12,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.tutorme.R;
+import com.example.tutorme.database.AppointmentManager;
 import com.example.tutorme.database.DBHandler;
 
 import java.util.List;
@@ -58,7 +59,7 @@ public class AppointmentAdapter extends RecyclerView.Adapter<AppointmentAdapter.
             int appointmentId = Integer.parseInt(appointmentIdStr);
 
             // Delete appointment from the database
-            if (dbHandler.deleteAppointment(appointmentId)) {
+            if (AppointmentManager.deleteAppointment(appointmentId)) {
                 // Remove item from the list if deletion is successful
                 appointments.remove(position);
                 notifyItemRemoved(position);
