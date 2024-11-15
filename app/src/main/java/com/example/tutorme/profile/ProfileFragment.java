@@ -11,7 +11,6 @@ import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -24,9 +23,9 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.tutorme.R;
+import com.example.tutorme.account.ApplicationActivity;
 import com.example.tutorme.account.LoginActivity;
 import com.example.tutorme.account.adminActivity;
-import com.example.tutorme.database.ApplicationManager;
 import com.example.tutorme.database.UserManager;
 
 import java.io.File;
@@ -46,6 +45,7 @@ public class ProfileFragment extends Fragment {
     private Button applyButton, logoutButton, adminButton;
     private ActivityResultLauncher<Intent> pickImageLauncher;
     private ImageView profileImageView;
+    private int userId;
 
     @Nullable
     @Override
@@ -65,6 +65,7 @@ public class ProfileFragment extends Fragment {
         setupLogoutButton();
         setupAdminActivityButton();
         loadProfilePicture();
+        setupApplyButton();
 
         return view;
     }
@@ -165,12 +166,12 @@ public class ProfileFragment extends Fragment {
      */
     private void showUserProfile() {
         String[] userInfo = UserManager.getProfInfo(userEmail);
-        int userId = Integer.parseInt(userInfo[0]);
+        userId = Integer.parseInt(userInfo[0]);
         String name = userInfo[1] + " " + userInfo[2];
         String role = resolveUserRole(userInfo[3]);
         int roleCode = Integer.parseInt(userInfo[3]);
 
-        setupButtonsForRole(roleCode, userId);
+        setupButtonsForRole(roleCode);
 
         textViewRole.setText(role);
         textViewName.setText(name);
@@ -200,16 +201,11 @@ public class ProfileFragment extends Fragment {
      * Sets up visibility and actions of apply and admin buttons based on the user's role.
      *
      * @param roleCode The role code of the user.
-     * @param userId The user ID for the current user.
      */
-    private void setupButtonsForRole(int roleCode, int userId) {
+    private void setupButtonsForRole(int roleCode) {
         if (roleCode == 0) {
             applyButton.setVisibility(View.VISIBLE);
             adminButton.setVisibility(View.GONE);
-            applyButton.setOnClickListener(view -> {
-                ApplicationManager.addNewApplication(userId);
-                Toast.makeText(getContext(), "Applied Successfully", Toast.LENGTH_SHORT).show();
-            });
         } else if (roleCode == 2) {
             adminButton.setVisibility(View.VISIBLE);
             applyButton.setVisibility(View.GONE);
@@ -225,6 +221,18 @@ public class ProfileFragment extends Fragment {
     private void setupLogoutButton() {
         logoutButton.setOnClickListener(view -> {
             Intent intent = new Intent(getContext(), LoginActivity.class);
+            startActivity(intent);
+        });
+    }
+
+    /**
+     * Sets up the apply activity button to navigate the user to the ApplyActivity if they are a student.
+     */
+    private void setupApplyButton() {
+        applyButton.setOnClickListener(view -> {
+            Intent intent = new Intent(getContext(), ApplicationActivity.class);
+            intent.putExtra("userId", userId);
+            intent.putExtra("Email", userEmail);
             startActivity(intent);
         });
     }

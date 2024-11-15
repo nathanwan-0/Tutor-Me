@@ -7,6 +7,7 @@ import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.Spinner;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -35,6 +36,7 @@ public class adminActivity extends AppCompatActivity {
     private Button changeRole, closeUsers, confirmChange, deleteUser, backButton;
     private Spinner tutorApplications, usersSpinner, roleSpinner;
     private Integer applicantId, changedUser, roleChosen;
+    private TextView subjectsText, gradeLevelText;
     private String Email;
 
     /**
@@ -64,6 +66,9 @@ public class adminActivity extends AppCompatActivity {
         approveApplication = findViewById(R.id.approveApplicationButton);
         denyApplication = findViewById(R.id.denyApplicationButton);
         backButton = findViewById(R.id.backButton);
+
+        subjectsText = findViewById(R.id.subjectsText);
+        gradeLevelText = findViewById(R.id.gradeLevelText);
 
         changeRole = findViewById(R.id.changeRole);
         confirmChange = findViewById(R.id.confirmChange);
@@ -107,7 +112,9 @@ public class adminActivity extends AppCompatActivity {
             // Retrieve applications and set up the spinner adapter
             AtomicReference<List<Integer>> applicationsList = new AtomicReference<>(ApplicationManager.getApplications());
             ArrayAdapter<Integer> adapter = new ArrayAdapter<>(adminActivity.this, android.R.layout.simple_spinner_dropdown_item, applicationsList.get());
+            adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
             tutorApplications.setAdapter(adapter);
+            tutorApplications.setSelection(0);
 
             // Handle application selection
             tutorApplications.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
@@ -115,8 +122,13 @@ public class adminActivity extends AppCompatActivity {
                 public void onItemSelected(AdapterView<?> adapterView, View view, int i, long l) {
                     approveApplication.setVisibility(View.VISIBLE);
                     denyApplication.setVisibility(View.VISIBLE);
+                    subjectsText.setVisibility(View.VISIBLE);
+                    gradeLevelText.setVisibility(View.VISIBLE);
 
                     applicantId = Integer.parseInt(tutorApplications.getSelectedItem().toString());
+
+                    subjectsText.setText(ApplicationManager.getSubjects(applicantId));
+                    gradeLevelText.setText(ApplicationManager.getGradeLevel(applicantId));
 
                     // Approve application
                     approveApplication.setOnClickListener(View ->{
@@ -162,6 +174,8 @@ public class adminActivity extends AppCompatActivity {
         closeApplications.setVisibility(View.GONE);
         approveApplication.setVisibility(View.GONE);
         denyApplication.setVisibility(View.GONE);
+        subjectsText.setVisibility(View.GONE);
+        gradeLevelText.setVisibility(View.GONE);
         viewApplicationsButton.setVisibility(View.VISIBLE);
     }
 
@@ -255,5 +269,7 @@ public class adminActivity extends AppCompatActivity {
         roleSpinner.setVisibility(View.GONE);
         closeUsers.setVisibility(View.GONE);
         changeRole.setVisibility(View.VISIBLE);
+        subjectsText.setVisibility(View.GONE);
+        gradeLevelText.setVisibility(View.GONE);
     }
 }

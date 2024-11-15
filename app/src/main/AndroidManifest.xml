@@ -22,8 +22,11 @@
         tools:targetApi="31">
 
         <activity
-            android:name=".account.adminActivity"
-            android:exported="false" />
+            android:name=".account.adminActivity" />
+
+        <activity
+            android:name=".account.ApplicationActivity" />
+
         <activity android:name=".appactivities.MainPage" />
 
         <activity
