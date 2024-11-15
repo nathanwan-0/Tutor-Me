@@ -5,6 +5,7 @@ import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteConstraintException;
 import android.database.sqlite.SQLiteDatabase;
+import android.text.TextUtils;
 import android.util.Log;
 
 import java.util.ArrayList;
@@ -22,12 +23,18 @@ public class ApplicationManager {
     /***
      * Allows student accounts to apply to be tutor accounts
      * @param userId - the userId of the person applying
+     * @param subjectsChosen - the subjects the applicant would like to teach
+     * @param gradeLevel - the grade level the applicant would like to teach
      */
-    public static void addNewApplication(int userId) {
+    public static void addNewApplication(int userId, List<String> subjectsChosen, String gradeLevel) {
         SQLiteDatabase db = dbHandler.getWritableDb();
-        ContentValues values = new ContentValues();
+        String subjects = TextUtils.join(",", subjectsChosen);
 
+        ContentValues values = new ContentValues();
         values.put("userId", userId);
+        values.put("subjects", subjects);
+        values.put("gradeLevel", gradeLevel);
+
         try {
             db.insertOrThrow("tutorApplications", null, values);
         } catch (SQLiteConstraintException e) {
@@ -35,6 +42,48 @@ public class ApplicationManager {
         } finally {
             db.close();
         }
+    }
+
+    public static String getSubjects(int userId) {
+        SQLiteDatabase db = dbHandler.getReadableDb();
+        String subjects = "";
+        Cursor cursor = null;
+        try {
+            String query = "SELECT subjects FROM tutorApplications WHERE userId = ?";
+            cursor = db.rawQuery(query, new String[]{String.valueOf(userId)});
+
+            if (cursor.moveToFirst()) {
+                subjects = cursor.getString(0);
+            }
+        } finally {
+            if (cursor != null) {
+                cursor.close();
+            }
+            db.close();
+        }
+
+        return subjects;
+    }
+
+    public static String getGradeLevel(int userId) {
+        SQLiteDatabase db = dbHandler.getReadableDb();
+        String gradeLevel = "";
+        Cursor cursor = null;
+        try {
+            String query = "SELECT gradeLevel FROM tutorApplications WHERE userId = ?";
+            cursor = db.rawQuery(query, new String[]{String.valueOf(userId)});
+
+            if (cursor.moveToFirst()) {
+                gradeLevel = cursor.getString(0);
+            }
+        } finally {
+            if (cursor != null) {
+                cursor.close();
+            }
+            db.close();
+        }
+
+        return gradeLevel;
     }
 
     /***

@@ -12,7 +12,7 @@ public class DBHandler extends SQLiteOpenHelper {
     private static final String DB_NAME = "tutormedb";
 
     // database version - to be incremented on table changes
-    private static final int DB_VERSION = 10;
+    private static final int DB_VERSION = 11;
 
     // constructor for database handler
     public DBHandler(Context context) {
@@ -80,6 +80,8 @@ public class DBHandler extends SQLiteOpenHelper {
         // tutorApplications holds the applications from student accounts to move to tutor accounts
         query = "CREATE TABLE " + "tutorApplications" + " ("
                 + "userId" + " INTEGER PRIMARY KEY,"
+                + "gradeLevel" + " TEXT, "
+                + "subjects" + " TEXT, "
                 + "FOREIGN KEY(userid) REFERENCES users(userid));";
 
         db.execSQL(query);

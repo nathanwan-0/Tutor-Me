@@ -5,6 +5,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import com.example.tutorme.R;
+import com.example.tutorme.database.ManagerManager;
 import com.example.tutorme.profile.ProfileFragment;
 import com.example.tutorme.profile.UserViewModel;
 import com.example.tutorme.schedule.AppointmentFragment;
@@ -32,6 +33,9 @@ public class MainPage extends AppCompatActivity {
         if (savedInstanceState == null) {
             setDefaultFragment();
         }
+
+        ManagerManager.initializeAll(this);
+
     }
 
     /**
