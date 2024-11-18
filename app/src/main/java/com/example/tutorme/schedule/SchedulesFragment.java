@@ -24,7 +24,7 @@ import com.example.tutorme.R;
 import com.example.tutorme.database.AppointmentManager;
 import com.example.tutorme.database.ScheduleManager;
 import com.example.tutorme.database.UserManager;
-import com.example.tutorme.profile.UserViewModel;
+import com.example.tutorme.profile.ProfileViewModel;
 
 import java.util.Objects;
 
@@ -97,8 +97,8 @@ public class SchedulesFragment extends Fragment {
      * Retrieves user information.
      */
     private void setupUserInfo() {
-        UserViewModel userViewModel = new ViewModelProvider(requireActivity()).get(UserViewModel.class);
-        String email = userViewModel.getUserEmail();
+        ProfileViewModel profileViewModel = new ViewModelProvider(requireActivity()).get(ProfileViewModel.class);
+        String email = profileViewModel.getUserEmail();
         userId = UserManager.getProfInfo(email);
 
         // Hide radio group if user is a student

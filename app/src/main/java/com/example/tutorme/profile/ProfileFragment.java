@@ -75,11 +75,9 @@ public class ProfileFragment extends Fragment {
      */
     private void initializeUserEmail() {
         if (userEmail == null) {
-            UserViewModel userViewModel = new ViewModelProvider(requireActivity()).get(UserViewModel.class);
-            Log.d("ProfileFragment", "Initializing User Email");
-            userEmail = userViewModel.getUserEmail();
+            ProfileViewModel profileViewModel = new ViewModelProvider(requireActivity()).get(ProfileViewModel.class);
+            userEmail = profileViewModel.getUserEmail();
         }
-        Log.d("ProfileFragment", "User Email: " + userEmail);
     }
 
     /**

@@ -5,7 +5,7 @@ import androidx.lifecycle.ViewModel;
 /**
  * ViewModel to store and manage the user's email address across activity or fragment lifecycle changes.
  */
-public class UserViewModel extends ViewModel {
+public class ProfileViewModel extends ViewModel {
 
     // Field to hold the user's email address
     private String userEmail;
