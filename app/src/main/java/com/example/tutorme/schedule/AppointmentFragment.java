@@ -18,7 +18,7 @@ import com.example.tutorme.adapter.AppointmentAdapter;
 import com.example.tutorme.database.AppointmentManager;
 import com.example.tutorme.database.ScheduleManager;
 import com.example.tutorme.database.UserManager;
-import com.example.tutorme.profile.UserViewModel;
+import com.example.tutorme.profile.ProfileViewModel;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -71,8 +71,8 @@ public class AppointmentFragment extends Fragment {
      * Loads appointments for the user based on their role and populates the appointment list.
      */
     private void loadAppointments() {
-        UserViewModel userViewModel = new ViewModelProvider(requireActivity()).get(UserViewModel.class);
-        String email = userViewModel.getUserEmail();
+        ProfileViewModel profileViewModel = new ViewModelProvider(requireActivity()).get(ProfileViewModel.class);
+        String email = profileViewModel.getUserEmail();
 
         String[] userInfo = UserManager.getProfInfo(email);
         String userId = userInfo[0];
