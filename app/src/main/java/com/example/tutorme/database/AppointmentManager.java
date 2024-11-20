@@ -3,7 +3,6 @@ package com.example.tutorme.database;
 import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
-import android.text.TextUtils;
 import android.util.Log;
 
 import java.util.ArrayList;
@@ -31,22 +30,19 @@ public class AppointmentManager {
         List<Map<String, Object>> appointments = new ArrayList<>();
         SQLiteDatabase db = dbHandler.getReadableDb();
 
-        List<String> sessionIds = ScheduleManager.getUserSessions(userId, persona);
-        String sessionIdsStr = TextUtils.join(",", sessionIds);
-
-        sessionIdsStr = "'" + sessionIdsStr.replace(",", "','") + "'";
-
         String query = "SELECT appointmentId, studentSession, tutorSession FROM appointments " +
-                "WHERE "+persona+"Session IN (" + sessionIdsStr + ")";
+                "WHERE "+persona+"Id = ?";
 
-        Cursor cursor = db.rawQuery(query, null);
+        Cursor cursor = db.rawQuery(query, new String[]{userId});
 
         if (cursor != null) {
             while (cursor.moveToNext()) {
                 Map<String, Object> appointment = new HashMap<>();
                 appointment.put("appointmentId", cursor.getString(0));
-                appointment.put("studentSession", cursor.getString(1));
-                appointment.put("tutorSession", cursor.getString(2));
+                appointment.put("studentId", cursor.getString(1));
+                appointment.put("tutorId", cursor.getString(2));
+                appointment.put("studentSession", cursor.getString(3));
+                appointment.put("tutorSession", cursor.getString(4));
 
                 appointments.add(appointment);
             }
@@ -56,6 +52,30 @@ public class AppointmentManager {
         db.close();
 
         return appointments;
+    }
+
+    public static String[] getAppointment(int appointmentId) {
+        String[] appointment = new String[5];
+        SQLiteDatabase db = dbHandler.getReadableDb();
+
+        String query = "SELECT appointmentId, studentId, tutorId, studentSession, tutorSession FROM "
+                + "appointments WHERE appointmentId = ?";
+
+        Cursor cursor = db.rawQuery(query, new String[]{String.valueOf(appointmentId)});
+
+        if (cursor != null && cursor.moveToFirst()) {
+            appointment[0] = (cursor.getString(0)); // appointmentId
+            appointment[1] = (cursor.getString(1)); // studentId
+            appointment[2] = (cursor.getString(2)); // tutorId
+            appointment[3] = (cursor.getString(3)); // studentSession number
+            appointment[4] = (cursor.getString(4)); // tutorSession number
+
+            cursor.close();
+        }
+
+        db.close();
+
+        return appointment;
     }
 
     /***
@@ -73,6 +93,17 @@ public class AppointmentManager {
         }
     }
 
+    public static int getTutor(int appointmentId) {
+        SQLiteDatabase db = dbHandler.getReadableDb();
+        int tutorId;
+        String tutorQuery = "SELECT tutorID FROM appointments WHERE appointmentId = ?";
+        Cursor cursor = db.rawQuery(tutorQuery, new String[]{String.valueOf(appointmentId)});
+        cursor.moveToFirst();
+        tutorId = cursor.getInt(0);
+        cursor.close();
+
+        return tutorId;
+    }
 
     public static boolean checkMatch(long sessionId, String persona) {
         // this will get all the information about the desired session with the provided sessionId
