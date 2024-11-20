@@ -7,7 +7,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.example.tutorme.R;
 import com.example.tutorme.database.ManagerManager;
 import com.example.tutorme.profile.ProfileFragment;
-import com.example.tutorme.profile.UserViewModel;
+import com.example.tutorme.profile.ProfileViewModel;
 import com.example.tutorme.schedule.AppointmentFragment;
 import com.example.tutorme.profile.ChatFragment;
 import com.example.tutorme.schedule.SchedulesFragment;
@@ -39,15 +39,15 @@ public class MainPage extends AppCompatActivity {
     }
 
     /**
-     * Initializes the UserViewModel and sets the user email if not already set.
+     * Initializes the ProfileViewModel and sets the user email if not already set.
      */
     private void initializeViewModel() {
-        UserViewModel userViewModel = new ViewModelProvider(this).get(UserViewModel.class);
+        ProfileViewModel profileViewModel = new ViewModelProvider(this).get(ProfileViewModel.class);
         String userEmail = getIntent().getStringExtra("userEmail");
         if (Email == null) {
             Email = userEmail;
         }
-        userViewModel.setUserEmail(userEmail);
+        profileViewModel.setUserEmail(userEmail);
     }
 
     /**

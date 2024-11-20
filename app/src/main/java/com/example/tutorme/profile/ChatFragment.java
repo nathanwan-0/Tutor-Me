@@ -124,8 +124,8 @@ public class ChatFragment extends Fragment {
      */
     @SuppressLint("NotifyDataSetChanged")
     private void loadMessages() {
-        UserViewModel userViewModel = new ViewModelProvider(requireActivity()).get(UserViewModel.class);
-        String email = userViewModel.getUserEmail();
+        ProfileViewModel profileViewModel = new ViewModelProvider(requireActivity()).get(ProfileViewModel.class);
+        String email = profileViewModel.getUserEmail();
         String senderUserId = UserManager.getProfInfo(email)[0];
 
         List<Map<String, String>> chatMessages = ChatManager.getChatMessages(senderUserId, receiverUserId);
@@ -172,8 +172,8 @@ public class ChatFragment extends Fragment {
      * @param messageText The content of the message to be sent.
      */
     private void sendMessage(String messageText) {
-        UserViewModel userViewModel = new ViewModelProvider(requireActivity()).get(UserViewModel.class);
-        String email = userViewModel.getUserEmail();
+        ProfileViewModel profileViewModel = new ViewModelProvider(requireActivity()).get(ProfileViewModel.class);
+        String email = profileViewModel.getUserEmail();
         String senderUserId = UserManager.getProfInfo(email)[0];
 
         long timestamp = System.currentTimeMillis();

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Outer Glow Background -->
+    <item>
+        <shape>
+            <gradient
+                android:type="radial"
+                android:gradientRadius="100dp"
+                android:centerColor="#E0E0E0"
+                android:endColor="#00000000" />
+            <corners android:radius="50dp" />
+        </shape>
+    </item>
+
+    <!-- Inner Circle Background -->
+    <item>
+        <shape>
+            <solid android:color="#FFFFFF" /> <!-- White circle -->
+            <corners android:radius="50dp" />
+        </shape>
+    </item>
+
+    <!-- Stroke (Optional Border) -->
+    <item>
+        <shape>
+            <solid android:color="@android:color/transparent" />
+            <stroke
+                android:width="2dp"
+                android:color="#CCCCCC" /> <!-- Light grey border -->
+            <corners android:radius="50dp" />
+        </shape>
+    </item>
+
+</layer-list>
