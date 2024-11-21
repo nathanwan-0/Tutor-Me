@@ -56,23 +56,50 @@ public class ScheduleManager {
         db.execSQL(updateQuery, new Object[]{sessionId});
     }
 
-    /***
-     * Adds a created appointment to the appointments table after a match is found
-     * @param studentSession - the student session added to table
-     * @param tutorSession - the tutor session added to table
-     */
-    public static void addAppointment(int studentSession, int tutorSession) {
-        SQLiteDatabase db = dbHandler.getWritableDb();
-        ContentValues values = new ContentValues();
 
-        values.put("studentSession", studentSession);
-        values.put("tutorSession", tutorSession);
+    public static void splitSession(int sessionId, String startTime, String endTime) {
+        String[] sessionInfo = getSessionInfo(sessionId, "tutorSchedules");
 
-        try {
-            db.insertOrThrow("appointments", null, values);
-        } finally {
-            db.close();
+        // Case where startTime of appointment same as tutor start time
+        if (Objects.equals(sessionInfo[2], startTime)) {
+            // new endTime for original session is appointment endTime
+            updateSession(sessionId, "tutorSchedules", "endTime", endTime);
+
+            // Create new schedule session that starts when appointment ends
+            addScheduleSession(sessionInfo[0], sessionInfo[1], endTime, sessionInfo[3],
+                    sessionInfo[4], sessionInfo[5], "tutorSchedules");
         }
+
+        // Case where endTime of appointment is same as the tutor session
+        if (Objects.equals(sessionInfo[3], endTime)) {
+            // new startTime for original session is appointment startTime
+            updateSession(sessionId, "tutorSchedules", "startTime", startTime);
+
+            // Create new schedule session that ends when appointment starts
+            addScheduleSession(sessionInfo[0], sessionInfo[1], sessionInfo[2], startTime,
+                    sessionInfo[4], sessionInfo[5], "tutorSchedules");
+        }
+
+        // Case where appointment is in middle of tutor session
+        else {
+            // new startTime and endTime for original session is appointment start and end times
+            updateSession(sessionId, "tutorSchedules", "startTime", startTime);
+            updateSession(sessionId, "tutorSchedules", "endTime", endTime);
+
+            // Create new schedule session that ends when appointment starts
+            addScheduleSession(sessionInfo[0], sessionInfo[1], sessionInfo[2], startTime,
+                    sessionInfo[4], sessionInfo[5], "tutorSchedules");
+
+            // Create new schedule session that starts when appointment ends
+            addScheduleSession(sessionInfo[0], sessionInfo[1], endTime, sessionInfo[3],
+                    sessionInfo[4], sessionInfo[5], "tutorSchedules");
+        }
+    }
+
+    public static void updateSession(int sessionId, String scheduleName, String field, String newVal) {
+        SQLiteDatabase db = dbHandler.getReadableDb();
+        String updateQuery = "UPDATE "+scheduleName+" SET "+field+" = ? WHERE sessionid = ?";
+        db.execSQL(updateQuery, new Object[]{newVal, sessionId});
     }
 
     /***

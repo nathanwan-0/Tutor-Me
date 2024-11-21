@@ -1,5 +1,6 @@
 package com.example.tutorme.database;
 
+import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
@@ -30,8 +31,8 @@ public class AppointmentManager {
         List<Map<String, Object>> appointments = new ArrayList<>();
         SQLiteDatabase db = dbHandler.getReadableDb();
 
-        String query = "SELECT appointmentId, studentSession, tutorSession FROM appointments " +
-                "WHERE "+persona+"Id = ?";
+        String query = "SELECT appointmentId, studentId, tutorId, studentSession, tutorSession FROM " +
+                "appointments WHERE "+persona+"Id = ?";
 
         Cursor cursor = db.rawQuery(query, new String[]{userId});
 
@@ -43,7 +44,8 @@ public class AppointmentManager {
                 appointment.put("tutorId", cursor.getString(2));
                 appointment.put("studentSession", cursor.getString(3));
                 appointment.put("tutorSession", cursor.getString(4));
-
+                String appointmentId = cursor.getString(0);
+                Log.d("appointmentId", appointmentId);
                 appointments.add(appointment);
             }
             cursor.close();
@@ -106,22 +108,26 @@ public class AppointmentManager {
     }
 
     public static boolean checkMatch(long sessionId, String persona) {
-        // this will get all the information about the desired session with the provided sessionId
+        // gets information about the appointment from the provided sessionId
+        // getSessionInfo retrieves relevant session information
         String[] sessionInfo = ScheduleManager.getSessionInfo(sessionId, persona+"Schedules");
 
         SQLiteDatabase db = dbHandler.getReadableDb();
         Cursor cursor = null;
 
-        int userId = Integer.parseInt(sessionInfo[0]); // get userId
-        String date = sessionInfo[1]; // get date
+        // Reads info from the retrieved session information to variables - to compare with other sessions
+        // Allows us to find a matching session to make an appointment
+        int userId = Integer.parseInt(sessionInfo[0]); // get userId of the current user
+        String date = sessionInfo[1]; // get date for appointment
         String startTime = sessionInfo[2]; // get start time
         String endTime = sessionInfo[3]; // get end time
         String gradeLevel = sessionInfo[4]; // get grade level
         String subject = sessionInfo[5]; // get subject
-        String secondPersona;
+        String secondPersona; // the opposite persona to the user who made the session
         String query;
-        String timeCondition;
+        String timeCondition; // time condition to set logic for appointment matching
 
+        // identity of current user decides the time condition to search for in the matching
         if (Objects.equals(persona, "student")){
             secondPersona = "tutor";
             timeCondition = "startTime <= ? AND endTime >= ?";
@@ -133,35 +139,47 @@ public class AppointmentManager {
 
         try {
             // find a matching session from the opposite persona table
-            query = "SELECT sessionId, " + secondPersona+"Id FROM "+ secondPersona+"Schedules " +
+            query = "SELECT sessionId, " + secondPersona+"Id, startTime, endTime FROM "+ secondPersona+"Schedules " +
                     "WHERE date = ? AND " + timeCondition +" AND gradeLevel = ? AND subject = ? " +
-                    "AND isAvail = 1";
+                    "AND isAvail = 1 AND " +  secondPersona+"Id != ?";
 
-            cursor = db.rawQuery(query, new String[]{date, startTime, endTime, gradeLevel, subject});
+            cursor = db.rawQuery(query, new String[]{date, startTime, endTime, gradeLevel, subject, String.valueOf(userId)});
             Log.d("Query Executed", query);
 
-            if (cursor != null) {
+            if (cursor != null && cursor.moveToFirst()) {
+                // finds the first session matching the criteria
                 Log.d("Cursor Count", "Count: " + cursor.getCount());
 
-                while (cursor.moveToNext()) {
-                    // get userId and sessionId for the match
-                    int secondSessionId = cursor.getInt(0); // get the session id from the other table
-                    int oppId = cursor.getInt(1); // get the tutor id from the tutorSchedules table
+                // Searches through each entry found in the query until suitable found
+                // get userId and sessionId for the match
+                int secondSessionId = cursor.getInt(0); // get the session id from the other table
+                int oppId = cursor.getInt(1); // get the tutor id from the tutorSchedules table
 
-                    if (userId != oppId) { // make sure that the tutor is not scheduled with themself
-                        // session is now not available for future
-                        String updateQuery = "UPDATE tutorSchedules SET isAvail = 0 WHERE sessionid = ?";
-                        db.execSQL(updateQuery, new Object[]{secondSessionId});
 
-                        int sessionIdInt = (int) sessionId; // cast to int
+                int sessionIdInt = (int) sessionId; // cast to int
 
-                        ScheduleManager.setUnavailable(sessionIdInt, persona+"Schedules");
-                        ScheduleManager.setUnavailable(secondSessionId, secondPersona+"Schedules");
-                        ScheduleManager.addAppointment(sessionIdInt, secondSessionId);
+                // set the tutor and student sessions to unavailable
+                ScheduleManager.setUnavailable(sessionIdInt, persona+"Schedules");
+                ScheduleManager.setUnavailable(secondSessionId, secondPersona+"Schedules");
 
-                        return true;
-                    }
+                // add the created appointment & split the tutor session
+                if (Objects.equals(persona, "student")) {
+                    // if current user is a student, use the start & end time to split tutor session
+                    ScheduleManager.splitSession(secondSessionId, startTime, endTime);
+                    // then, add the newly created tutor session, along with the user session, to appointment
+                    addAppointment(userId, oppId, sessionIdInt, secondSessionId);
                 }
+                else {
+                    // if current user is a tutor, need to find the student start & end time to split
+                    startTime = cursor.getString(2); // get the student startTime
+                    endTime = cursor.getString(3); // get the student endTime
+                    // then, split the tutor session using the student start & end time
+                    ScheduleManager.splitSession(sessionIdInt, startTime, endTime);
+                    // then, add the newly created tutor session, along with the student session, to appointment
+                    addAppointment(oppId, userId, secondSessionId, sessionIdInt);
+                }
+
+                return true;
             }
 
         } catch (Exception e) {
@@ -175,6 +193,27 @@ public class AppointmentManager {
         }
 
         return false;  // No match found
+    }
+
+    /***
+     * Adds a created appointment to the appointments table after a match is found
+     * @param studentSession - the student session added to table
+     * @param tutorSession - the tutor session added to table
+     */
+    public static void addAppointment(int studentId, int tutorId, int studentSession, int tutorSession) {
+        SQLiteDatabase db = dbHandler.getWritableDb();
+        ContentValues values = new ContentValues();
+
+        values.put("studentId", studentId);
+        values.put("tutorId", tutorId);
+        values.put("studentSession", studentSession);
+        values.put("tutorSession", tutorSession);
+
+        try {
+            db.insertOrThrow("appointments", null, values);
+        } finally {
+            db.close();
+        }
     }
 
 }

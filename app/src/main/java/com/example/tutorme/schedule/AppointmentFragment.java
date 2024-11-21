@@ -2,9 +2,14 @@ package com.example.tutorme.schedule;
 
 import android.annotation.SuppressLint;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -32,6 +37,13 @@ import java.util.Objects;
 public class AppointmentFragment extends Fragment {
 
     private List<Map<String, String>> appointmentList;
+    private Button getOtherProfile;
+    private RadioGroup radioGroup;
+    private RadioButton radioTutor;
+    private String persona = "student";
+
+
+
 
     @SuppressLint("NotifyDataSetChanged")
     @Override
@@ -40,7 +52,10 @@ public class AppointmentFragment extends Fragment {
 
         initializeDatabaseHandler();
         setupRecyclerView(view);
+        radioGroup = view.findViewById(R.id.radioProfile);
+        radioTutor = view.findViewById(R.id.radioTutor);
         loadAppointments();
+        setupRadioGroupListener();
 
         return view;
     }
@@ -76,9 +91,13 @@ public class AppointmentFragment extends Fragment {
 
         String[] userInfo = UserManager.getProfInfo(email);
         String userId = userInfo[0];
-        String userRole = userInfo[3];
 
-        List<Map<String, Object>> userAppointments = getAppointmentsByRole(userId, userRole);
+        // Hide radio group if user is a student
+        if (Objects.equals(userInfo[3], "0")) {
+            radioGroup.setVisibility(View.GONE);
+        }
+
+        List<Map<String, Object>> userAppointments = getAppointmentsByPersona(userId);
         populateAppointmentList(userAppointments);
     }
 
@@ -86,11 +105,10 @@ public class AppointmentFragment extends Fragment {
      * Retrieves the appointments for the user based on their role.
      *
      * @param userId   the user ID of the current user.
-     * @param userRole the role of the user (student or tutor).
      * @return a list of user appointments.
      */
-    private List<Map<String, Object>> getAppointmentsByRole(String userId, String userRole) {
-        if ("0".equals(userRole)) {
+    private List<Map<String, Object>> getAppointmentsByPersona(String userId) {
+        if ("student".equals(persona)) {
             return AppointmentManager.getAppointments(userId, "student");
         } else {
             return AppointmentManager.getAppointments(userId, "tutor");
@@ -113,6 +131,21 @@ public class AppointmentFragment extends Fragment {
         }
     }
 
+    private void setupRadioGroupListener() {
+        radioGroup.setOnCheckedChangeListener((radioGroup, i) -> {
+            configurePersona();
+            loadAppointments();
+        });
+    }
+
+    /**
+     * Configures which persona appointments are showing
+     */
+    private void configurePersona() {
+        persona = radioTutor.isChecked() ? "tutor" : "student";
+        Toast.makeText(getContext(), "Showing " + persona + " appointments", Toast.LENGTH_SHORT).show();
+    }
+
     /**
      * Fetches detailed appointment information for a given appointment.
      *
@@ -122,6 +155,7 @@ public class AppointmentFragment extends Fragment {
     private Map<String, String> fetchAppointmentDetails(Map<String, Object> appointment) {
         String studentSessionId = (String) appointment.get("studentSession");
         assert studentSessionId != null;
+        Log.d("AppointmentId", studentSessionId);
         String[] sessionInfo = ScheduleManager.getSessionInfo(Long.parseLong(studentSessionId), "studentSchedules");
 
         Map<String, String> appointmentDetails = new HashMap<>();
@@ -131,6 +165,7 @@ public class AppointmentFragment extends Fragment {
         appointmentDetails.put("gradeLevel", sessionInfo[4]);
         appointmentDetails.put("subject", sessionInfo[5]);
         appointmentDetails.put("appointmentId", Objects.requireNonNull(appointment.get("appointmentId")).toString());
+        Log.d("start time", sessionInfo[2]);
         return appointmentDetails;
     }
 
