@@ -36,11 +36,12 @@ import java.util.Objects;
  */
 public class AppointmentFragment extends Fragment {
 
-    private List<Map<String, String>> appointmentList, studentAppointments, tutorAppointments;
+    private List<Map<String, String>> studentAppointments, tutorAppointments;
     private Button getOtherProfile;
     private RadioGroup radioGroup;
     private RadioButton radioTutor;
     private String persona = "student";
+    String email;
 
 
 
@@ -66,7 +67,6 @@ public class AppointmentFragment extends Fragment {
      * Initializes the database handler for fetching data.
      */
     private void initializeDatabaseHandler() {
-        appointmentList = new ArrayList<>();
         studentAppointments = new ArrayList<>();
         tutorAppointments = new ArrayList<>();
 
@@ -80,9 +80,9 @@ public class AppointmentFragment extends Fragment {
     @SuppressLint("NotifyDataSetChanged")
     private void setupRecyclerView(View view) {
         RecyclerView recyclerViewAppointments = view.findViewById(R.id.recyclerViewAppointments);
-        AppointmentAdapter adapter = new AppointmentAdapter(getContext(), studentAppointments);
+        AppointmentAdapter adapter = new AppointmentAdapter(getContext(), studentAppointments, email);
         if (Objects.equals(persona, "tutor")) {
-            adapter = new AppointmentAdapter(getContext(), tutorAppointments);
+            adapter = new AppointmentAdapter(getContext(), tutorAppointments, email);
         }
 
         adapter.notifyDataSetChanged();
@@ -96,7 +96,7 @@ public class AppointmentFragment extends Fragment {
      */
     private void loadAppointments() {
         ProfileViewModel profileViewModel = new ViewModelProvider(requireActivity()).get(ProfileViewModel.class);
-        String email = profileViewModel.getUserEmail();
+        email = profileViewModel.getUserEmail();
 
         String[] userInfo = UserManager.getProfInfo(email);
         String userId = userInfo[0];
@@ -136,9 +136,17 @@ public class AppointmentFragment extends Fragment {
             for (Map<String, Object> appointment : userAppointments) {
                 Map<String, String> appointmentDetails = fetchAppointmentDetails(appointment);
                 if (Objects.equals(persona, "student")){
+                    appointmentDetails.put("otherId", appointmentDetails.get("tutorId"));
+                    appointmentDetails.remove("studentId");
+                    appointmentDetails.remove("tutorId");
+
                     studentAppointments.add(appointmentDetails);
                 }
                 else{
+                    appointmentDetails.put("otherId", appointmentDetails.get("studentId"));
+                    appointmentDetails.remove("studentId");
+                    appointmentDetails.remove("tutorId");
+
                     tutorAppointments.add(appointmentDetails);
                 }
             }
@@ -181,7 +189,9 @@ public class AppointmentFragment extends Fragment {
         appointmentDetails.put("gradeLevel", sessionInfo[4]);
         appointmentDetails.put("subject", sessionInfo[5]);
         appointmentDetails.put("appointmentId", Objects.requireNonNull(appointment.get("appointmentId")).toString());
-        Log.d("start time", sessionInfo[2]);
+        appointmentDetails.put("studentId", Objects.requireNonNull(appointment.get("studentId")).toString());
+        appointmentDetails.put("tutorId", Objects.requireNonNull(appointment.get("tutorId")).toString());
+
         return appointmentDetails;
     }
 

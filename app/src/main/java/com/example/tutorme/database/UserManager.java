@@ -127,6 +127,32 @@ public class UserManager {
     }
 
     /***
+     * This method retrieves user information for display
+     * @param userId - userId used to search database
+     * @return userInfo - array containing user Profile information
+     */
+    public static String[] getProfInfoFromId(String userId) {
+        String[] userInfo = new String[5];
+        SQLiteDatabase db= dbHandler.getReadableDb();
+        String query = "SELECT * FROM users WHERE userId = ?";
+        Cursor cursor = db.rawQuery(query, new String[]{userId});
+
+        if (cursor.moveToFirst()) {
+            do {
+                userInfo[0] = cursor.getString(1); // get email
+                userInfo[1] = cursor.getString(3); // get first name
+                userInfo[2] = cursor.getString(4); // get last name
+                userInfo[3] = cursor.getString(5); // get role
+                userInfo[4] = cursor.getString(7); // get profile picture
+            } while (cursor.moveToNext());
+        }
+        cursor.close();
+        db.close();
+
+        return userInfo;
+    }
+
+    /***
      * Provides a list of all userIds
      * @return users - list of all userIds
      */

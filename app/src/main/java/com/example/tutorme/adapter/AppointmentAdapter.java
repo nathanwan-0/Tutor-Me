@@ -1,19 +1,31 @@
 package com.example.tutorme.adapter;
 
+import static androidx.core.content.ContextCompat.startActivity;
+
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.content.Intent;
+import android.net.Uri;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.ImageButton;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.tutorme.R;
+import com.example.tutorme.account.adminActivity;
+import com.example.tutorme.appactivities.MainPage;
 import com.example.tutorme.database.AppointmentManager;
+import com.example.tutorme.database.UserManager;
+import com.example.tutorme.profile.OtherProfile;
+import com.example.tutorme.schedule.AppointmentFragment;
 
 import java.util.List;
 import java.util.Map;
@@ -25,6 +37,7 @@ public class AppointmentAdapter extends RecyclerView.Adapter<AppointmentAdapter.
 
     private final Context context;
     private final List<Map<String, String>> appointments;
+    private final String email;
 
     /**
      * Constructor for initializing AppointmentAdapter.
@@ -32,9 +45,11 @@ public class AppointmentAdapter extends RecyclerView.Adapter<AppointmentAdapter.
      * @param context The context where the adapter is used.
      * @param appointments List of appointments, where each appointment is represented as a map with keys such as "date", "startTime", "endTime", etc.
      */
-    public AppointmentAdapter(Context context, List<Map<String, String>> appointments) {
+    public AppointmentAdapter(Context context, List<Map<String, String>> appointments, String email) {
         this.context = context;
         this.appointments = appointments;
+        this.email = email;
+
     }
 
     /**
@@ -49,6 +64,11 @@ public class AppointmentAdapter extends RecyclerView.Adapter<AppointmentAdapter.
     public AppointmentViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View view = LayoutInflater.from(context).inflate(R.layout.item_appointment, parent, false);
         return new AppointmentViewHolder(view);
+    }
+
+    private String loadProfilePicture(String otherId) {
+
+        return UserManager.getProfInfoFromId(otherId)[4];
     }
 
     /**
@@ -69,6 +89,12 @@ public class AppointmentAdapter extends RecyclerView.Adapter<AppointmentAdapter.
         holder.tvGradeLevel.setText("Grade Level: " + appointment.get("gradeLevel"));
         holder.tvSubject.setText("Subject: " + appointment.get("subject"));
 
+        String profilePicturePath = loadProfilePicture(appointment.get("otherId"));
+        // Set profile picture
+        if (profilePicturePath != null) {
+            holder.ivProfilePicture.setImageURI(Uri.parse(profilePicturePath));
+        }
+
         // Handle cancel button click to delete the appointment
         holder.btnCancel.setOnClickListener(v -> {
             String appointmentIdStr = appointment.get("appointmentId");
@@ -85,6 +111,14 @@ public class AppointmentAdapter extends RecyclerView.Adapter<AppointmentAdapter.
                 // Show error message if deletion fails
                 Toast.makeText(context, "Failed to delete appointment.", Toast.LENGTH_SHORT).show();
             }
+        });
+
+        holder.ivProfilePicture.setOnClickListener(v -> {
+            Intent intent = new Intent(context, OtherProfile.class);
+            intent.putExtra("otherId", appointment.get("otherId"));
+            intent.putExtra("userEmail", email);
+            startActivity(context, intent, null);
+
         });
     }
 
@@ -104,6 +138,7 @@ public class AppointmentAdapter extends RecyclerView.Adapter<AppointmentAdapter.
     public static class AppointmentViewHolder extends RecyclerView.ViewHolder {
         TextView tvDate, tvStartTime, tvEndTime, tvGradeLevel, tvSubject;
         Button btnCancel;
+        ImageButton ivProfilePicture;
 
         /**
          * Constructor for initializing AppointmentViewHolder with view references.
@@ -118,6 +153,7 @@ public class AppointmentAdapter extends RecyclerView.Adapter<AppointmentAdapter.
             tvGradeLevel = itemView.findViewById(R.id.tvGradeLevel);
             tvSubject = itemView.findViewById(R.id.tvSubject);
             btnCancel = itemView.findViewById(R.id.btnCancel);
+            ivProfilePicture = itemView.findViewById(R.id.ivProfilePicture);
         }
     }
 }
