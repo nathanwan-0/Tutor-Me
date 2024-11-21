@@ -25,6 +25,9 @@
             android:name=".account.adminActivity" />
 
         <activity
+            android:name=".profile.OtherProfile" />
+
+        <activity
             android:name=".account.ApplicationActivity" />
 
         <activity android:name=".appactivities.MainPage" />
