@@ -36,7 +36,7 @@ import java.util.Objects;
  */
 public class AppointmentFragment extends Fragment {
 
-    private List<Map<String, String>> appointmentList;
+    private List<Map<String, String>> appointmentList, studentAppointments, tutorAppointments;
     private Button getOtherProfile;
     private RadioGroup radioGroup;
     private RadioButton radioTutor;
@@ -51,11 +51,13 @@ public class AppointmentFragment extends Fragment {
         View view = inflater.inflate(R.layout.fragment_appointment, container, false);
 
         initializeDatabaseHandler();
-        setupRecyclerView(view);
+
         radioGroup = view.findViewById(R.id.radioProfile);
         radioTutor = view.findViewById(R.id.radioTutor);
         loadAppointments();
-        setupRadioGroupListener();
+        setupRecyclerView(view);
+        setupRadioGroupListener(view);
+
 
         return view;
     }
@@ -65,6 +67,9 @@ public class AppointmentFragment extends Fragment {
      */
     private void initializeDatabaseHandler() {
         appointmentList = new ArrayList<>();
+        studentAppointments = new ArrayList<>();
+        tutorAppointments = new ArrayList<>();
+
     }
 
     /**
@@ -75,7 +80,11 @@ public class AppointmentFragment extends Fragment {
     @SuppressLint("NotifyDataSetChanged")
     private void setupRecyclerView(View view) {
         RecyclerView recyclerViewAppointments = view.findViewById(R.id.recyclerViewAppointments);
-        AppointmentAdapter adapter = new AppointmentAdapter(getContext(), appointmentList);
+        AppointmentAdapter adapter = new AppointmentAdapter(getContext(), studentAppointments);
+        if (Objects.equals(persona, "tutor")) {
+            adapter = new AppointmentAdapter(getContext(), tutorAppointments);
+        }
+
         adapter.notifyDataSetChanged();
 
         recyclerViewAppointments.setLayoutManager(new LinearLayoutManager(getContext()));
@@ -97,8 +106,10 @@ public class AppointmentFragment extends Fragment {
             radioGroup.setVisibility(View.GONE);
         }
 
-        List<Map<String, Object>> userAppointments = getAppointmentsByPersona(userId);
-        populateAppointmentList(userAppointments);
+        List<Map<String, Object>> userAppointments = getAppointmentsByPersona(userId, "student");
+        populateAppointmentList(userAppointments, "student");
+        userAppointments = getAppointmentsByPersona(userId, "tutor");
+        populateAppointmentList(userAppointments, "tutor");
     }
 
     /**
@@ -107,7 +118,7 @@ public class AppointmentFragment extends Fragment {
      * @param userId   the user ID of the current user.
      * @return a list of user appointments.
      */
-    private List<Map<String, Object>> getAppointmentsByPersona(String userId) {
+    private List<Map<String, Object>> getAppointmentsByPersona(String userId, String persona) {
         if ("student".equals(persona)) {
             return AppointmentManager.getAppointments(userId, "student");
         } else {
@@ -120,21 +131,26 @@ public class AppointmentFragment extends Fragment {
      *
      * @param userAppointments a list of appointments retrieved based on the user’s role.
      */
-    private void populateAppointmentList(List<Map<String, Object>> userAppointments) {
+    private void populateAppointmentList(List<Map<String, Object>> userAppointments, String persona) {
         if (!userAppointments.isEmpty()) {
             for (Map<String, Object> appointment : userAppointments) {
                 Map<String, String> appointmentDetails = fetchAppointmentDetails(appointment);
-                appointmentList.add(appointmentDetails);
+                if (Objects.equals(persona, "student")){
+                    studentAppointments.add(appointmentDetails);
+                }
+                else{
+                    tutorAppointments.add(appointmentDetails);
+                }
             }
         } else {
             handleEmptyAppointments();
         }
     }
 
-    private void setupRadioGroupListener() {
+    private void setupRadioGroupListener(View view) {
         radioGroup.setOnCheckedChangeListener((radioGroup, i) -> {
             configurePersona();
-            loadAppointments();
+            setupRecyclerView(view);
         });
     }
 
