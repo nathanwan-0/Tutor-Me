@@ -199,6 +199,6 @@ public class AppointmentFragment extends Fragment {
      * Handles the case where no appointments are found, potentially by displaying a message.
      */
     private void handleEmptyAppointments() {
-        // Placeholder for handling empty appointments; add UI feedback as needed.
+        // Placeholder for he32wsdx4andling empty appointments; add UI feedback as needed.
     }
 }
