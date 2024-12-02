@@ -3,6 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    xmlns:tools="http://schemas.android.com/tools"
     app:cardCornerRadius="6dp">
 
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -11,11 +12,12 @@
         android:padding="4dp">
 
         <!-- User Profile Picture -->
-        <ImageView
+        <com.google.android.material.imageview.ShapeableImageView
             android:id="@+id/userProfileImage"
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:layout_marginEnd="16dp"
+            app:shapeAppearanceOverlay="@style/RoundedCorners"
             android:background="?attr/selectableItemBackground"
             android:contentDescription="@string/profile_picture"
             android:scaleType="centerCrop"
@@ -44,12 +46,13 @@
         <!-- Ban Button -->
         <ImageButton
             android:id="@+id/ban_button"
-            android:layout_width="28dp"
-            android:layout_height="28dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:layout_marginEnd="1dp"
             android:background="?attr/selectableItemBackground"
             android:contentDescription="@string/ban_user"
             android:scaleType="centerInside"
+            android:padding="11dp"
             android:src="@drawable/ic_notification"
             android:visibility="visible"
             app:layout_constraintBottom_toBottomOf="parent"
@@ -59,29 +62,17 @@
         <!-- Message Tutor Button -->
         <ImageButton
             android:id="@+id/ivMessageTutor"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:layout_marginEnd="1dp"
             android:background="?attr/selectableItemBackground"
             android:contentDescription="@string/message_user"
+            android:scaleType="centerInside"
             android:src="@drawable/ic_message"
-            android:scaleType="centerInside"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/edit_button"
-            app:layout_constraintTop_toTopOf="parent" />
-
-        <!-- Edit Button -->
-        <ImageButton
-            android:id="@+id/edit_button"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:background="?attr/selectableItemBackground"
-            android:contentDescription="@string/edit_user"
-            android:src="@drawable/ic_edit"
-            android:scaleType="centerInside"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
+
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

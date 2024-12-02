@@ -8,6 +8,7 @@
     android:background="#FFFFFF"
     tools:context=".account.adminActivity">
 
+
     <!-- Cover Photo -->
     <ImageView
         android:id="@+id/coverPhoto"
@@ -77,17 +78,13 @@
         android:id="@+id/backButton"
         android:layout_width="50dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginTop="11dp"
-        android:layout_marginEnd="345dp"
-        android:layout_marginBottom="672dp"
+
+        android:layout_margin="6dp"
+
         android:background="@drawable/baseline_arrow_back_24"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="1.0" />
+        tools:ignore="SpeakableTextPresentCheck" />
 
 
     <TextView
@@ -102,6 +99,18 @@
         app:layout_constraintStart_toStartOf="@+id/tvEmail"
         app:layout_constraintTop_toBottomOf="@id/tvEmail" />
 
+    <TextView
+        android:id="@+id/user_subjects"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="3dp"
+        android:text="@string/subjects"
+        android:textColor="#333333"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        app:layout_constraintStart_toStartOf="@+id/user_role_label"
+        app:layout_constraintTop_toBottomOf="@id/user_role_label" />
+
     <include
         android:id="@+id/admin_fragment_view"
         layout="@layout/fragment_admin"
@@ -111,7 +120,7 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/user_role_label" />
+        app:layout_constraintTop_toBottomOf="@id/user_subjects" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/applyTutor"
@@ -124,5 +133,17 @@
         app:layout_constraintTop_toBottomOf="@id/user_role_label"
         tools:visibility="visible" />
 
+
+    <Button
+        android:id="@+id/logoutButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_margin="6dp"
+        android:backgroundTint="@color/saddle_brown"
+        android:padding="-10dp"
+        android:visibility="visible"
+        android:text="Log Out"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

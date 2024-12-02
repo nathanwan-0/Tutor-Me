@@ -43,4 +43,5 @@
     <string name="profile_picture">the profile picture of the user</string>
     <string name="role">Role: Student</string>
     <string name="message_user">an icon to message the user\n</string>
+    <string name="subjects">"Subjects: N/A"</string>
 </resources>
