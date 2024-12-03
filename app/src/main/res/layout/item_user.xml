@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_marginBottom="6dp"
     app:cardCornerRadius="6dp">
 
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -12,19 +12,19 @@
         android:padding="4dp">
 
         <!-- User Profile Picture -->
-        <com.google.android.material.imageview.ShapeableImageView
+        <ImageButton
             android:id="@+id/userProfileImage"
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:layout_marginEnd="16dp"
-            app:shapeAppearanceOverlay="@style/RoundedCorners"
             android:background="?attr/selectableItemBackground"
             android:contentDescription="@string/profile_picture"
             android:scaleType="centerCrop"
             android:src="@drawable/baseline_face_24"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toTopOf="parent"
+            app:shapeAppearanceOverlay="@style/RoundedCorners" />
 
         <!-- User Name -->
         <TextView
@@ -39,20 +39,20 @@
             android:textSize="16sp"
             android:textStyle="bold"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/ban_button"
+            app:layout_constraintEnd_toStartOf="@id/tutor_notification_button"
             app:layout_constraintStart_toEndOf="@id/userProfileImage"
             app:layout_constraintTop_toTopOf="parent" />
 
         <!-- Ban Button -->
         <ImageButton
-            android:id="@+id/ban_button"
+            android:id="@+id/tutor_notification_button"
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:layout_marginEnd="1dp"
             android:background="?attr/selectableItemBackground"
             android:contentDescription="@string/ban_user"
-            android:scaleType="centerInside"
             android:padding="11dp"
+            android:scaleType="centerInside"
             android:src="@drawable/ic_notification"
             android:visibility="visible"
             app:layout_constraintBottom_toBottomOf="parent"

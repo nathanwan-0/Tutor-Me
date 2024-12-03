@@ -81,8 +81,6 @@ public class MainPage extends AppCompatActivity {
         } else if (itemId == R.id.navigation_chat) {
             return new ChatFragment();
         } else if (itemId == R.id.navigation_admin) {
-            return new ChatFragment();
-        } else if (itemId == R.id.navigation_admin) {
             return new AdminFragment();
         }
         return null;
