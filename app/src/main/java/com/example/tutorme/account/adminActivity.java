@@ -19,6 +19,7 @@ import androidx.core.view.WindowInsetsCompat;
 import com.example.tutorme.R;
 import com.example.tutorme.appactivities.MainPage;
 import com.example.tutorme.database.ApplicationManager;
+import com.example.tutorme.database.AppointmentManager;
 import com.example.tutorme.database.ManagerManager;
 import com.example.tutorme.database.UserManager;
 
@@ -33,7 +34,7 @@ import java.util.concurrent.atomic.AtomicReference;
 public class adminActivity extends AppCompatActivity {
 
     private Button viewApplicationsButton, approveApplication, denyApplication, closeApplications;
-    private Button changeRole, closeUsers, confirmChange, deleteUser, backButton;
+    private Button changeRole, closeUsers, confirmChange, deleteUser, backButton, monthlyMatch;
     private Spinner tutorApplications, usersSpinner, roleSpinner;
     private Integer applicantId, changedUser, roleChosen;
     private TextView subjectsText, gradeLevelText;
@@ -66,6 +67,7 @@ public class adminActivity extends AppCompatActivity {
         approveApplication = findViewById(R.id.approveApplicationButton);
         denyApplication = findViewById(R.id.denyApplicationButton);
         backButton = findViewById(R.id.backButton);
+        monthlyMatch = findViewById(R.id.monthlyMatch);
 
         subjectsText = findViewById(R.id.subjectsText);
         gradeLevelText = findViewById(R.id.gradeLevelText);
@@ -81,6 +83,7 @@ public class adminActivity extends AppCompatActivity {
         Email = getIntent().getStringExtra("Email");
 
         // Set up handlers for various admin operations
+        monthlyMatchHandler();
         applicationsHandler();
         permissionsHandler();
         backToProfile();
@@ -94,6 +97,12 @@ public class adminActivity extends AppCompatActivity {
             Intent intent = new Intent(adminActivity.this, MainPage.class);
             intent.putExtra("userEmail", Email);
             startActivity(intent);
+        });
+    }
+
+    private void monthlyMatchHandler(){
+        monthlyMatch.setOnClickListener(view -> {
+            AppointmentManager.monthlyMatch();
         });
     }
 

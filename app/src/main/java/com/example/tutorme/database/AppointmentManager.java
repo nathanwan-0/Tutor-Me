@@ -7,6 +7,8 @@ import android.database.sqlite.SQLiteDatabase;
 import android.util.Log;
 
 import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -144,11 +146,9 @@ public class AppointmentManager {
                     "AND isAvail = 1 AND " +  secondPersona+"Id != ?";
 
             cursor = db.rawQuery(query, new String[]{date, startTime, endTime, gradeLevel, subject, String.valueOf(userId)});
-            Log.d("Query Executed", query);
 
             if (cursor != null && cursor.moveToFirst()) {
                 // finds the first session matching the criteria
-                Log.d("Cursor Count", "Count: " + cursor.getCount());
 
                 // Searches through each entry found in the query until suitable found
                 // get userId and sessionId for the match
@@ -194,6 +194,278 @@ public class AppointmentManager {
 
         return false;  // No match found
     }
+
+    /***
+     * Method to create a monthly match with all tutors and students who have submitted schedules
+     * before the 28th of the next months
+     */
+    public static void monthlyMatch() {
+        List<String> studentsList = nextMonthStudents(); // Get all the students with at least 1 session planned
+        nextMonthMatches(studentsList); // Match these students
+    }
+
+    /***
+     * Finds all students who have at least one session next month
+     * @return studentsList - list of students that have scheduled a session next month
+     */
+    public static List<String> nextMonthStudents() {
+
+        SQLiteDatabase db = dbHandler.getReadableDb();
+
+        List<String> days = getFirstAndLastDays();
+        String firstDay = days.get(0);
+        String lastDay = days.get(1);
+
+        Calendar calendar = Calendar.getInstance();
+        calendar.setTime(new Date());
+        String query;
+        calendar.add(Calendar.MONTH, 1);
+        int nextMonth = calendar.get(Calendar.MONTH);
+
+
+        if (nextMonth < Calendar.OCTOBER) {
+            query = "SELECT DISTINCT studentId " +
+                    "FROM studentSchedules " +
+                    "WHERE strftime('%Y-%m-%d', printf('%04d-%02d-%02d', " +
+                    "substr(date, 6, 4), substr(date, 4, 1), substr(date, 1, 2))) >= ? " +
+                    "AND strftime('%Y-%m-%d', printf('%04d-%02d-%02d', " +
+                    "substr(date, 6, 4), substr(date, 4, 1), substr(date, 1, 2))) <= ?";
+        } else {
+            query = "SELECT DISTINCT studentId " +
+                    "FROM studentSchedules " +
+                    "WHERE strftime('%Y-%m-%d', printf('%04d-%02d-%02d', " +
+                    "substr(date, 7, 4), substr(date, 4, 2), substr(date, 1, 2))) >= ? " +
+                    "AND strftime('%Y-%m-%d', printf('%04d-%02d-%02d', " +
+                    "substr(date, 7, 4), substr(date, 4, 2), substr(date, 1, 2))) <= ?";
+        }
+
+        Cursor cursor = db.rawQuery(query, new String[]{firstDay, lastDay});
+
+        // List of student stored here
+        List<String> studentsList = new ArrayList<>();
+
+        // Iterate through all students found and add them to the list
+        while (cursor.moveToNext()) {
+            int studentId = cursor.getInt(0);
+            studentsList.add(String.valueOf(studentId));
+        }
+
+        cursor.close();
+        return studentsList;
+    }
+
+    public static void nextMonthMatches(List<String> studentsList) {
+        int lowestTotal = Integer.MAX_VALUE;
+        int sessionMatches;
+        int totalMatches;
+        int studentAppointments;
+        boolean nextMatch = true;
+        String lastSession = null;
+        String lowestUserSession = null;
+        int matchesMade = 0;
+
+        // Repeats until no more matches can be made
+        while (nextMatch) {
+            nextMatch = false; // if no potential matches are found, we stop the loop - we are done
+            for (String studentId : studentsList) {
+                lowestUserSession = null;
+                List<String> sessionsList = nextMonthSessions(studentId);
+                if (sessionsList.isEmpty()){
+                    // ensures we only check students who have non-empty lists
+                    continue;
+                }
+
+                totalMatches = 0;
+
+                for (String session : sessionsList) {
+                    Log.d("Matches", "Session: " + session);
+
+                    sessionMatches = countSessionMatches(session);
+                    totalMatches += sessionMatches;
+                    if (sessionMatches != 0){
+                        lastSession = session;
+                    }
+                }
+
+                studentAppointments = countAppointments(studentId);
+
+                // Check if the current user has the lowest number of matches + appointments so far
+                if (totalMatches != 0 && (totalMatches + studentAppointments) < lowestTotal) {
+                    lowestTotal = totalMatches;
+                    lowestUserSession = lastSession;
+                    nextMatch = true; // totalMatches != 0, so there are more matches to be made
+                }
+            }
+
+            // After all students have been checked, make a match for the student with lowest matches
+            if (lowestUserSession != null){
+                Log.d("Matches", "Matching: " + lowestUserSession);
+
+                checkMatch(Long.parseLong(lowestUserSession), "student");
+                matchesMade += 1;
+            }
+        }
+        Log.d("Matches", "Matches made: " + matchesMade);
+    }
+
+
+    /***
+     * Counts the number of potential matches a student session has next month
+     * @param sessionId - the student we are finding the count for
+     * @return numMatches - the number of potential matches a given student has
+     */
+    public static int countSessionMatches(String sessionId) {
+        int numMatches = 0;
+
+        SQLiteDatabase db = dbHandler.getReadableDb();
+
+        String[] sessionInfo = ScheduleManager.getSessionInfo(Long.parseLong(sessionId), "studentSchedules");
+        String studentId = sessionInfo[0];
+        String date = sessionInfo[1];
+        String startTime = sessionInfo[2];
+        String endTime = sessionInfo[3];
+        String gradeLevel = sessionInfo[4];
+        String subject = sessionInfo[5];
+
+        String query = "SELECT count(sessionId) FROM  tutorSchedules WHERE date = ? AND " +
+                "startTime <= ? AND endTime >= ? AND gradeLevel = ? AND subject = ? " +
+                "AND isAvail = 1 AND tutorId != ?";
+        Cursor cursor = db.rawQuery(query, new String[]{date, startTime, endTime, gradeLevel, subject, studentId});
+
+        if (cursor.moveToFirst()) {
+            numMatches = cursor.getInt(0); // The count will be in the first column (index 0)
+            Log.d("Matches", "numMatches: " + numMatches);
+
+        }
+
+        cursor.close();
+        return numMatches;
+    }
+
+    /***
+     * Count how many appointments a student has next month
+     * @param studentId - the student we wish to count number of appointments for
+     * @return numAppointments - integer count of how many appointments the student has
+     */
+    public static int countAppointments(String studentId) {
+        SQLiteDatabase db = dbHandler.getReadableDb();
+        int numAppointments = 0;
+
+        // Get range for finding the appointments, i.e next month
+        List<String> days = getFirstAndLastDays();
+        String firstDay = days.get(0);
+        String lastDay = days.get(1);
+
+        Calendar calendar = Calendar.getInstance();
+        calendar.setTime(new Date());
+        String query;
+        calendar.add(Calendar.MONTH, 1);
+        int nextMonth = calendar.get(Calendar.MONTH);
+
+
+        query = "SELECT count(appointmentId) FROM appointments WHERE studentId = ?";
+
+//        if (nextMonth < Calendar.OCTOBER) {
+//            query = "SELECT count(appointmentId) FROM appointments " +
+//                    "WHERE studentId = ? AND strftime('%Y-%m-%d', printf('%04d-%02d-%02d', " +
+//                    "substr(date, 6, 4), substr(date, 4, 1), substr(date, 1, 2))) >= ? " +
+//                    "AND strftime('%Y-%m-%d', printf('%04d-%02d-%02d', " +
+//                    "substr(date, 6, 4), substr(date, 4, 1), substr(date, 1, 2))) <= ?";
+//        } else {
+//            query = "SELECT count(appointmentId) FROM appointments " +
+//                    "WHERE studentId = ? AND strftime('%Y-%m-%d', printf('%04d-%02d-%02d', " +
+//                    "substr(date, 7, 4), substr(date, 4, 2), substr(date, 1, 2))) >= ? " +
+//                    "AND strftime('%Y-%m-%d', printf('%04d-%02d-%02d', " +
+//                    "substr(date, 7, 4), substr(date, 4, 2), substr(date, 1, 2))) <= ?";
+//        }
+
+        Cursor cursor = db.rawQuery(query, new String[]{studentId});
+
+        if (cursor.moveToFirst()) {
+            numAppointments = cursor.getInt(0); // The count will be in the first column (index 0)
+        }
+
+        cursor.close();
+        return numAppointments;
+    }
+
+    /***
+     * Find the first and last days of next month
+     * @return days - a list with a string of the first day in index 0, string of last day index 1
+     */
+    public static List<String> getFirstAndLastDays() {
+        List<String> days = new ArrayList<>();
+
+        Calendar calendar = Calendar.getInstance();
+        calendar.add(Calendar.MONTH, 1);
+
+        // First day of next month
+        calendar.set(Calendar.DAY_OF_MONTH, 1);
+        String firstDay = String.format("%04d-%02d-%02d", calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH) + 1, calendar.get(Calendar.DAY_OF_MONTH));
+        days.add(firstDay); // first day held in index 0
+
+        // Last day of next month
+        calendar.add(Calendar.MONTH, 1);
+        calendar.set(Calendar.DAY_OF_MONTH, 1);
+        calendar.add(Calendar.DAY_OF_MONTH, -1);
+        String lastDay = String.format("%04d-%02d-%02d", calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH) + 1, calendar.get(Calendar.DAY_OF_MONTH));
+        days.add(lastDay); // last day held in index 1
+
+        return days;
+    }
+
+    /***
+     * Gets all the sessions for next month for a given student
+     * @param studentId - the student we wish to find sessions for
+     * @return sessionsList - a list of all sessions the student has signed up for next month
+     */
+    public static List<String> nextMonthSessions(String studentId) {
+
+        SQLiteDatabase db = dbHandler.getReadableDb();
+
+        // find the first and last days for next month
+        List<String> days = getFirstAndLastDays();
+        String firstDay = days.get(0);
+        String lastDay = days.get(1);
+
+        Calendar calendar = Calendar.getInstance();
+        calendar.setTime(new Date());
+        String query;
+        calendar.add(Calendar.MONTH, 1);
+        int nextMonth = calendar.get(Calendar.MONTH);
+
+
+        if (nextMonth < Calendar.OCTOBER) {
+            query = "SELECT sessionId " +
+                    "FROM studentSchedules " +
+                    "WHERE studentId = ? AND strftime('%Y-%m-%d', printf('%04d-%02d-%02d', " +
+                    "substr(date, 6, 4), substr(date, 4, 1), substr(date, 1, 2))) >= ? " +
+                    "AND strftime('%Y-%m-%d', printf('%04d-%02d-%02d', " +
+                    "substr(date, 6, 4), substr(date, 4, 1), substr(date, 1, 2))) <= ?";
+        } else{
+            query = "SELECT sessionId " +
+                    "FROM studentSchedules " +
+                    "WHERE studentId = ? AND strftime('%Y-%m-%d', printf('%04d-%02d-%02d', " +
+                    "substr(date, 7, 4), substr(date, 4, 2), substr(date, 1, 2))) >= ? " +
+                    "AND strftime('%Y-%m-%d', printf('%04d-%02d-%02d', " +
+                    "substr(date, 7, 4), substr(date, 4, 2), substr(date, 1, 2))) <= ?";
+        }
+
+        Cursor cursor = db.rawQuery(query, new String[]{studentId, firstDay, lastDay});
+
+        List<String> sessionsList = new ArrayList<>();
+
+        // Iterate through all students found and add them to the list
+        while (cursor.moveToNext()) {
+            int sessionId = cursor.getInt(0);
+            sessionsList.add(String.valueOf(sessionId));
+        }
+
+        cursor.close();
+
+        return sessionsList;
+    }
+
 
     /***
      * Adds a created appointment to the appointments table after a match is found
