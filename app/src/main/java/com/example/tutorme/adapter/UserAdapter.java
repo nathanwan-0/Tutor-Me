@@ -1,9 +1,11 @@
 package com.example.tutorme.adapter;
 
 import android.content.Context;
+import android.net.Uri;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -52,6 +54,15 @@ public class UserAdapter extends RecyclerView.Adapter<UserAdapter.UserViewHolder
         String fullName = user.get("firstName") + " " + user.get("lastName");
         holder.userNameTextView.setText(fullName);
 
+        // Load profile image
+        String profilePicturePath = user.get("profilePicturePath");  // Assuming the path is stored in the user's data
+        if (profilePicturePath != null && !profilePicturePath.isEmpty()) {
+            Uri profileImageUri = Uri.parse(profilePicturePath);
+            holder.userProfileImageView.setImageURI(profileImageUri);  // Set the profile picture in the ImageView
+        } else {
+            holder.userProfileImageView.setImageResource(R.drawable.baseline_face_24);  // Default image if no profile picture
+        }
+
         // Set the click listener for the item
         holder.itemView.setOnClickListener(v -> onUserClickListener.onUserClick(user.get("userId")));
     }
@@ -75,6 +86,7 @@ public class UserAdapter extends RecyclerView.Adapter<UserAdapter.UserViewHolder
     public static class UserViewHolder extends RecyclerView.ViewHolder {
 
         TextView userNameTextView;
+        ImageView userProfileImageView;
 
         /**
          * Constructor for UserViewHolder.
@@ -84,6 +96,7 @@ public class UserAdapter extends RecyclerView.Adapter<UserAdapter.UserViewHolder
         public UserViewHolder(View itemView) {
             super(itemView);
             userNameTextView = itemView.findViewById(R.id.userNameTextView);
+            userProfileImageView = itemView.findViewById(R.id.userProfileImage);
         }
     }
 }

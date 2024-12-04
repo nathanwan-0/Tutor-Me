@@ -174,7 +174,7 @@ public class UserManager {
     public static Map<String, String> getUserById(int userId) {
         Map<String, String> user = new HashMap<>();
         SQLiteDatabase db = dbHandler.getReadableDb();
-        String query = "SELECT userId, firstName, lastName, email FROM users WHERE userId = ?";
+        String query = "SELECT userId, firstName, lastName, email, profPic FROM users WHERE userId = ?";
         Cursor cursor = db.rawQuery(query, new String[]{String.valueOf(userId)});
 
         if (cursor != null && cursor.moveToFirst()) {
@@ -182,6 +182,7 @@ public class UserManager {
             user.put("firstName", cursor.getString(cursor.getColumnIndex("firstName")));
             user.put("lastName", cursor.getString(cursor.getColumnIndex("lastName")));
             user.put("email", cursor.getString(cursor.getColumnIndex("email")));
+            user.put("profilePicturePath", cursor.getString(cursor.getColumnIndex("profPic")));
             cursor.close();
         }
         db.close();
