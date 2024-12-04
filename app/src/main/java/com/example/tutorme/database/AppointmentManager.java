@@ -267,8 +267,8 @@ public class AppointmentManager {
         // Repeats until no more matches can be made
         while (nextMatch) {
             nextMatch = false; // if no potential matches are found, we stop the loop - we are done
+            lowestUserSession = null;
             for (String studentId : studentsList) {
-                lowestUserSession = null;
                 List<String> sessionsList = nextMonthSessions(studentId);
                 if (sessionsList.isEmpty()){
                     // ensures we only check students who have non-empty lists
@@ -282,8 +282,11 @@ public class AppointmentManager {
 
                     sessionMatches = countSessionMatches(session);
                     totalMatches += sessionMatches;
+                    Log.d("Matches", "Total matches: " + totalMatches);
                     if (sessionMatches != 0){
                         lastSession = session;
+                        Log.d("Matches", "Last Session: " + lastSession);
+
                     }
                 }
 
@@ -292,10 +295,14 @@ public class AppointmentManager {
                 // Check if the current user has the lowest number of matches + appointments so far
                 if (totalMatches != 0 && (totalMatches + studentAppointments) < lowestTotal) {
                     lowestTotal = totalMatches;
+                    Log.d("Matches", "Lowest total : " + lowestTotal);
                     lowestUserSession = lastSession;
+                    Log.d("Matches", "Lowest Session: " + lowestUserSession);
+
                     nextMatch = true; // totalMatches != 0, so there are more matches to be made
                 }
             }
+            Log.d("Matches", "Lowest Session: " + lowestUserSession);
 
             // After all students have been checked, make a match for the student with lowest matches
             if (lowestUserSession != null){
@@ -334,7 +341,6 @@ public class AppointmentManager {
 
         if (cursor.moveToFirst()) {
             numMatches = cursor.getInt(0); // The count will be in the first column (index 0)
-            Log.d("Matches", "numMatches: " + numMatches);
 
         }
 
