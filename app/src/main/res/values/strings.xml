@@ -38,4 +38,5 @@
     <string name="close_users">Close Users</string>
     <string name="confirm_role_change">Confirm Role Change</string>
     <string name="profile_name">Profile Name</string>
+    <string name="onBoardingHyperLink"><a href="https://mysmarthr.ca/wp-content/uploads/Onboarding-Training-Guide-for-Managers.pdf">OnBoarding Material</a></string>
 </resources>

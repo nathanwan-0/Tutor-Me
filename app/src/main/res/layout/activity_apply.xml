@@ -31,7 +31,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.566"
+        app:layout_constraintVertical_bias="0.85"
         tools:visibility="visible" />
 
     <TextView
@@ -58,32 +58,38 @@
         android:textStyle="bold"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.224"
+        app:layout_constraintHorizontal_bias="0.292"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.171" />
+        app:layout_constraintVertical_bias="0.169" />
 
     <CheckBox
         android:id="@+id/scienceCheckBox"
         android:layout_width="105dp"
         android:layout_height="43dp"
+        android:layout_marginStart="28dp"
+        android:layout_marginTop="268dp"
+        android:layout_marginEnd="278dp"
+        android:layout_marginBottom="420dp"
         android:text="Science"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.215"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/socialsCheckBox"
-        app:layout_constraintVertical_bias="0.5" />
+        app:layout_constraintTop_toTopOf="parent" />
 
     <CheckBox
         android:id="@+id/socialsCheckBox"
         android:layout_width="105dp"
         android:layout_height="43dp"
-        android:layout_marginBottom="4dp"
+        android:layout_marginStart="28dp"
+        android:layout_marginTop="226dp"
+        android:layout_marginEnd="278dp"
+        android:layout_marginBottom="462dp"
         android:text="Socials"
-        app:layout_constraintBottom_toTopOf="@+id/scienceCheckBox"
-        app:layout_constraintStart_toStartOf="@+id/scienceCheckBox"
-        app:layout_constraintTop_toBottomOf="@+id/englishCheckBox"
-        app:layout_constraintVertical_bias="0.5" />
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
     <TextView
         android:id="@+id/gradeTextView"
@@ -94,10 +100,10 @@
         android:textStyle="bold"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.83"
+        app:layout_constraintHorizontal_bias="0.946"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.168" />
+        app:layout_constraintVertical_bias="0.166" />
 
     <Spinner
         android:id="@+id/gradeLevelSpinner"
@@ -108,31 +114,134 @@
         android:popupBackground="@color/mediumPurple"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.784"
+        app:layout_constraintHorizontal_bias="0.909"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.238"
+        app:layout_constraintVertical_bias="0.231"
         tools:visibility="visible" />
 
     <CheckBox
         android:id="@+id/englishCheckBox"
         android:layout_width="105dp"
         android:layout_height="43dp"
-        android:layout_marginBottom="4dp"
+        android:layout_marginStart="28dp"
+        android:layout_marginTop="182dp"
+        android:layout_marginEnd="278dp"
+        android:layout_marginBottom="506dp"
         android:text="English"
-        app:layout_constraintBottom_toTopOf="@+id/socialsCheckBox"
-        app:layout_constraintStart_toStartOf="@+id/socialsCheckBox"
-        app:layout_constraintTop_toBottomOf="@+id/mathCheckBox"
-        app:layout_constraintVertical_bias="0.5" />
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
     <CheckBox
         android:id="@+id/mathCheckBox"
         android:layout_width="105dp"
         android:layout_height="43dp"
+        android:layout_marginStart="28dp"
+        android:layout_marginTop="139dp"
+        android:layout_marginEnd="278dp"
+        android:layout_marginBottom="549dp"
         android:text="Math"
-        app:layout_constraintBottom_toTopOf="@+id/englishCheckBox"
-        app:layout_constraintStart_toStartOf="@+id/englishCheckBox"
-        app:layout_constraintTop_toBottomOf="@+id/subjectsTextView"
-        app:layout_constraintVertical_bias="0.5" />
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <CheckBox
+        android:id="@+id/chemCheckBox"
+        android:layout_width="105dp"
+        android:layout_height="43dp"
+        android:layout_marginStart="133dp"
+        android:layout_marginTop="139dp"
+        android:layout_marginEnd="173dp"
+        android:layout_marginBottom="549dp"
+        android:text="Chemistry"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <CheckBox
+        android:id="@+id/artCheckBox"
+        android:layout_width="105dp"
+        android:layout_height="43dp"
+        android:layout_marginStart="133dp"
+        android:layout_marginTop="268dp"
+        android:layout_marginEnd="173dp"
+        android:layout_marginBottom="420dp"
+        android:text="Art"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <CheckBox
+        android:id="@+id/bioCheckBox"
+        android:layout_width="105dp"
+        android:layout_height="43dp"
+        android:layout_marginStart="133dp"
+        android:layout_marginTop="226dp"
+        android:layout_marginEnd="173dp"
+        android:layout_marginBottom="462dp"
+        android:text="Biology"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <CheckBox
+        android:id="@+id/physicsCheckBox"
+        android:layout_width="105dp"
+        android:layout_height="43dp"
+        android:layout_marginStart="133dp"
+        android:layout_marginTop="182dp"
+        android:layout_marginEnd="173dp"
+        android:layout_marginBottom="506dp"
+        android:text="Physics"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <CheckBox
+        android:id="@+id/onBoardingCheckBox"
+        android:layout_width="296dp"
+        android:layout_height="58dp"
+        android:text="I have read the onboarding material and abide to follow by professional standards outlined by said material"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.495"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.698" />
+
+    <TextView
+        android:id="@+id/onBoardingHyperLink"
+        android:layout_width="286dp"
+        android:layout_height="52dp"
+        android:layout_marginTop="364dp"
+        android:text="@string/onBoardingHyperLink"
+        android:textAlignment="center"
+        android:textSize="22dp"
+        app:layout_constraintBottom_toTopOf="@+id/onBoardingCheckBox"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.496"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.259" />
+
+    <androidx.constraintlayout.widget.Group
+        android:id="@+id/group"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:constraint_referenced_ids="englishCheckBox,socialsCheckBox,chemCheckBox,artCheckBox,physicsCheckBox,mathCheckBox,scienceCheckBox,bioCheckBox" />
+
+    <androidx.constraintlayout.widget.Group
+        android:id="@+id/group2"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:constraint_referenced_ids="englishCheckBox,socialsCheckBox,chemCheckBox,artCheckBox,physicsCheckBox,mathCheckBox,scienceCheckBox,bioCheckBox" />
+
 
 </androidx.constraintlayout.widget.ConstraintLayout>
