@@ -1,6 +1,8 @@
 package com.example.tutorme.profile;
 
 import android.annotation.SuppressLint;
+import android.app.AlertDialog;
+import android.net.Uri;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.Log;
@@ -10,6 +12,7 @@ import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -115,7 +118,40 @@ public class ChatFragment extends Fragment {
         sendMessageBtn.setVisibility(View.VISIBLE);
         messageInputLayout.setVisibility(View.VISIBLE);
 
+        // Load and display the selected user's profile picture and name at the top
+        loadUserProfile(receiverUserId);
+
         loadMessages();
+    }
+
+    /**
+     * Loads and displays the profile picture and name of the selected user.
+     *
+     * @param receiverUserId The user ID of the selected receiver.
+     */
+    private void loadUserProfile(String receiverUserId) {
+        // Assuming you have a method to fetch user info from the database or UserManager
+        Map<String, String> userInfo = UserManager.getUserById(Integer.parseInt(receiverUserId));
+
+        // Get the user's first and last name
+        String fullName = userInfo.get("firstName") + " " + userInfo.get("lastName");
+
+        // Set the user's full name to the TextView
+        TextView userNameTextView = getView().findViewById(R.id.userName);
+        userNameTextView.setText(fullName);
+
+        // Load the profile picture (use URI or fallback to default image)
+        String profilePicturePath = userInfo.get("profilePicturePath");  // Assuming the path is stored in the user's data
+
+        ImageView profileImageView = getView().findViewById(R.id.profilePicture);
+        if (profilePicturePath != null && !profilePicturePath.isEmpty()) {
+            // If the profile picture path is available, set the image URI
+            Uri profileImageUri = Uri.parse(profilePicturePath);
+            profileImageView.setImageURI(profileImageUri);  // Set the profile picture in the ImageView
+        } else {
+            // If there's no profile picture path, use a default image
+            profileImageView.setImageResource(R.drawable.baseline_face_24);  // Default image if no profile picture
+        }
     }
 
     /**
@@ -134,7 +170,7 @@ public class ChatFragment extends Fragment {
         formatTimestamps();
 
         if (chatAdapter == null) {
-            chatAdapter = new ChatAdapter(getContext(), chatMessagesList);
+            chatAdapter = new ChatAdapter(getContext(), chatMessagesList, this);
             recyclerViewChat.setLayoutManager(new LinearLayoutManager(getContext()));
             recyclerViewChat.setAdapter(chatAdapter);
         } else {
@@ -155,7 +191,7 @@ public class ChatFragment extends Fragment {
                     Date date = inputFormat.parse(timestamp);
 
                     if (date != null) {
-                        SimpleDateFormat outputFormat = new SimpleDateFormat("MM/dd/yyyy HH:mm", Locale.getDefault());
+                        SimpleDateFormat outputFormat = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss", Locale.getDefault());
                         outputFormat.setTimeZone(TimeZone.getDefault());
                         message.put("timestamp", outputFormat.format(date));
                     }
@@ -182,7 +218,7 @@ public class ChatFragment extends Fragment {
         ChatManager.sendChatMessage(senderUserId, receiverUserId, messageText);
         Log.d("receiverId", receiverUserId);
 
-        Map<String, String> newMessage = Map.of("messageText", messageText, "timestamp", formattedDate);
+        Map<String, String> newMessage = Map.of("messageText", messageText, "timestamp", formattedDate, "senderUserId", senderUserId);
         chatMessagesList.add(newMessage);
         chatAdapter.notifyItemInserted(chatMessagesList.size() - 1);
         recyclerViewChat.scrollToPosition(chatMessagesList.size() - 1);
@@ -195,7 +231,7 @@ public class ChatFragment extends Fragment {
      * @return The formatted date string.
      */
     private String formatTimestamp(long timestamp) {
-        SimpleDateFormat sdf = new SimpleDateFormat("MM/dd/yyyy HH:mm", Locale.getDefault());
+        SimpleDateFormat sdf = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss", Locale.getDefault());
         Date date = new Date(timestamp);
         return sdf.format(date);
     }
@@ -212,5 +248,80 @@ public class ChatFragment extends Fragment {
         } else {
             Toast.makeText(getContext(), "Message cannot be empty", Toast.LENGTH_SHORT).show();
         }
+    }
+
+    /**
+     * Shows a dialog to allow editing or deleting the message.
+     *
+     * @param message The message to edit or delete.
+     * @param position The position of the message in the list.
+     */
+    public void showEditDeleteDialog(Map<String, String> message, int position) {
+        // Create an AlertDialog to choose edit or delete
+        new AlertDialog.Builder(getContext())
+                .setTitle("Edit or Delete Message")
+                .setItems(new CharSequence[]{"Edit", "Delete"}, (dialog, which) -> {
+                    if (which == 0) {
+                        // Edit action
+                        showEditMessageDialog(message, position);
+                    } else if (which == 1) {
+                        // Delete action
+                        deleteMessage(position);
+                    }
+                })
+                .show();
+    }
+
+    /**
+     * Shows a dialog to edit the message.
+     *
+     * @param message The message to edit.
+     * @param position The position of the message in the list.
+     */
+    private void showEditMessageDialog(Map<String, String> message, int position) {
+        EditText editText = new EditText(getContext());
+        editText.setText(message.get("messageText"));
+
+        new AlertDialog.Builder(getContext())
+                .setTitle("Edit Message")
+                .setView(editText)
+                .setPositiveButton("Save", (dialog, which) -> {
+                    String editedMessage = editText.getText().toString().trim();
+                    if (!editedMessage.isEmpty()) {
+                        updateMessageInDatabase(message, editedMessage, position);
+                    } else {
+                        Toast.makeText(getContext(), "Message cannot be empty", Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
+    }
+
+    /**
+     * Updates the message in the database and the chat view.
+     *
+     * @param message The original message to update.
+     * @param editedMessage The new message content.
+     * @param position The position of the message in the list.
+     */
+    private void updateMessageInDatabase(Map<String, String> message, String editedMessage, int position) {
+        // Update the message in the database
+        ChatManager.updateChatMessage(message.get("senderUserId"), receiverUserId, message.get("timestamp"), editedMessage);
+
+        // Update the message in the list and notify the adapter
+        chatMessagesList.get(position).put("messageText", editedMessage);
+        chatAdapter.notifyItemChanged(position);
+    }
+
+    /**
+     * Deletes the message from the database and the chat view.
+     *
+     * @param position The position of the message in the list.
+     */
+    private void deleteMessage(int position) {
+        Map<String, String> message = chatMessagesList.get(position);
+        ChatManager.deleteChatMessage(message.get("senderUserId"), receiverUserId, message.get("timestamp"));
+        chatMessagesList.remove(position);
+        chatAdapter.notifyItemRemoved(position);
     }
 }

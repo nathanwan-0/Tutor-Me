@@ -1,0 +1,4 @@
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/mediumPurple"/> <!-- Purple background for the current user's message -->
+    <corners android:radius="15dp"/>
+</shape>
