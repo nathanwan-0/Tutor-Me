@@ -44,8 +44,6 @@ public class AdminFragment extends Fragment implements AdapterView.OnItemSelecte
     private TextView nameText, emailText, roleText, subjectsText;
     private UserProfileAdapter userAdapter;
     private ImageView profileImageView;
-    private Spinner userRoleSpinner;
-    private TextView userRoleLabel;
     private Spinner spinnerUserRole;
 
     @Nullable
@@ -76,7 +74,6 @@ public class AdminFragment extends Fragment implements AdapterView.OnItemSelecte
         roleText = userDetailView.findViewById(R.id.user_role_label);
         subjectsText = userDetailView.findViewById(R.id.user_subjects);
         profileImageView = view.findViewById(R.id.profilePicture);
-        userRoleLabel = view.findViewById(R.id.user_role_label);
 
         tutor_application = userDetailView.findViewById(R.id.tutor_application);
         tutor_application.setVisibility(View.GONE);
@@ -102,7 +99,6 @@ public class AdminFragment extends Fragment implements AdapterView.OnItemSelecte
         recyclerView.setAdapter(userAdapter);
         loadAllUsers();
     }
-    private String userEmail;
 
     /**
      * Loads all users from the database and updates the user adapter.
@@ -114,7 +110,7 @@ public class AdminFragment extends Fragment implements AdapterView.OnItemSelecte
             Map<String, String> user = UserManager.getUserById(userId);
 
             ProfileViewModel profileViewModel = new ViewModelProvider(requireActivity()).get(ProfileViewModel.class);
-            userEmail = profileViewModel.getUserEmail();
+            String userEmail = profileViewModel.getUserEmail();
             if (user.get("email").equals(userEmail)) continue; // Skip the current user ==
 
             usersList.add(user);

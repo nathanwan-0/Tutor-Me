@@ -9,6 +9,7 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.example.tutorme.R;
 import com.example.tutorme.database.ManagerManager;
+import com.example.tutorme.database.UserManager;
 import com.example.tutorme.profile.AdminFragment;
 import com.example.tutorme.profile.ChatFragment;
 import com.example.tutorme.profile.ProfileFragment;
@@ -69,12 +70,21 @@ public class MainPage extends AppCompatActivity {
      */
     private void setupBottomNavigation() {
         BottomNavigationView bottomNavigationView = findViewById(R.id.bottom_navigation);
+
+        int roleCOde = Integer.parseInt(UserManager.getProfInfo(Email)[3]);
+
+        // Hide the admin navigation item if the user is not an admin
+        if (roleCOde == 0 || roleCOde == 1) {
+            bottomNavigationView.getMenu().removeItem(R.id.navigation_admin);
+        } else {
+            bottomNavigationView.getMenu().removeItem(R.id.navigation_chat);
+        }
+
         bottomNavigationView.setOnItemSelectedListener(item -> {
             Fragment selectedFragment = getFragmentForMenuItem(item.getItemId());
             return loadFragment(selectedFragment);
         });
     }
-
     /**
      * Returns the appropriate Fragment based on the selected menu item.
      *
