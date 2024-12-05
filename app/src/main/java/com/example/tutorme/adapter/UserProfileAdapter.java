@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.tutorme.R;
 import com.example.tutorme.database.ApplicationManager;
+import com.example.tutorme.profile.ChatFragment;
 
 import java.util.List;
 import java.util.Map;
@@ -48,13 +49,17 @@ public class UserProfileAdapter extends RecyclerView.Adapter<UserProfileAdapter.
         if (profileImageUrl != null) {
             holder.userProfileImage.setImageURI(Uri.parse(profileImageUrl));
         }
-        holder.ivMessageTutor.setOnClickListener(v -> onUserClickListener.onUserClick(user));
+        holder.ivMessageTutor.setOnClickListener(v -> {
+            ChatFragment chatFragment = new ChatFragment();
+
+        });
 
         List<Integer> allAplications = ApplicationManager.getApplications();
         if (allAplications.contains(Integer.parseInt(user.get("userId")))) {
             holder.tutor_notification_button.setVisibility(View.VISIBLE);
         }
         holder.tutor_notification_button.setOnClickListener(v -> onUserClickListener.onUserClick(user));
+        holder.userProfileImage.setOnClickListener(v -> onUserClickListener.onUserClick(user));
 
         holder.itemView.setOnClickListener(v -> onUserClickListener.onUserClick(user));
     }
