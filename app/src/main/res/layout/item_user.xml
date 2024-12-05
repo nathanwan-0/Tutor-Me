@@ -54,7 +54,7 @@
             android:padding="11dp"
             android:scaleType="centerInside"
             android:src="@drawable/ic_notification"
-            android:visibility="visible"
+            android:visibility="gone"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@id/ivMessageTutor"
             app:layout_constraintTop_toTopOf="parent" />

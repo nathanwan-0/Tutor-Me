@@ -25,7 +25,6 @@ import androidx.lifecycle.ViewModelProvider;
 import com.example.tutorme.R;
 import com.example.tutorme.account.ApplicationActivity;
 import com.example.tutorme.account.LoginActivity;
-import com.example.tutorme.account.adminActivity;
 import com.example.tutorme.database.UserManager;
 
 import java.io.File;
@@ -42,7 +41,7 @@ public class ProfileFragment extends Fragment {
     public static final int PICK_IMAGE = -1;
     private TextView textViewRole, textViewName, textViewEmail;
     private String userEmail;
-    private Button applyButton, logoutButton, adminButton;
+    private Button applyButton, logoutButton;
     private ActivityResultLauncher<Intent> pickImageLauncher;
     private ImageView profileImageView;
     private int userId;
@@ -50,7 +49,7 @@ public class ProfileFragment extends Fragment {
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.fragment_user_profile, container, false);
+        View view = inflater.inflate(R.layout.fragment_users_list, container, false);
 
         // Adjust view padding based on system insets
         ViewCompat.setOnApplyWindowInsetsListener(view.findViewById(R.id.main), (v, insets) -> {
@@ -63,7 +62,6 @@ public class ProfileFragment extends Fragment {
         initializeUIComponents(view);
         showUserProfile();
         setupLogoutButton();
-        setupAdminActivityButton();
         loadProfilePicture();
         setupApplyButton();
 
@@ -86,13 +84,17 @@ public class ProfileFragment extends Fragment {
      * @param view The root view of the fragment layout.
      */
     private void initializeUIComponents(View view) {
-        textViewRole = view.findViewById(R.id.textView_Role);
-        textViewName = view.findViewById(R.id.textView_show_full_name);
-        textViewEmail = view.findViewById(R.id.textView_show_email);
+        textViewRole = view.findViewById(R.id.user_role_label);
+        textViewName = view.findViewById(R.id.nameText);
+        textViewEmail = view.findViewById(R.id.userEmail);
         logoutButton = view.findViewById(R.id.logoutButton);
-        adminButton = view.findViewById(R.id.view_admin);
-        applyButton = view.findViewById(R.id.applyButton);
-        profileImageView = view.findViewById(R.id.imageView_profile_dp);
+        applyButton = view.findViewById(R.id.applyTutor);
+        profileImageView = view.findViewById(R.id.profilePicture);
+        View adminViews = view.findViewById(R.id.admin_views);
+        adminViews.setVisibility(View.GONE);
+
+        Button backButton = view.findViewById(R.id.backButton);
+        backButton.setVisibility(View.GONE);
     }
 
     /**
@@ -171,7 +173,7 @@ public class ProfileFragment extends Fragment {
 
         setupButtonsForRole(roleCode);
 
-        textViewRole.setText(role);
+        textViewRole.setText("Role: " + role);
         textViewName.setText(name);
         textViewEmail.setText(userEmail);
     }
@@ -203,12 +205,7 @@ public class ProfileFragment extends Fragment {
     private void setupButtonsForRole(int roleCode) {
         if (roleCode == 0) {
             applyButton.setVisibility(View.VISIBLE);
-            adminButton.setVisibility(View.GONE);
-        } else if (roleCode == 2) {
-            adminButton.setVisibility(View.VISIBLE);
-            applyButton.setVisibility(View.GONE);
         } else {
-            adminButton.setVisibility(View.GONE);
             applyButton.setVisibility(View.GONE);
         }
     }
@@ -235,16 +232,7 @@ public class ProfileFragment extends Fragment {
         });
     }
 
-    /**
-     * Sets up the admin activity button to navigate the user to the adminActivity if they are an admin.
-     */
-    private void setupAdminActivityButton() {
-        adminButton.setOnClickListener(view -> {
-            Intent intent = new Intent(getContext(), adminActivity.class);
-            intent.putExtra("Email", userEmail);
-            startActivity(intent);
-        });
-    }
+
 
     /**
      * Updates the profile picture by saving the selected image to app storage and setting it in the ImageView.

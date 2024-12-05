@@ -45,8 +45,9 @@
             android:layout_width="100dp"
             android:layout_height="100dp"
             android:layout_marginStart="16dp"
-            android:layout_marginTop="-40dp"
+            android:layout_marginTop="-50dp"
             android:background="@drawable/circle_background"
+
             android:scaleType="centerCrop"
             android:src="@drawable/ic_profile_placeholder"
             app:layout_constraintStart_toStartOf="parent"
@@ -161,13 +162,12 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="6dp"
                 android:background="@drawable/rounded_card_background"
-                android:visibility="gone"
+                android:visibility="visible"
 
                 android:backgroundTint="@color/gray"
                 app:layout_constraintBottom_toTopOf="@id/spinner_user_role"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/admin_appointment_view">
+                app:layout_constraintStart_toStartOf="parent">
 
                 <!-- Tutor Application Text -->
                 <TextView
@@ -192,6 +192,7 @@
                     android:backgroundTint="#4CAF50"
                     android:text="Accept"
                     android:textColor="#FFFFFF"
+                    android:visibility="visible"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toStartOf="@id/reject_tutor_bt"
                     app:layout_constraintStart_toEndOf="@id/tutor_application_tv"
@@ -206,6 +207,7 @@
                     android:backgroundTint="#9C27B0"
                     android:text="Reject"
                     android:textColor="#FFFFFF"
+                    android:visibility="visible"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toEndOf="@id/accept_tutor_bt"

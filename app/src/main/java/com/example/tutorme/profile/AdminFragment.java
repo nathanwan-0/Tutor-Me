@@ -6,14 +6,17 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ImageView;
 import android.widget.AdapterView;
+import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.Spinner;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -29,18 +32,21 @@ import java.util.Map;
 
 public class AdminFragment extends Fragment implements AdapterView.OnItemSelectedListener {
 
+
     private final List<Map<String, String>> usersList = new ArrayList<>();
+    View tutor_application;
+    Button accept_tutor_bt;
+    Button reject_tutor_bt;
+    TextView tutor_application_tv;
     private RecyclerView recyclerView;
     private View userDetailView;
     private View userListView;
     private TextView nameText, emailText, roleText, subjectsText;
     private UserProfileAdapter userAdapter;
-    private List<Map<String, String>> usersList = new ArrayList<>();
     private ImageView profileImageView;
     private Spinner userRoleSpinner;
     private TextView userRoleLabel;
     private Spinner spinnerUserRole;
-
 
     @Nullable
     @Override
@@ -49,10 +55,7 @@ public class AdminFragment extends Fragment implements AdapterView.OnItemSelecte
         initializeViews(view);
         toggleViews(false);
         setupRecyclerView();
-
-
         setupSpinner();
-
 
         return view;
     }
@@ -75,6 +78,16 @@ public class AdminFragment extends Fragment implements AdapterView.OnItemSelecte
         profileImageView = view.findViewById(R.id.profilePicture);
         userRoleLabel = view.findViewById(R.id.user_role_label);
 
+        tutor_application = userDetailView.findViewById(R.id.tutor_application);
+        tutor_application.setVisibility(View.GONE);
+
+        accept_tutor_bt = userDetailView.findViewById(R.id.accept_tutor_bt);
+        reject_tutor_bt = userDetailView.findViewById(R.id.reject_tutor_bt);
+        tutor_application_tv = userDetailView.findViewById(R.id.tutor_application_tv);
+
+        Button logoutButton = userDetailView.findViewById(R.id.logoutButton);
+        logoutButton.setVisibility(View.GONE);
+
 
         spinnerUserRole = userDetailView.findViewById(R.id.spinner_user_role);
 
@@ -89,6 +102,7 @@ public class AdminFragment extends Fragment implements AdapterView.OnItemSelecte
         recyclerView.setAdapter(userAdapter);
         loadAllUsers();
     }
+    private String userEmail;
 
     /**
      * Loads all users from the database and updates the user adapter.
@@ -98,12 +112,18 @@ public class AdminFragment extends Fragment implements AdapterView.OnItemSelecte
         List<Integer> allUsers = UserManager.getAllUsers();
         for (Integer userId : allUsers) {
             Map<String, String> user = UserManager.getUserById(userId);
+
+            ProfileViewModel profileViewModel = new ViewModelProvider(requireActivity()).get(ProfileViewModel.class);
+            userEmail = profileViewModel.getUserEmail();
+            if (user.get("email").equals(userEmail)) continue; // Skip the current user ==
+
             usersList.add(user);
         }
         if (userAdapter != null) {
             userAdapter.notifyDataSetChanged();
         }
     }
+
 
     /**
      * Displays the user details in the detail view and hides the list view.
@@ -129,7 +149,9 @@ public class AdminFragment extends Fragment implements AdapterView.OnItemSelecte
             role = "Tutor";
         } else if (role.equals("2")) {
             role = "Admin";
-        } else {role = "Student";}
+        } else {
+            role = "Student";
+        }
         role = "Role: " + role;
 
         // Populate user details
@@ -143,9 +165,36 @@ public class AdminFragment extends Fragment implements AdapterView.OnItemSelecte
 
         // Toggle visibility
         toggleViews(true);
+        handleTutorApplication(user);
 
         // Set up the back button to return to the list view
         setupBackButton();
+    }
+
+    private void handleTutorApplication(Map<String, String> user) {
+
+        List<Integer> allAplications = ApplicationManager.getApplications();
+        if (allAplications.contains(Integer.parseInt(user.get("userId")))) {
+            tutor_application.setVisibility(View.VISIBLE);
+            accept_tutor_bt.setVisibility(View.VISIBLE);
+            accept_tutor_bt.setVisibility(View.VISIBLE);
+
+            accept_tutor_bt.setOnClickListener(v -> {
+                ApplicationManager.handleApplications(Integer.parseInt(user.get("userId")), true);
+                tutor_application.setVisibility(View.GONE);
+                Toast.makeText(requireContext(), "Application Accepted!", Toast.LENGTH_SHORT).show();
+//                tutor_application_tv.setText("Application Accepted!");
+            });
+            reject_tutor_bt.setOnClickListener(v -> {
+                ApplicationManager.handleApplications(Integer.parseInt(user.get("userId")), false);
+                tutor_application.setVisibility(View.GONE);
+                Toast.makeText(requireContext(), "Application Rejected!", Toast.LENGTH_SHORT).show();
+//                tutor_application_tv.setText("Application Rejected!");
+            });
+
+        } else {
+            tutor_application.setVisibility(View.GONE);
+        }
     }
 
     /**
@@ -177,7 +226,19 @@ public class AdminFragment extends Fragment implements AdapterView.OnItemSelecte
         SpinnerAdapter adapter = new SpinnerAdapter(requireContext(), spinnerIcons, userRoles);
         spinnerUserRole.setAdapter(adapter);
 
-
+        // Handle spinner focus to hide the arrow when not in use
+        spinnerUserRole.setOnFocusChangeListener((v, hasFocus) -> {
+            if (!hasFocus) {
+                // Hide the arrow when the spinner loses focus
+                View selectedView = spinnerUserRole.getSelectedView();
+                if (selectedView != null) {
+                    ImageView arrowIcon = selectedView.findViewById(R.id.arrowIcon);
+                    if (arrowIcon != null) {
+                        arrowIcon.setVisibility(View.GONE);
+                    }
+                }
+            }
+        });
     }
 
     //

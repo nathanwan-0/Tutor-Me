@@ -1,5 +1,6 @@
 package com.example.tutorme.adapter;
 
+import android.net.Uri;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -10,6 +11,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.tutorme.R;
+import com.example.tutorme.database.ApplicationManager;
 
 import java.util.List;
 import java.util.Map;
@@ -38,17 +40,22 @@ public class UserProfileAdapter extends RecyclerView.Adapter<UserProfileAdapter.
         String fullName = user.get("firstName") + " " + user.get("lastName");
 
         holder.userNameTextView.setText(fullName);
-        String profileImageUrl = user.get("profileImageUrl");
+        String profileImageUrl = user.getOrDefault("profPic", null);
 
 
         holder.tutor_notification_button.setVisibility(View.GONE);
 
-//        if (profileImageUrl != null && !profileImageUrl.isEmpty()) {
-//            Picasso.get().load(profileImageUrl).into(holder.userProfileImage);
-//        }
-//        holder.ivMessageTutor.setOnClickListener(v -> onUserClickListener.onUserClick(user));
+        if (profileImageUrl != null) {
+            holder.userProfileImage.setImageURI(Uri.parse(profileImageUrl));
+        }
+        holder.ivMessageTutor.setOnClickListener(v -> onUserClickListener.onUserClick(user));
 
+        List<Integer> allAplications = ApplicationManager.getApplications();
+        if (allAplications.contains(Integer.parseInt(user.get("userId")))) {
+            holder.tutor_notification_button.setVisibility(View.VISIBLE);
+        }
         holder.tutor_notification_button.setOnClickListener(v -> onUserClickListener.onUserClick(user));
+
         holder.itemView.setOnClickListener(v -> onUserClickListener.onUserClick(user));
     }
 
@@ -63,7 +70,7 @@ public class UserProfileAdapter extends RecyclerView.Adapter<UserProfileAdapter.
 
     public static class UserViewHolder extends RecyclerView.ViewHolder {
         TextView userNameTextView;
-        ImageButton userProfileImage, tutor_notification_button, ivMessageTutor;
+        ImageButton tutor_notification_button, ivMessageTutor, userProfileImage;
 
         public UserViewHolder(@NonNull View itemView) {
             super(itemView);
