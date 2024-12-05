@@ -7,6 +7,8 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
+import android.widget.AdapterView;
+import android.widget.Spinner;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -16,6 +18,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.tutorme.R;
+import com.example.tutorme.account.SpinnerAdapter;
 import com.example.tutorme.adapter.UserProfileAdapter;
 import com.example.tutorme.database.ApplicationManager;
 import com.example.tutorme.database.UserManager;
@@ -24,8 +27,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-public class AdminFragment extends Fragment {
+public class AdminFragment extends Fragment implements AdapterView.OnItemSelectedListener {
 
+    private final List<Map<String, String>> usersList = new ArrayList<>();
     private RecyclerView recyclerView;
     private View userDetailView;
     private View userListView;
@@ -33,6 +37,10 @@ public class AdminFragment extends Fragment {
     private UserProfileAdapter userAdapter;
     private List<Map<String, String>> usersList = new ArrayList<>();
     private ImageView profileImageView;
+    private Spinner userRoleSpinner;
+    private TextView userRoleLabel;
+    private Spinner spinnerUserRole;
+
 
     @Nullable
     @Override
@@ -41,6 +49,11 @@ public class AdminFragment extends Fragment {
         initializeViews(view);
         toggleViews(false);
         setupRecyclerView();
+
+
+        setupSpinner();
+
+
         return view;
     }
 
@@ -52,6 +65,7 @@ public class AdminFragment extends Fragment {
     private void initializeViews(View view) {
         recyclerView = view.findViewById(R.id.user_list_viewer);
         userDetailView = view.findViewById(R.id.user_detail_view);
+
         userListView = recyclerView;
 
         nameText = userDetailView.findViewById(R.id.nameText);
@@ -59,6 +73,10 @@ public class AdminFragment extends Fragment {
         roleText = userDetailView.findViewById(R.id.user_role_label);
         subjectsText = userDetailView.findViewById(R.id.user_subjects);
         profileImageView = view.findViewById(R.id.profilePicture);
+        userRoleLabel = view.findViewById(R.id.user_role_label);
+
+
+        spinnerUserRole = userDetailView.findViewById(R.id.spinner_user_role);
 
     }
 
@@ -146,5 +164,48 @@ public class AdminFragment extends Fragment {
     private void setupBackButton() {
         View backButton = userDetailView.findViewById(R.id.backButton);
         backButton.setOnClickListener(v -> toggleViews(false));
+    }
+
+
+    private void setupSpinner() {
+        String[] userRoles = {"Student", "Tutor", "Admin"};
+        int[] spinnerIcons = {R.drawable.ic_studant, R.drawable.ic_teacher, R.drawable.ic_admin};
+
+
+        spinnerUserRole.setOnItemSelectedListener(this);
+
+        SpinnerAdapter adapter = new SpinnerAdapter(requireContext(), spinnerIcons, userRoles);
+        spinnerUserRole.setAdapter(adapter);
+
+
+    }
+
+    //
+    @SuppressLint("SetTextI18n")
+    @Override
+    public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+//        String selectedRole = (String) parent.getItemAtPosition(position);
+
+
+        // Update UI and perform actions based on selected role
+//        switch (selectedRole) {
+//            case "Student":
+
+//                break;
+//            case "Tutor":
+
+//                break;
+//            case "Admin":
+
+//                break;
+//        }
+    }
+
+    @Override
+    public void onNothingSelected(AdapterView<?> parent) {
+        // Hide the arrow icon if nothing is selected
+        View selectedView = parent.getSelectedView();
+
+
     }
 }
