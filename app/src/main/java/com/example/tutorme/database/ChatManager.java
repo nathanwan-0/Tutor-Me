@@ -2,9 +2,15 @@ package com.example.tutorme.database;
 
 import android.content.ContentValues;
 import android.content.Context;
+import android.content.Intent;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.util.Log;
+
+import androidx.lifecycle.ViewModelProvider;
+import androidx.localbroadcastmanager.content.LocalBroadcastManager;
+
+import com.example.tutorme.profile.ProfileViewModel;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -47,10 +53,22 @@ public class ChatManager {
         return messages;
     }
 
-    public static void sendChatMessage(String senderUserId, String receiverUserId, String messageText) {
+    public static void sendChatMessage(Context context, String senderUserId, String receiverUserId, String messageText) {
         try (SQLiteDatabase db = dbHandler.getWritableDb()) {
             String insertQuery = "INSERT INTO chatMessages (senderUserId, receiverUserId, messageText) VALUES (?, ?, ?)";
             db.execSQL(insertQuery, new Object[]{senderUserId, receiverUserId, messageText});
+
+
+
+
+            // Broadcast the new message to notify other parts of the app
+            if (!senderUserId.equals(receiverUserId)) {
+                Intent intent = new Intent("com.example.tutorme.NEW_MESSAGE");
+                intent.putExtra("senderUserId", senderUserId);
+                intent.putExtra("receiverUserId", receiverUserId);
+                intent.putExtra("messageText", messageText);
+                LocalBroadcastManager.getInstance(context).sendBroadcast(intent);
+            }
         } catch (Exception e) {
             Log.e("DB Error", "Error inserting chat message: " + e.getMessage());
         }

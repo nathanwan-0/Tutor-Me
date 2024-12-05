@@ -2,6 +2,9 @@ package com.example.tutorme.appactivities;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Handler;
+import android.util.DisplayMetrics;
+import android.view.View;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
@@ -27,6 +30,8 @@ import java.util.Objects;
 public class MainPage extends AppCompatActivity {
 
     public String Email;
+    private Handler handler;
+    private Runnable keyboardVisibilityRunnable;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -49,6 +54,9 @@ public class MainPage extends AppCompatActivity {
         }
 
         ManagerManager.initializeAll(this);
+
+        // Start checking the keyboard visibility periodically
+        startKeyboardVisibilityCheck();
 
     }
 
@@ -139,5 +147,62 @@ public class MainPage extends AppCompatActivity {
             return true;
         }
         return false;
+    }
+
+    /**
+     * Starts the periodic check for keyboard visibility.
+     */
+    private void startKeyboardVisibilityCheck() {
+        handler = new Handler();
+
+        // Runnable to check keyboard visibility every 1 second
+        keyboardVisibilityRunnable = new Runnable() {
+            @Override
+            public void run() {
+                checkKeyboardVisibility();
+                handler.postDelayed(this, 500); // Repeat every 1 second
+            }
+        };
+
+        // Start the first check
+        handler.post(keyboardVisibilityRunnable);
+    }
+
+    /**
+     * Checks the keyboard visibility by comparing screen height and visible height.
+     */
+    private void checkKeyboardVisibility() {
+        // Get screen height
+        DisplayMetrics displayMetrics = new DisplayMetrics();
+        getWindowManager().getDefaultDisplay().getMetrics(displayMetrics);
+        int screenHeight = displayMetrics.heightPixels;
+
+        // Get visible height of the root view
+        View rootView = findViewById(android.R.id.content);
+        int visibleHeight = rootView.getHeight();
+
+        // Calculate keyboard height
+        int keyboardHeight = screenHeight - visibleHeight;
+
+        // Set threshold to detect keyboard visibility
+        int threshold = 200; // You can adjust this value as needed
+
+        // Show or hide bottom navigation based on keyboard visibility
+        BottomNavigationView bottomNavigationView = findViewById(R.id.bottom_navigation);
+        if (keyboardHeight > threshold) {
+            bottomNavigationView.setVisibility(View.GONE); // Keyboard is visible, hide BottomNavigationView
+        } else {
+            bottomNavigationView.setVisibility(View.VISIBLE); // Keyboard is not visible, show BottomNavigationView
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+
+        // Stop the periodic check when the activity is destroyed
+        if (handler != null && keyboardVisibilityRunnable != null) {
+            handler.removeCallbacks(keyboardVisibilityRunnable);
+        }
     }
 }

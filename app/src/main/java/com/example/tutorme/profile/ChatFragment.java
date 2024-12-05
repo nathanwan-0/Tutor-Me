@@ -2,8 +2,13 @@ package com.example.tutorme.profile;
 
 import android.annotation.SuppressLint;
 import android.app.AlertDialog;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
 import android.text.TextUtils;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -21,12 +26,14 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 
 import com.example.tutorme.R;
 import com.example.tutorme.adapter.ChatAdapter;
 import com.example.tutorme.adapter.UserAdapter;
 import com.example.tutorme.database.ChatManager;
 import com.example.tutorme.database.UserManager;
+import com.google.android.material.snackbar.Snackbar;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -61,11 +68,37 @@ public class ChatFragment extends Fragment {
         // Initialize UI components and database handler
         initializeUI(view);
 
+        // Obtain currentUserId
+        ProfileViewModel profileViewModel = new ViewModelProvider(requireActivity()).get(ProfileViewModel.class);
+        String email = profileViewModel.getUserEmail();
+        String currentUserId = UserManager.getProfInfo(email)[0];
+
+        // Check if the user is a student or tutor based on the 4th index of UserManager.getProfInfo
+        boolean isStudent = UserManager.getProfInfo(email)[3].equals("0"); // "0" means student
+
+        // Fetch matched users based on the current user id and their role (student or tutor)
+        fetchMatchedUsers(currentUserId, isStudent);
+
+        // Retrieve the receiverUserId passed from the previous fragment (UserProfileAdapter)
+        if (getArguments() != null) {
+            receiverUserId = getArguments().getString("receiverUserId");
+            new Handler().postDelayed(() -> loadUserProfile(receiverUserId), 0);  // Delay by 200ms
+        }
+
+        // Start the chat session for the selected user
+        if (receiverUserId != null) {
+            startChatWithUser(receiverUserId);
+        }
+
         // Load all users from the database
-        loadAllUsers();
+        //loadAllUsers();
 
         // Set the send message button listener
         sendMessageBtn.setOnClickListener(v -> handleSendMessage());
+
+        // Receive the new message broadcast
+        LocalBroadcastManager.getInstance(requireContext()).registerReceiver(newMessageReceiver, new IntentFilter("com.example.tutorme.NEW_MESSAGE"));
+
 
         return view;
     }
@@ -88,6 +121,56 @@ public class ChatFragment extends Fragment {
         userAdapter = new UserAdapter(getContext(), usersList, this::startChatWithUser);
         recyclerViewUsers.setLayoutManager(new LinearLayoutManager(getContext()));
         recyclerViewUsers.setAdapter(userAdapter);
+    }
+
+    private final BroadcastReceiver newMessageReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            String senderUserId = intent.getStringExtra("senderUserId");
+            String receiverUserId = intent.getStringExtra("receiverUserId");
+            String messageText = intent.getStringExtra("messageText");
+
+            // Obtain currentUserId
+            ProfileViewModel profileViewModel = new ViewModelProvider(requireActivity()).get(ProfileViewModel.class);
+            String email = profileViewModel.getUserEmail();
+            String currentUserId = UserManager.getProfInfo(email)[0];
+
+            // Notify the user about the new message
+            if (receiverUserId != null && receiverUserId.equals(currentUserId)) {
+                showNewMessageNotification(senderUserId, messageText);
+            }
+        }
+    };
+
+    private void showNewMessageNotification(String senderUserId, String messageText) {
+        // Use Snackbar to notify the user
+        Snackbar.make(getView(), "New message from " + UserManager.getUserById(Integer.parseInt(senderUserId)).get("firstName") + " " + UserManager.getUserById(Integer.parseInt(senderUserId)).get("lastName") + ": " + messageText, Snackbar.LENGTH_LONG)
+                .setAction("Open", v -> {
+                    // Handle the click, open the chat window
+                    openChatWithUser(senderUserId);
+                })
+                .show();
+    }
+
+    private void openChatWithUser(String senderUserId) {
+        Toast.makeText(getContext(), "Opening chat with " + UserManager.getUserById(Integer.parseInt(senderUserId)).get("firstName"), Toast.LENGTH_SHORT).show();
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        // Unregister the receiver when the fragment is destroyed
+        LocalBroadcastManager.getInstance(requireContext()).unregisterReceiver(newMessageReceiver);
+    }
+
+    private void fetchMatchedUsers(String currentUserId, boolean isStudent) {
+        UserManager userManager = new UserManager();
+
+        // Get matched users (this will query appointments where the currentUserId is either a studentId or tutorId)
+        List<Map<String, String>> matchedUsers = userManager.getMatchedUsers(currentUserId, isStudent);
+
+        // Add matched users to the chat list
+        usersList.addAll(matchedUsers);
     }
 
     /**
@@ -130,6 +213,12 @@ public class ChatFragment extends Fragment {
      * @param receiverUserId The user ID of the selected receiver.
      */
     private void loadUserProfile(String receiverUserId) {
+        // Make sure the fragment view is not null
+        if (getView() == null) {
+            Log.e("ChatFragment", "Fragment view is null, unable to load profile.");
+            return; // Exit if the fragment view is not yet created
+        }
+
         // Assuming you have a method to fetch user info from the database or UserManager
         Map<String, String> userInfo = UserManager.getUserById(Integer.parseInt(receiverUserId));
 
@@ -215,7 +304,7 @@ public class ChatFragment extends Fragment {
         long timestamp = System.currentTimeMillis();
         String formattedDate = formatTimestamp(timestamp);
 
-        ChatManager.sendChatMessage(senderUserId, receiverUserId, messageText);
+        ChatManager.sendChatMessage(getContext(), senderUserId, receiverUserId, messageText);
         Log.d("receiverId", receiverUserId);
 
         Map<String, String> newMessage = Map.of("messageText", messageText, "timestamp", formattedDate, "senderUserId", senderUserId);

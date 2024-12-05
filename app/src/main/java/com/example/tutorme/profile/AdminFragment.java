@@ -138,7 +138,7 @@ public class AdminFragment extends Fragment implements AdapterView.OnItemSelecte
             subject = "Subjects: " + subject;
             subjectsText.setText(subject);
         }
-        String profPic = user.getOrDefault("profPic", null);
+        String profPic = user.getOrDefault("profilePicturePath", null);
 
         // Convert integer role to role name
         if (role.equals("1")) {

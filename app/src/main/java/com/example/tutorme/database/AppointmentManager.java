@@ -5,6 +5,7 @@ import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.util.Log;
+import com.example.tutorme.network.MailSender;
 
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -82,12 +83,50 @@ public class AppointmentManager {
         return appointment;
     }
 
+    public static String[] getEmailsForAppointment(int appointmentId) {
+        SQLiteDatabase db = dbHandler.getReadableDb();
+        String query = "SELECT u1.email AS studentEmail, u2.email AS tutorEmail " +
+                "FROM appointments a " +
+                "INNER JOIN users u1 ON a.studentId = u1.userId " +
+                "INNER JOIN users u2 ON a.tutorId = u2.userId " +
+                "WHERE a.appointmentId = ?";
+
+        Cursor cursor = db.rawQuery(query, new String[]{String.valueOf(appointmentId)});
+        String[] emails = new String[2];
+
+        if (cursor.moveToFirst()) {
+            emails[0] = cursor.getString(cursor.getColumnIndex("studentEmail"));  // Student's email
+            emails[1] = cursor.getString(cursor.getColumnIndex("tutorEmail"));    // Tutor's email
+        }
+
+        cursor.close();
+
+        return emails;
+    }
+
     /***
      * Method to remove an appointment from the appointments table
      * @param appointmentId - the appointment to be removed
      */
     public static boolean deleteAppointment(int appointmentId) {
         try (SQLiteDatabase db = dbHandler.getWritableDb()) {
+            String[] emails = getEmailsForAppointment(appointmentId);
+
+            // Email content for cancellation
+            String subject = "Appointment Cancelled";
+            String body = "Dear user,<br><br>We regret to inform you that your appointment has been cancelled. Please check your schedule for more details.";
+
+            // Create MailSender object to send emails
+            MailSender mailSender = new MailSender("tutorme59@gmail.com", "ktfu frkx sdcw ldlk");
+
+            // Send email notifications
+            if (emails[0] != null) {
+                mailSender.sendMail(emails[0], subject, body); // Send to student
+            }
+            if (emails[1] != null) {
+                mailSender.sendMail(emails[1], subject, body); // Send to tutor
+            }
+
             String deleteQuery = "DELETE FROM appointments WHERE appointmentId = ?";
             db.execSQL(deleteQuery, new Object[]{appointmentId});
             return true;
@@ -488,7 +527,32 @@ public class AppointmentManager {
         values.put("tutorSession", tutorSession);
 
         try {
-            db.insertOrThrow("appointments", null, values);
+            // Insert the appointment into the database
+            long appointmentId = db.insertOrThrow("appointments", null, values);
+
+            // Log the appointmentId to check it's correct
+            Log.d("AppointmentManager", "Appointment added successfully, ID: " + appointmentId);
+
+            // Fetch the emails for both the student and tutor
+            String[] emails = getEmailsForAppointment((int) appointmentId);
+
+            // Email content
+            String subject = "New Appointment Matched!";
+            String body = "Dear user,<br><br>Your appointment has been successfully matched. Please check your schedule for more details.";
+
+            // Create MailSender object to send emails
+            MailSender mailSender = new MailSender("tutorme59@gmail.com", "ktfu frkx sdcw ldlk");
+
+            Log.d("AppointmentManager", "Sending email to student: " + emails[0]);
+            Log.d("AppointmentManager", "Sending email to tutor: " + emails[1]);
+
+            // Send email notifications
+            if (emails[0] != null) {
+                mailSender.sendMail(emails[0], subject, body); // Send to student
+            }
+            if (emails[1] != null) {
+                mailSender.sendMail(emails[1], subject, body); // Send to tutor
+            }
         } finally {
             db.close();
         }

@@ -1,6 +1,8 @@
 package com.example.tutorme.adapter;
 
+import android.content.Context;
 import android.net.Uri;
+import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -8,6 +10,7 @@ import android.widget.ImageButton;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.tutorme.R;
@@ -41,7 +44,7 @@ public class UserProfileAdapter extends RecyclerView.Adapter<UserProfileAdapter.
         String fullName = user.get("firstName") + " " + user.get("lastName");
 
         holder.userNameTextView.setText(fullName);
-        String profileImageUrl = user.getOrDefault("profPic", null);
+        String profileImageUrl = user.getOrDefault("profilePicturePath", null);
 
 
         holder.tutor_notification_button.setVisibility(View.GONE);
@@ -50,8 +53,24 @@ public class UserProfileAdapter extends RecyclerView.Adapter<UserProfileAdapter.
             holder.userProfileImage.setImageURI(Uri.parse(profileImageUrl));
         }
         holder.ivMessageTutor.setOnClickListener(v -> {
+            // Create a new ChatFragment
             ChatFragment chatFragment = new ChatFragment();
 
+            // Pass the selected userId to ChatFragment
+            Bundle bundle = new Bundle();
+            String userId = user.get("userId"); // Get userId from the map
+            bundle.putString("receiverUserId", userId); // Put userId as an argument
+            chatFragment.setArguments(bundle);
+
+            // Load ChatFragment using the context's support fragment manager
+            Context context = holder.itemView.getContext();
+            if (context instanceof AppCompatActivity) {
+                AppCompatActivity activity = (AppCompatActivity) context;
+                activity.getSupportFragmentManager().beginTransaction()
+                        .replace(R.id.fragment_container, chatFragment)  // Replace the current fragment
+                        .addToBackStack(null) // Optional, so we can go back to previous fragment
+                        .commit();
+            }
         });
 
         List<Integer> allAplications = ApplicationManager.getApplications();

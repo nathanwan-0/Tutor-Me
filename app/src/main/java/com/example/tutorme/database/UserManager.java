@@ -217,4 +217,29 @@ public class UserManager {
         }
     }
 
+    // Method to get matched userIds from appointments (either tutorId or studentId)
+    public List<Map<String, String>> getMatchedUsers(String userId, boolean isStudent) {
+        List<Map<String, String>> matchedUsers = new ArrayList<>();
+        SQLiteDatabase db = dbHandler.getReadableDb();
+
+        // Determine whether to query for tutorId or studentId based on the persona
+        String columnToSelect = isStudent ? "tutorId" : "studentId";
+
+        // Query to get all userIds (tutorId or studentId) for the given user
+        String query = "SELECT " + columnToSelect + " FROM appointments WHERE "
+                + (isStudent ? "studentId" : "tutorId") + " = ?";
+        Cursor cursor = db.rawQuery(query, new String[]{userId});
+
+        if (cursor != null) {
+            while (cursor.moveToNext()) {
+                int matchedUserId = cursor.getInt(0);
+                Map<String, String> matchedUser = getUserById(matchedUserId);
+                matchedUsers.add(matchedUser);
+            }
+            cursor.close();
+        }
+        db.close();
+        return matchedUsers;
+    }
+
 }
