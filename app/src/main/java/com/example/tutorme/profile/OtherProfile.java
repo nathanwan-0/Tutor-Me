@@ -9,16 +9,11 @@ import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 
 import com.example.tutorme.R;
-import com.example.tutorme.account.adminActivity;
 import com.example.tutorme.appactivities.MainPage;
 import com.example.tutorme.database.ManagerManager;
 import com.example.tutorme.database.UserManager;
-import com.example.tutorme.schedule.AppointmentFragment;
 
 public class OtherProfile extends AppCompatActivity {
     /**
@@ -30,15 +25,15 @@ public class OtherProfile extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
-        setContentView(R.layout.fragment_tutor_profile);
+        setContentView(R.layout.fragment_users_list);
         ManagerManager.initializeAll(this);
 
         // Configure window insets for edge-to-edge display
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
+//        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
+//            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+//            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+//            return insets;
+//        });
 
         ImageView profImage = findViewById(R.id.profilePicture);
         TextView nameText = findViewById(R.id.nameText);

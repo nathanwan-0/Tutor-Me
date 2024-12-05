@@ -1,15 +1,18 @@
 package com.example.tutorme.appactivities;
 
 import android.os.Bundle;
+
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+
 import com.example.tutorme.R;
 import com.example.tutorme.database.ManagerManager;
+import com.example.tutorme.profile.AdminFragment;
+import com.example.tutorme.profile.ChatFragment;
 import com.example.tutorme.profile.ProfileFragment;
 import com.example.tutorme.profile.ProfileViewModel;
 import com.example.tutorme.schedule.AppointmentFragment;
-import com.example.tutorme.profile.ChatFragment;
 import com.example.tutorme.schedule.SchedulesFragment;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
@@ -77,6 +80,8 @@ public class MainPage extends AppCompatActivity {
             return new AppointmentFragment();
         } else if (itemId == R.id.navigation_chat) {
             return new ChatFragment();
+        } else if (itemId == R.id.navigation_admin) {
+            return new AdminFragment();
         }
         return null;
     }
