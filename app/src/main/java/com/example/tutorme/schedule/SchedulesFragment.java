@@ -26,6 +26,8 @@ import com.example.tutorme.database.ScheduleManager;
 import com.example.tutorme.database.UserManager;
 import com.example.tutorme.profile.ProfileViewModel;
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.Objects;
 
 public class SchedulesFragment extends Fragment {
@@ -185,15 +187,39 @@ public class SchedulesFragment extends Fragment {
                 sessionId = ScheduleManager.addScheduleSession(userId[0], date, startTime, endTime, userGrade, userSubject, persona + "Schedules");
                 Toast.makeText(getContext(), "Added " + persona + " schedule", Toast.LENGTH_SHORT).show();
 
-                if (AppointmentManager.checkMatch(sessionId, persona)) {
-                    Toast.makeText(getContext(), "Appointment created!", Toast.LENGTH_SHORT).show();
-                } else {
-                    Toast.makeText(getContext(), "No match found.", Toast.LENGTH_SHORT).show();
+                if (beforeAutoMatch(date)) {
+                    if (AppointmentManager.checkMatch(sessionId, persona)) {
+                        Toast.makeText(getContext(), "Appointment created!", Toast.LENGTH_SHORT).show();
+                    } else {
+                        Toast.makeText(getContext(), "No match found.", Toast.LENGTH_SHORT).show();
+                    }
                 }
             } else {
                 Toast.makeText(getContext(), "Value is impossible", Toast.LENGTH_SHORT).show();
             }
         });
+    }
+
+    public static boolean beforeAutoMatch(String dateString) {
+        SimpleDateFormat sdf = new SimpleDateFormat("dd-MM-yyyy");
+
+        try {
+            Date date = sdf.parse(dateString);
+
+            Calendar providedCalendar = Calendar.getInstance();
+            providedCalendar.setTime(date);
+
+            Calendar currentDate = Calendar.getInstance();
+            Calendar firstOfNextMonth = Calendar.getInstance();
+            firstOfNextMonth.set(currentDate.get(Calendar.YEAR), currentDate.get(Calendar.MONTH) + 1, 1); // Set to the first of next month
+
+            // Compare the provided date with the first of next month
+            return providedCalendar.before(firstOfNextMonth);
+
+        } catch (Exception e) {
+            System.out.println("Invalid date format: " + e.getMessage());
+            return false;
+        }
     }
 
     /**

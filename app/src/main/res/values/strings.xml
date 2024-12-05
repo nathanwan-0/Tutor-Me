@@ -38,5 +38,14 @@
     <string name="close_users">Close Users</string>
     <string name="confirm_role_change">Confirm Role Change</string>
     <string name="profile_name">Profile Name</string>
+
+    <string name="ban_user">the button to ban the user</string>
+    <string name="edit_user">a button to edit the user information\n</string>
+    <string name="profile_picture">the profile picture of the user</string>
+    <string name="role">Role: Student</string>
+    <string name="message_user">an icon to message the user\n</string>
+    <string name="subjects">"Subjects: N/A"</string>
+
     <string name="onBoardingHyperLink"><a href="https://mysmarthr.ca/wp-content/uploads/Onboarding-Training-Guide-for-Managers.pdf">OnBoarding Material</a></string>
+
 </resources>

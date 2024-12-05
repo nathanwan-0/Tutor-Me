@@ -136,6 +136,7 @@ public class ScheduleManager {
         } finally {
             db.close();
         }
+
         return sessionId;
     }
 

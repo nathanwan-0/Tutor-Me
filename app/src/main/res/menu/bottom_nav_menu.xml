@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<menu xmlns:android="http://schemas.android.com/apk/res/android">
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
     <item
         android:id="@+id/navigation_profile"
         android:title="Profile"
@@ -16,4 +18,10 @@
         android:id="@+id/navigation_chat"
         android:title="Chat"
         android:icon="@drawable/chat_24px" />
+
+    <item
+        android:id="@+id/navigation_admin"
+        android:title="Admin"
+        android:icon="@drawable/baseline_admin_panel_settings_24" />
+
 </menu>
