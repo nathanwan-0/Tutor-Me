@@ -20,22 +20,21 @@
 
     <!-- Country Name Text -->
     <TextView
-        android:id="@+id/tvCountry"
+        android:id="@+id/tv_item_role"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="2dp"
         app:layout_constraintStart_toEndOf="@id/role_image"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
-        android:textColor="@color/dark_gray"
         android:textSize="18sp"
         tools:text="Studant" />
 
     <!-- Arrow Icon -->
     <ImageView
         android:id="@+id/arrowIcon"
-        android:layout_width="16dp"
-        android:layout_height="16dp"
+        android:layout_width="30dp"
+        android:layout_height="30dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
