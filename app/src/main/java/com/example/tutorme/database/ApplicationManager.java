@@ -94,8 +94,62 @@ public class ApplicationManager {
     public static void handleApplications(int userId, Boolean decision) {
         if (decision) {
             UserManager.changePermissions(userId, 1);
+            updateQualifications(userId);
         }
         deleteApplication(userId);
+    }
+
+    /***
+     * Updates the tutorQualifications table with information regarding the new tutors grade level
+     * and subjects
+     * @param userId - the new tutor to update qualifications for
+     */
+    public static void updateQualifications(int userId){
+        String subjects = getSubjects(userId);
+        String gradeLevel = getGradeLevel(userId);
+
+        SQLiteDatabase db = dbHandler.getWritableDb();
+
+        ContentValues values = new ContentValues();
+        values.put("userId", userId);
+        values.put("subjects", subjects);
+        values.put("gradeLevel", gradeLevel);
+
+        try {
+            db.insertOrThrow("tutorQualifications", null, values);
+        } catch (SQLiteConstraintException e) {
+            // Handle the case where the email already exists
+        } finally {
+            db.close();
+        }
+    }
+
+    /***
+     * Retrieve qualifications about a given tutor from tutorQualifications
+     * @param userId - the tutor we want to retrieve qualifications for
+     * @return qualifications - an ArrayList with gradeLevel in index 0, subjects in index 1
+     */
+    public static String[] getQualifications(int userId) {
+        SQLiteDatabase db = dbHandler.getReadableDb();
+        String gradeLevel = null;
+        String subjects = null;
+        Cursor cursor = null;
+        try {
+            String query = "SELECT gradeLevel, subjects FROM tutorQualifications WHERE userId = ?";
+            cursor = db.rawQuery(query, new String[]{String.valueOf(userId)});
+
+            if (cursor.moveToFirst()) {
+                gradeLevel = cursor.getString(0); // get gradeLevel
+                subjects = cursor.getString(1); // get subjects
+            }
+        } finally {
+            if (cursor != null) {
+                cursor.close();
+            }
+            db.close();
+        }
+
+        return new String[]{gradeLevel, subjects};
     }
 
     /***

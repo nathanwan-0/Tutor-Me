@@ -1,10 +1,12 @@
 package com.example.tutorme.profile;
 
 import android.annotation.SuppressLint;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -15,6 +17,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.tutorme.R;
 import com.example.tutorme.adapter.UserProfileAdapter;
+import com.example.tutorme.database.ApplicationManager;
 import com.example.tutorme.database.UserManager;
 
 import java.util.ArrayList;
@@ -29,6 +32,7 @@ public class AdminFragment extends Fragment {
     private TextView nameText, emailText, roleText, subjectsText;
     private UserProfileAdapter userAdapter;
     private List<Map<String, String>> usersList = new ArrayList<>();
+    private ImageView profileImageView;
 
     @Nullable
     @Override
@@ -54,6 +58,7 @@ public class AdminFragment extends Fragment {
         emailText = userDetailView.findViewById(R.id.userEmail);
         roleText = userDetailView.findViewById(R.id.user_role_label);
         subjectsText = userDetailView.findViewById(R.id.user_subjects);
+        profileImageView = view.findViewById(R.id.profilePicture);
 
     }
 
@@ -91,15 +96,32 @@ public class AdminFragment extends Fragment {
         if (user == null) return;
 
         String fullName = user.get("firstName") + " " + user.get("lastName");
-        String role = "Role: " + user.getOrDefault("persona", "Unknown Role");
-        String subject = "Subject: " + user.getOrDefault("subject", "Unknown Subject");
+        String role = user.getOrDefault("role", "Unknown Role");
+        String subject = "N/a";
+        if (role.equals("1") || role.equals("2")) {
+            String userId = user.getOrDefault("userId", null);
+            subject = ApplicationManager.getQualifications(Integer.parseInt(userId))[1];
+            subject = "Subjects: " + subject;
+            subjectsText.setText(subject);
+        }
+        String profPic = user.getOrDefault("profPic", null);
+
+        // Convert integer role to role name
+        if (role.equals("1")) {
+            role = "Tutor";
+        } else if (role.equals("2")) {
+            role = "Admin";
+        } else {role = "Student";}
+        role = "Role: " + role;
 
         // Populate user details
         nameText.setText(fullName);
         emailText.setText(user.getOrDefault("email", "Unknown Email"));
         roleText.setText(role);
-        subjectsText.setText(subject);
 
+        if (profPic != null) {
+            profileImageView.setImageURI(Uri.parse(profPic));
+        }
 
         // Toggle visibility
         toggleViews(true);
