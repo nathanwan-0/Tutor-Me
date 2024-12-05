@@ -1,13 +1,16 @@
 package com.example.tutorme.account;
 
 import android.content.Intent;
+import android.graphics.Color;
 import android.os.Bundle;
+import android.text.method.LinkMovementMethod;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.Spinner;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -32,7 +35,8 @@ public class ApplicationActivity extends AppCompatActivity {
     private Spinner gradeSpinner;
     private Integer userId;
     private String Email, gradeChosen;
-    private CheckBox scienceCheckBox, mathCheckBox, englishCheckBox, socialsCheckBox;
+    private CheckBox scienceCheckBox, mathCheckBox, englishCheckBox, socialsCheckBox, chemCheckBox, physicsCheckBox, bioCheckBox, artCheckBox, confirmationCheckBox;
+    private TextView onBoardingHyperLink;
     private List<String> selectedSubjects;
 
     /**
@@ -57,6 +61,10 @@ public class ApplicationActivity extends AppCompatActivity {
 
         // Initialize views and buttons
 
+        onBoardingHyperLink = findViewById(R.id.onBoardingHyperLink);
+        onBoardingHyperLink.setMovementMethod(LinkMovementMethod.getInstance());
+        onBoardingHyperLink.setLinkTextColor(Color.YELLOW);
+
         backButton = findViewById(R.id.backButton);
         confirmApplication = findViewById(R.id.confirmApplication);
         gradeSpinner = findViewById(R.id.gradeLevelSpinner);
@@ -67,6 +75,11 @@ public class ApplicationActivity extends AppCompatActivity {
         scienceCheckBox = findViewById(R.id.scienceCheckBox);
         englishCheckBox = findViewById(R.id.englishCheckBox);
         socialsCheckBox = findViewById(R.id.socialsCheckBox);
+        chemCheckBox = findViewById(R.id.chemCheckBox);
+        physicsCheckBox = findViewById(R.id.physicsCheckBox);
+        bioCheckBox = findViewById(R.id.bioCheckBox);
+        artCheckBox = findViewById(R.id.artCheckBox);
+        confirmationCheckBox = findViewById(R.id.onBoardingCheckBox);
 
         // Get email from intent extras
         Email = getIntent().getStringExtra("Email");
@@ -97,8 +110,12 @@ public class ApplicationActivity extends AppCompatActivity {
     private void confirmApplication() {
         confirmApplication.setOnClickListener(view -> {
             selectedSubjects = getChecked();
-            ApplicationManager.addNewApplication(userId, selectedSubjects, gradeChosen);
-            Toast.makeText(this, "Applied Successfully!", Toast.LENGTH_SHORT).show();
+            if (confirmationCheckBox.isChecked()) {
+                ApplicationManager.addNewApplication(userId, selectedSubjects, gradeChosen);
+                Toast.makeText(this, "Applied Successfully!", Toast.LENGTH_SHORT).show();
+            }else{
+                Toast.makeText(this, "Please check to confirm you've read the onboarding material", Toast.LENGTH_SHORT).show();
+            }
         });
     }
 
@@ -108,6 +125,10 @@ public class ApplicationActivity extends AppCompatActivity {
         if (englishCheckBox.isChecked()) {selectedSubjects.add("English");}
         if (socialsCheckBox.isChecked()) {selectedSubjects.add("Socials");}
         if (scienceCheckBox.isChecked()) {selectedSubjects.add("Science");}
+        if (chemCheckBox.isChecked()) {selectedSubjects.add("Chemistry");}
+        if (physicsCheckBox.isChecked()) {selectedSubjects.add("Physics");}
+        if (bioCheckBox.isChecked()) {selectedSubjects.add("Biology");}
+        if (artCheckBox.isChecked()) {selectedSubjects.add("Art");}
 
         return selectedSubjects;
     }

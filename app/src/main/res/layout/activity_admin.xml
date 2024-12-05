@@ -138,6 +138,18 @@
         app:layout_constraintTop_toTopOf="parent"
         tools:visibility="visible" />
 
+    <TextView
+        android:id="@+id/textView"
+        android:layout_width="369dp"
+        android:layout_height="227dp"
+        android:layout_marginTop="101dp"
+        android:layout_marginBottom="403dp"
+        android:background="@drawable/box"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
     <com.google.android.material.button.MaterialButton
         android:id="@+id/changeRole"
         android:layout_width="183dp"
@@ -180,8 +192,8 @@
         android:layout_marginEnd="231dp"
         android:layout_marginBottom="515dp"
         android:layout_weight="1"
-        android:background="@color/mediumPurple"
-        android:popupBackground="@color/mediumPurple"
+        android:background="@color/light_sky_blue"
+        android:popupBackground="@color/light_sky_blue"
         android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
@@ -198,8 +210,8 @@
         android:layout_marginEnd="116dp"
         android:layout_marginBottom="515dp"
         android:layout_weight="1"
-        android:background="@color/mediumPurple"
-        android:popupBackground="@color/mediumPurple"
+        android:background="@color/light_sky_blue"
+        android:popupBackground="@color/light_sky_blue"
         android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
@@ -265,5 +277,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
+
+
 
 </androidx.constraintlayout.widget.ConstraintLayout>
