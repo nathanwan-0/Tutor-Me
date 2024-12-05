@@ -60,6 +60,7 @@ public class OtherProfile extends AppCompatActivity {
         backButton.setOnClickListener(view -> {
             Intent intent = new Intent(OtherProfile.this, MainPage.class);
             intent.putExtra("userEmail", email);
+            intent.putExtra("FROM_ACTIVITY", "A");
             startActivity(intent);
         });
 

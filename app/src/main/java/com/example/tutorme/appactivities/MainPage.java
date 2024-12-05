@@ -1,5 +1,6 @@
 package com.example.tutorme.appactivities;
 
+import android.content.Intent;
 import android.os.Bundle;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
@@ -12,6 +13,8 @@ import com.example.tutorme.schedule.AppointmentFragment;
 import com.example.tutorme.profile.ChatFragment;
 import com.example.tutorme.schedule.SchedulesFragment;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
+
+import java.util.Objects;
 
 /**
  * MainPage activity serves as the main activity with a bottom navigation view,
@@ -32,6 +35,13 @@ public class MainPage extends AppCompatActivity {
         // Load the default fragment if there is no saved instance state
         if (savedInstanceState == null) {
             setDefaultFragment();
+        }
+
+        Intent mintent = getIntent();
+        String previousActivity= mintent.getStringExtra("FROM_ACTIVITY");
+        if (Objects.equals(previousActivity, "A")){
+        super.onResume();
+        setAppointmentFragment();
         }
 
         ManagerManager.initializeAll(this);
@@ -87,6 +97,17 @@ public class MainPage extends AppCompatActivity {
     private void setDefaultFragment() {
         BottomNavigationView bottomNavigationView = findViewById(R.id.bottom_navigation);
         bottomNavigationView.setSelectedItemId(R.id.navigation_profile);
+    }
+//    @Override
+//    public void onResume(){
+//        super.onResume();
+//        setAppointmentFragment();
+//
+//    }
+
+    private void setAppointmentFragment() {
+        BottomNavigationView bottomNavigationView = findViewById(R.id.bottom_navigation);
+        bottomNavigationView.setSelectedItemId(R.id.navigation_appointment);
     }
 
     /**
